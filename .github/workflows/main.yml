@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-24.04
@@ -36,3 +36,15 @@ jobs:
           name: FitPlan-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+      - name: Publish APK release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(sed -nE 's/.*versionCode ([0-9]+).*/\1/p' app/build.gradle)
+          test -n "$VERSION"
+          cp app/build/outputs/apk/debug/*.apk FitPlan.apk
+          TAG="fitplan-$VERSION"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" FitPlan.apk --title "FitPlan $VERSION" --notes "Aktualizacja FitPlan" --target "$GITHUB_SHA"
+          fi
