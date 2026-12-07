@@ -153,6 +153,11 @@ public class MainActivity extends Activity {
  void cacheCatalogResults(Collection<JSONObject> found){
   try{LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();JSONArray old=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<old.length();i++)catalogAdd(entries,old.optJSONObject(i));for(JSONObject item:found)if(entries.size()<1500)catalogAdd(entries,item);prefs.edit().putString("productCatalog",new JSONArray(entries.values()).toString()).apply();}catch(Exception ignored){}
  }
+ void addRana(Map<String,JSONObject> entries,String name,String pack,String barcode,String aliases,double kcal,double p,double c,double f,String source){
+  JSONObject item=catalogFood(name+" — Giovanni Rana","g",pack.equals("250 g")?250:100,kcal,p,c,f);
+  try{item.put("brand","Giovanni Rana").put("pack",pack).put("barcode",barcode).put("aliases",aliases).put("source",source);}catch(Exception ignored){}
+  catalogAdd(entries,item);
+ }
  LinkedHashMap<String,JSONObject> localCatalog(){
   LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();
   catalogAdd(entries,catalogFood("Grahamka ze słonecznikiem","g",73,267,9,47,5));
@@ -168,6 +173,12 @@ public class MainActivity extends Activity {
   addDawtona(entries,"Koncentrat pomidorowy","360 g","","przecier koncentrat pomidory",106,4.3,19,0.5);
   addDawtona(entries,"Kukurydza Gold","150 g / 140 g po odsączeniu","5901713003034","kukurydza konserwowa slodka",89,2.4,14,1.9);
   addDawtona(entries,"Groszek zielony","400 g / 240 g po odsączeniu","5901713001665","groszek konserwowy",77,3.9,8,0.6);
+  addRana(entries,"Tortellini z szynką parmeńską","250 g","8001665128681","prosciutto di parma szynka tortellini",282,13,40,7,"E.Leclerc – wartości z etykiety");
+  addRana(entries,"Tortellini z grzybami","250 g","8001665128698","tortelloni borowiki funghi porcini",269,9.5,33,9.6,"E.Leclerc – wartości z etykiety");
+  addRana(entries,"Ravioli z ricottą i szpinakiem","250 g","8001665128674","ricotta spinaci szpinak",239,9.2,26,9.9,"E.Leclerc – wartości z etykiety");
+  addRana(entries,"Tortellini z ricottą i szpinakiem","250 g","8001665723916","ricotta spinaci szpinak",262,9.8,38,7.3,"Frisco – archiwalna karta produktu; sprawdź etykietę");
+  addRana(entries,"Ravioli cztery sery (orientacyjne)","Sprawdź gramaturę na opakowaniu","","4 formaggi cztery sery serowe",262,8.1,40,6.7,"Dine4Fit – sprawdź etykietę");
+  addRana(entries,"Tortellini z mięsem (orientacyjne)","Sprawdź gramaturę na opakowaniu","","carne mieso",303,13,39,9.8,"Dine4Fit – sprawdź etykietę");
   try{JSONArray saved=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<saved.length();i++)catalogAdd(entries,saved.optJSONObject(i));}catch(Exception ignored){}
   for(Map.Entry<String,?> entry:prefs.getAll().entrySet()){if(!entry.getKey().matches("food\\d{4}-\\d{2}-\\d{2}")||!(entry.getValue() instanceof String))continue;try{JSONArray a=new JSONArray((String)entry.getValue());for(int i=0;i<a.length();i++)catalogAdd(entries,a.optJSONObject(i));}catch(Exception ignored){}}
   return entries;
