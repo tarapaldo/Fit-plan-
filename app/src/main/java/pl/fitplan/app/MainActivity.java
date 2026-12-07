@@ -158,9 +158,23 @@ public class MainActivity extends Activity {
   try{item.put("brand","Giovanni Rana").put("pack",pack).put("barcode",barcode).put("aliases",aliases).put("source",source);}catch(Exception ignored){}
   catalogAdd(entries,item);
  }
+ void addWiniary(Map<String,JSONObject> entries,String name,String unit,double amount,String pack,String aliases,double kcal,double p,double c,double f,String source){
+  JSONObject item=catalogFood(name+" — Winiary",unit,amount,kcal,p,c,f);
+  try{item.put("brand","Winiary").put("pack",pack).put("aliases",aliases).put("source",source);}catch(Exception ignored){}
+  catalogAdd(entries,item);
+ }
  LinkedHashMap<String,JSONObject> localCatalog(){
   LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();
   catalogAdd(entries,catalogFood("Grahamka ze słonecznikiem","g",73,267,9,47,5));
+  addWiniary(entries,"Majonez Dekoracyjny","g",15,"Słoik 400 ml","majonez majonezy",704,1.5,2.9,76.3,"https://www.winiary.pl/produkty/majonez-dekoracyjny-winiary-400-ml/");
+  addWiniary(entries,"Ketchup łagodny","g",15,"Porcja 15 g","keczup lagodny",113,1.5,25,0.5,"https://www.winiary.pl/produkty/ketchup-lagodny-winiary/ — tłuszcz poniżej 0,5 g; zapisano górną granicę");
+  addWiniary(entries,"Ketchup pikantny","g",15,"Porcja 15 g","keczup ostry",101,1.4,22,0.5,"https://www.winiary.pl/produkty/ketchup-pikantny-winiary/ — tłuszcz poniżej 0,5 g; zapisano górną granicę");
+  addWiniary(entries,"Sos czosnkowy w butelce","ml",15,"Porcja 15 ml","czosnek dip",516,1,8.6,52.6,"https://www.winiary.pl/produkty/sos-czosnkowy-winiary-w-butelce/");
+  addWiniary(entries,"Bulion drobiowy w słoiku (po przygotowaniu)","ml",200,"Koncentrat 160 g; wartości rozcieńczonego bulionu","rosol wywar kurczak",6,0.2,0.5,0.3,"https://www.winiary.pl/produkty/bulion-drobiowy-winiary/");
+  addWiniary(entries,"Budyń waniliowy z cukrem (po przygotowaniu)","g",140,"Porcja 140 g, mleko 2%","budyn wanilia deser",84,3.1,13.9,1.8,"https://leclerc.com.pl/winiary-budyn-z-cukrem-smak-waniliowy");
+  addWiniary(entries,"Barszcz czerwony instant (po przygotowaniu, orientacyjnie)","ml",180,"Porcja 180 ml gotowej zupy","zupa buraki barszcz",22.4,0.2,5.1,0.1,"https://alpha.dine4fit.pl/brand/winiary — dane orientacyjne, sprawdź etykietę");
+  addWiniary(entries,"Majonez lekki (orientacyjnie)","g",15,"Porcja 15 g","majonez light",333,1.1,8.4,33.2,"https://alpha.dine4fit.pl/brand/winiary — dane orientacyjne, sprawdź etykietę");
+
   catalogAdd(entries,catalogFood("Banan","g",120,89,1.1,20,0.3));
   catalogAdd(entries,catalogFood("Jabłko","g",100,52,0.3,12,0.2));
   catalogAdd(entries,catalogFood("Kawa czarna","ml",250,1,0.1,0,0));
