@@ -133,39 +133,39 @@
   ],
   "2026-12-08": [
     {
+      "name": "Joyfood Performance – danie na nocną zmianę",
+      "g": 400,
+      "k": 133.75,
+      "p": 10,
+      "c": 17.8,
+      "f": 2.4,
+      "meal": "Śniadanie",
+      "done": false,
+      "store": "Kaufland – dostępność do sprawdzenia",
+      "brand": "Joyfood Performance",
+      "pack": "400 g"
+    },
+    {
       "name": "Grahamka ze słonecznikiem",
       "g": 146,
       "k": 267,
       "p": 9,
       "c": 47,
       "f": 5,
-      "meal": "Śniadanie",
+      "meal": "II śniadanie",
       "done": false,
       "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
       "pack": "73 g / szt.",
       "brand": "Produkt luzem / bez stałej marki"
     },
     {
-      "name": "Delikate Serek wiejski klasyczny",
-      "g": 200,
-      "k": 97,
-      "p": 11,
-      "c": 3,
-      "f": 4.5,
-      "meal": "Śniadanie",
-      "done": false,
-      "store": "Biedronka – dostępność lokalna do sprawdzenia",
-      "brand": "Delikate",
-      "pack": "200 g; makro orientacyjne"
-    },
-    {
       "name": "Szynka drobiowa",
-      "g": 80,
+      "g": 100,
       "k": 110,
       "p": 19,
       "c": 2,
       "f": 3,
-      "meal": "Śniadanie",
+      "meal": "II śniadanie",
       "done": false,
       "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
       "brand": "Wariant do wyboru – makro orientacyjne",
@@ -178,7 +178,7 @@
       "p": 0.7,
       "c": 2,
       "f": 0.1,
-      "meal": "Śniadanie",
+      "meal": "II śniadanie",
       "done": false,
       "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
       "brand": "Produkt luzem / bez stałej marki",
@@ -186,7 +186,7 @@
     },
     {
       "name": "Fruvita Skyr naturalny bez laktozy",
-      "g": 300,
+      "g": 150,
       "k": 65,
       "p": 12,
       "c": 3.6,
@@ -196,32 +196,6 @@
       "store": "Biedronka – dostępność lokalna do sprawdzenia",
       "brand": "Fruvita",
       "pack": "150 g"
-    },
-    {
-      "name": "Banan",
-      "g": 120,
-      "k": 89,
-      "p": 1.1,
-      "c": 20,
-      "f": 0.3,
-      "meal": "II śniadanie",
-      "done": false,
-      "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
-      "brand": "Produkt luzem / bez stałej marki",
-      "pack": "Na wagę lub sztuki"
-    },
-    {
-      "name": "Orzechy",
-      "g": 30,
-      "k": 600,
-      "p": 15,
-      "c": 12,
-      "f": 55,
-      "meal": "II śniadanie",
-      "done": false,
-      "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
-      "brand": "Wariant do wyboru – makro orientacyjne",
-      "pack": "Gramatura zależna od wariantu"
     },
     {
       "name": "Donatello Spaghetti Bolognese",
@@ -238,7 +212,7 @@
     },
     {
       "name": "Grahamka ze słonecznikiem",
-      "g": 146,
+      "g": 73,
       "k": 267,
       "p": 9,
       "c": 47,
@@ -287,19 +261,6 @@
       "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
       "brand": "Wariant do wyboru – makro orientacyjne",
       "pack": "Gramatura zależna od wariantu"
-    },
-    {
-      "name": "Joyfood Performance – tylko na dodatkową służbę, zamiast obiadu",
-      "g": 400,
-      "k": 133.75,
-      "p": 10,
-      "c": 17.8,
-      "f": 2.4,
-      "meal": "Rezerwa – nocna zmiana 00–12",
-      "done": false,
-      "store": "Kaufland – dostępność do sprawdzenia",
-      "brand": "Joyfood Performance",
-      "pack": "400 g"
     }
   ],
   "2026-12-09": [
