@@ -134,6 +134,55 @@
       "k": 260,
       "meal": "Kolacja",
       "done": false
+    },
+    {
+      "name": "Rezerwa – Grahamka z ziarnami",
+      "g": 100,
+      "k": 260,
+      "meal": "Rezerwa – nocna zmiana 00–12",
+      "done": false
+    },
+    {
+      "name": "Rezerwa – Pierś z kurczaka w plastrach",
+      "g": 100,
+      "k": 110,
+      "meal": "Rezerwa – nocna zmiana 00–12",
+      "done": false
+    },
+    {
+      "name": "Rezerwa – Mozzarella",
+      "g": 60,
+      "k": 240,
+      "meal": "Rezerwa – nocna zmiana 00–12",
+      "done": false
+    },
+    {
+      "name": "Rezerwa – Papryka",
+      "g": 100,
+      "k": 31,
+      "meal": "Rezerwa – nocna zmiana 00–12",
+      "done": false
+    },
+    {
+      "name": "Rezerwa – Skyr proteinowy",
+      "g": 150,
+      "k": 64,
+      "meal": "Rezerwa – nocna zmiana 00–12",
+      "done": false
+    },
+    {
+      "name": "Rezerwa – Banan",
+      "g": 120,
+      "k": 89,
+      "meal": "Rezerwa – nocna zmiana 00–12",
+      "done": false
+    },
+    {
+      "name": "Rezerwa – Orzechy",
+      "g": 20,
+      "k": 600,
+      "meal": "Rezerwa – nocna zmiana 00–12",
+      "done": false
     }
   ],
   "2026-12-09": [
