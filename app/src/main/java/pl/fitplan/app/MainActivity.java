@@ -102,7 +102,7 @@ public class MainActivity extends Activity {
  void showProductDetails(JSONObject f){String brand=f.optString("brand","Nieustalona");String store=f.optString("store","Nieustalony");String pack=f.optString("pack","Nieustalona");String msg="Marka: "+brand+"\nSklep: "+store+"\nOpakowanie: "+pack+ "\nPorcja: "+amountLabel(f)+"\nEnergia: "+Math.round(f.optDouble("g")*f.optDouble("k")/100)+" kcal";double[] m=macros(f);if(m!=null)msg+=String.format(Locale.US,"\nBiałko: %.1f g\nWęglowodany: %.1f g\nTłuszcze: %.1f g",m[0]*f.optDouble("g")/100,m[1]*f.optDouble("g")/100,m[2]*f.optDouble("g")/100);new AlertDialog.Builder(this).setTitle(f.optString("name")).setMessage(msg+"\n\nDane odżywcze sprawdź na etykiecie produktu.").setPositiveButton("Sprawdź w internecie",(dialog,w)->{String q=f.optString("name")+" "+f.optString("store","")+" "+f.optString("brand","");try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.google.com/search?q="+android.net.Uri.encode(q))));}catch(Exception ex){Toast.makeText(this,"Nie można otworzyć przeglądarki",0).show();}}).setNegativeButton("Zamknij",null).setNeutralButton("Zmień ilość",(dialog,w)->editGrams(f)).show();}
  double portionStep(JSONObject f){
   String name=f.optString("name").toLowerCase(Locale.ROOT),unit=f.optString("unit","g");
-  if("ml".equals(unit)&&(name.contains("okocim")||name.contains("piwo")))return 500;
+  if("ml".equals(unit)&&(name.contains("okocim")||name.contains("tyskie")||name.contains("piwo")))return 500;
   if("g".equals(unit)&&name.contains("grahamka ze słonecznikiem"))return 73;
   if("g".equals(unit)&&name.equals("banan"))return 120;
   if("g".equals(unit)&&name.equals("jabłko"))return 100;
@@ -152,6 +152,8 @@ public class MainActivity extends Activity {
   catalogAdd(entries,catalogFood("Jabłko","g",100,52,0.3,12,0.2));
   catalogAdd(entries,catalogFood("Kawa czarna","ml",250,1,0.1,0,0));
   catalogAdd(entries,catalogFood("Okocim Jasne Pełne (wartości orientacyjne)","ml",500,43,0.5,3.6,0));
+  catalogAdd(entries,catalogFood("Tyskie Gronie – piwo jasne","ml",500,41,0,2.8,0));
+  catalogAdd(entries,catalogFood("Tyskie 0,0% – piwo bezalkoholowe","ml",500,23,0,5.5,0));
   try{JSONArray saved=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<saved.length();i++)catalogAdd(entries,saved.optJSONObject(i));}catch(Exception ignored){}
   for(Map.Entry<String,?> entry:prefs.getAll().entrySet()){if(!entry.getKey().matches("food\\d{4}-\\d{2}-\\d{2}")||!(entry.getValue() instanceof String))continue;try{JSONArray a=new JSONArray((String)entry.getValue());for(int i=0;i<a.length();i++)catalogAdd(entries,a.optJSONObject(i));}catch(Exception ignored){}}
   return entries;
