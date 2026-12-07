@@ -1,0 +1,325 @@
+{
+  "2026-12-07": [
+    {
+      "name": "Grahamka z ziarnami",
+      "g": 100,
+      "k": 260,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Mozzarella",
+      "g": 125,
+      "k": 240,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Pomidor",
+      "g": 150,
+      "k": 18,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Skyr naturalny",
+      "g": 150,
+      "k": 64,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Banan",
+      "g": 120,
+      "k": 89,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Rana tortellini ricotta i szpinak",
+      "g": 250,
+      "k": 260,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Oliwa",
+      "g": 5,
+      "k": 884,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Serek wiejski",
+      "g": 200,
+      "k": 97,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Grahamka",
+      "g": 80,
+      "k": 260,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Ogórek konserwowy",
+      "g": 100,
+      "k": 15,
+      "meal": "Kolacja",
+      "done": false
+    }
+  ],
+  "2026-12-08": [
+    {
+      "name": "Grahamka",
+      "g": 100,
+      "k": 260,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Jajka",
+      "g": 120,
+      "k": 143,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Papryka",
+      "g": 150,
+      "k": 31,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Skyr",
+      "g": 150,
+      "k": 64,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Jabłko",
+      "g": 180,
+      "k": 52,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Orzechy",
+      "g": 30,
+      "k": 600,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Pierś kurczaka",
+      "g": 200,
+      "k": 165,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Ryż gotowany",
+      "g": 250,
+      "k": 130,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Warzywa",
+      "g": 200,
+      "k": 40,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Oliwa",
+      "g": 10,
+      "k": 884,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Mozzarella",
+      "g": 125,
+      "k": 240,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Grahamka",
+      "g": 80,
+      "k": 260,
+      "meal": "Kolacja",
+      "done": false
+    }
+  ],
+  "2026-12-09": [
+    {
+      "name": "Grahamka",
+      "g": 100,
+      "k": 260,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Mozzarella",
+      "g": 125,
+      "k": 240,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Papryka",
+      "g": 100,
+      "k": 31,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Skyr",
+      "g": 150,
+      "k": 64,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Banan",
+      "g": 120,
+      "k": 89,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Orzechy",
+      "g": 25,
+      "k": 600,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Rana tortellini ricotta i szpinak",
+      "g": 250,
+      "k": 260,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Oliwa",
+      "g": 5,
+      "k": 884,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Serek wiejski",
+      "g": 200,
+      "k": 97,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Grahamka",
+      "g": 80,
+      "k": 260,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Ogórek konserwowy",
+      "g": 100,
+      "k": 15,
+      "meal": "Kolacja",
+      "done": false
+    }
+  ],
+  "2026-12-10": [
+    {
+      "name": "Grahamka",
+      "g": 100,
+      "k": 260,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Serek wiejski",
+      "g": 200,
+      "k": 97,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Pomidor",
+      "g": 150,
+      "k": 18,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Skyr",
+      "g": 150,
+      "k": 64,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Banan",
+      "g": 120,
+      "k": 89,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Orzechy",
+      "g": 30,
+      "k": 600,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Pierś kurczaka",
+      "g": 200,
+      "k": 165,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Ryż gotowany",
+      "g": 250,
+      "k": 130,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Warzywa",
+      "g": 200,
+      "k": 40,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Oliwa",
+      "g": 10,
+      "k": 884,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Mozzarella",
+      "g": 125,
+      "k": 240,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Grahamka",
+      "g": 80,
+      "k": 260,
+      "meal": "Kolacja",
+      "done": false
+    }
+  ]
+}
