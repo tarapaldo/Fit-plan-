@@ -129,6 +129,32 @@
       "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
       "brand": "Wariant do wyboru – makro orientacyjne",
       "pack": "Gramatura zależna od wariantu"
+    },
+    {
+      "name": "Fruvita Skyr naturalny bez laktozy",
+      "g": 150,
+      "k": 65,
+      "p": 12,
+      "c": 3.6,
+      "f": 0,
+      "meal": "Przekąski i napoje",
+      "done": false,
+      "store": "Biedronka – dostępność lokalna do sprawdzenia",
+      "brand": "Fruvita",
+      "pack": "150 g"
+    },
+    {
+      "name": "Banan",
+      "g": 120,
+      "k": 89,
+      "p": 1.1,
+      "c": 20,
+      "f": 0.3,
+      "meal": "Przekąski i napoje",
+      "done": false,
+      "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
+      "brand": "Produkt luzem / bez stałej marki",
+      "pack": "Na wagę lub sztuki"
     }
   ],
   "2026-12-08": [
