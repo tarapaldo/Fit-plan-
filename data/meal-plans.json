@@ -173,7 +173,7 @@
     },
     {
       "name": "Tortellini z nadzieniem (ugotować przed pracą)",
-      "g": 150,
+      "g": 235,
       "k": 260,
       "p": 11,
       "c": 40,
@@ -183,45 +183,6 @@
       "store": "Z zapasów domowych",
       "pack": "150 g przed ugotowaniem",
       "brand": "Wariant do wyboru – makro orientacyjne; sprawdź etykietę"
-    },
-    {
-      "name": "Szynka drobiowa",
-      "g": 100,
-      "k": 110,
-      "p": 19,
-      "c": 2,
-      "f": 3,
-      "meal": "II śniadanie",
-      "done": false,
-      "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
-      "brand": "Wariant do wyboru – makro orientacyjne",
-      "pack": "Gramatura zależna od wariantu"
-    },
-    {
-      "name": "Ogórek",
-      "g": 100,
-      "k": 15,
-      "p": 0.7,
-      "c": 2,
-      "f": 0.1,
-      "meal": "II śniadanie",
-      "done": false,
-      "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
-      "brand": "Produkt luzem / bez stałej marki",
-      "pack": "Na wagę lub sztuki"
-    },
-    {
-      "name": "Fruvita Skyr naturalny bez laktozy",
-      "g": 150,
-      "k": 65,
-      "p": 12,
-      "c": 3.6,
-      "f": 0,
-      "meal": "II śniadanie",
-      "done": false,
-      "store": "Biedronka – dostępność lokalna do sprawdzenia",
-      "brand": "Fruvita",
-      "pack": "150 g"
     },
     {
       "name": "Donatello Spaghetti Bolognese",
