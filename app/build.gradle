@@ -1,6 +1,6 @@
 plugins { id 'com.android.application' }
 android { namespace 'pl.fitplan.app'; compileSdk 35
- defaultConfig { applicationId 'pl.fitplan.app'; minSdk 26; targetSdk 35; versionCode 48; versionName '0.48' } }
+ defaultConfig { applicationId 'pl.fitplan.app'; minSdk 26; targetSdk 35; versionCode 49; versionName '0.49' } }
 
 dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0'; implementation 'com.google.android.gms:play-services-code-scanner:16.1.0' }
 
