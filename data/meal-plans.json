@@ -4,6 +4,9 @@
       "name": "Skyr naturalny",
       "g": 150,
       "k": 64,
+      "p": 11,
+      "c": 4,
+      "f": 0.2,
       "meal": "II śniadanie",
       "done": false
     },
@@ -11,78 +14,151 @@
       "name": "Banan",
       "g": 120,
       "k": 89,
+      "p": 1.1,
+      "c": 20,
+      "f": 0.3,
       "meal": "II śniadanie",
       "done": false
     },
     {
-      "name": "Rana tortellini ricotta i szpinak",
-      "g": 250,
-      "k": 260,
+      "name": "Orzechy",
+      "g": 20,
+      "k": 600,
+      "p": 15,
+      "c": 12,
+      "f": 55,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Gotowa lasagne",
+      "g": 400,
+      "k": 150,
+      "p": 7,
+      "c": 15,
+      "f": 7,
       "meal": "Obiad",
       "done": false
     },
     {
-      "name": "Oliwa",
-      "g": 5,
-      "k": 884,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Serek wiejski",
-      "g": 200,
-      "k": 97,
+      "name": "Grahamka ze słonecznikiem",
+      "g": 146,
+      "k": 267,
+      "p": 9,
+      "c": 47,
+      "f": 5,
       "meal": "Kolacja",
       "done": false
     },
     {
-      "name": "Grahamka",
-      "g": 80,
-      "k": 260,
+      "name": "Mozzarella light",
+      "g": 125,
+      "k": 165,
+      "p": 20,
+      "c": 2,
+      "f": 8,
       "meal": "Kolacja",
       "done": false
     },
     {
-      "name": "Ogórek konserwowy",
+      "name": "Szynka drobiowa",
       "g": 100,
-      "k": 15,
+      "k": 110,
+      "p": 19,
+      "c": 2,
+      "f": 3,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Rukola",
+      "g": 30,
+      "k": 25,
+      "p": 2.6,
+      "c": 2,
+      "f": 0.7,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Pomidor",
+      "g": 150,
+      "k": 18,
+      "p": 0.9,
+      "c": 3,
+      "f": 0.2,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Pesto",
+      "g": 15,
+      "k": 450,
+      "p": 5,
+      "c": 6,
+      "f": 45,
       "meal": "Kolacja",
       "done": false
     }
   ],
   "2026-12-08": [
     {
-      "name": "Grahamka",
+      "name": "Grahamka ze słonecznikiem",
+      "g": 146,
+      "k": 267,
+      "p": 9,
+      "c": 47,
+      "f": 5,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Serek wiejski",
+      "g": 200,
+      "k": 97,
+      "p": 11,
+      "c": 3,
+      "f": 4.5,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Szynka drobiowa",
+      "g": 80,
+      "k": 110,
+      "p": 19,
+      "c": 2,
+      "f": 3,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Ogórek",
       "g": 100,
-      "k": 260,
+      "k": 15,
+      "p": 0.7,
+      "c": 2,
+      "f": 0.1,
       "meal": "Śniadanie",
       "done": false
     },
     {
-      "name": "Jajka",
-      "g": 120,
-      "k": 143,
-      "meal": "Śniadanie",
-      "done": false
-    },
-    {
-      "name": "Papryka",
-      "g": 150,
-      "k": 31,
-      "meal": "Śniadanie",
-      "done": false
-    },
-    {
-      "name": "Skyr",
-      "g": 150,
+      "name": "Skyr naturalny",
+      "g": 300,
       "k": 64,
+      "p": 11,
+      "c": 4,
+      "f": 0.2,
       "meal": "II śniadanie",
       "done": false
     },
     {
-      "name": "Jabłko",
-      "g": 180,
-      "k": 52,
+      "name": "Banan",
+      "g": 120,
+      "k": 89,
+      "p": 1.1,
+      "c": 20,
+      "f": 0.3,
       "meal": "II śniadanie",
       "done": false
     },
@@ -90,127 +166,131 @@
       "name": "Orzechy",
       "g": 30,
       "k": 600,
+      "p": 15,
+      "c": 12,
+      "f": 55,
       "meal": "II śniadanie",
       "done": false
     },
     {
-      "name": "Pierś kurczaka",
-      "g": 200,
-      "k": 165,
+      "name": "Gotowe spaghetti bolognese",
+      "g": 400,
+      "k": 150,
+      "p": 7,
+      "c": 19,
+      "f": 5,
       "meal": "Obiad",
       "done": false
     },
     {
-      "name": "Ryż gotowany",
-      "g": 250,
-      "k": 130,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Warzywa",
-      "g": 200,
-      "k": 40,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Oliwa",
-      "g": 10,
-      "k": 884,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Mozzarella",
-      "g": 125,
-      "k": 240,
+      "name": "Grahamka ze słonecznikiem",
+      "g": 146,
+      "k": 267,
+      "p": 9,
+      "c": 47,
+      "f": 5,
       "meal": "Kolacja",
       "done": false
     },
     {
-      "name": "Grahamka",
-      "g": 80,
-      "k": 260,
-      "meal": "Kolacja",
-      "done": false
-    },
-    {
-      "name": "Rezerwa – Grahamka z ziarnami",
-      "g": 100,
-      "k": 260,
-      "meal": "Rezerwa – nocna zmiana 00–12",
-      "done": false
-    },
-    {
-      "name": "Rezerwa – Pierś z kurczaka w plastrach",
-      "g": 100,
-      "k": 110,
-      "meal": "Rezerwa – nocna zmiana 00–12",
-      "done": false
-    },
-    {
-      "name": "Rezerwa – Mozzarella",
-      "g": 60,
-      "k": 240,
-      "meal": "Rezerwa – nocna zmiana 00–12",
-      "done": false
-    },
-    {
-      "name": "Rezerwa – Papryka",
-      "g": 100,
-      "k": 31,
-      "meal": "Rezerwa – nocna zmiana 00–12",
-      "done": false
-    },
-    {
-      "name": "Rezerwa – Skyr proteinowy",
-      "g": 150,
-      "k": 64,
-      "meal": "Rezerwa – nocna zmiana 00–12",
-      "done": false
-    },
-    {
-      "name": "Rezerwa – Banan",
+      "name": "Tuńczyk w sosie własnym (odsączony)",
       "g": 120,
-      "k": 89,
-      "meal": "Rezerwa – nocna zmiana 00–12",
+      "k": 110,
+      "p": 25,
+      "c": 0,
+      "f": 1,
+      "meal": "Kolacja",
       "done": false
     },
     {
-      "name": "Rezerwa – Orzechy",
-      "g": 20,
-      "k": 600,
+      "name": "Awokado",
+      "g": 70,
+      "k": 160,
+      "p": 2,
+      "c": 2,
+      "f": 15,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Mix sałat",
+      "g": 50,
+      "k": 20,
+      "p": 1.5,
+      "c": 2,
+      "f": 0.3,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Joyfood Performance – tylko na dodatkową służbę, zamiast obiadu",
+      "g": 400,
+      "k": 133.75,
+      "p": 10,
+      "c": 17.8,
+      "f": 2.4,
       "meal": "Rezerwa – nocna zmiana 00–12",
       "done": false
     }
   ],
   "2026-12-09": [
     {
-      "name": "Grahamka",
-      "g": 100,
-      "k": 260,
+      "name": "Grahamka ze słonecznikiem",
+      "g": 146,
+      "k": 267,
+      "p": 9,
+      "c": 47,
+      "f": 5,
       "meal": "Śniadanie",
       "done": false
     },
     {
-      "name": "Mozzarella",
+      "name": "Mozzarella light",
       "g": 125,
-      "k": 240,
+      "k": 165,
+      "p": 20,
+      "c": 2,
+      "f": 8,
       "meal": "Śniadanie",
       "done": false
     },
     {
-      "name": "Papryka",
-      "g": 100,
-      "k": 31,
+      "name": "Szynka drobiowa",
+      "g": 80,
+      "k": 110,
+      "p": 19,
+      "c": 2,
+      "f": 3,
       "meal": "Śniadanie",
       "done": false
     },
     {
-      "name": "Skyr",
-      "g": 150,
+      "name": "Rukola",
+      "g": 30,
+      "k": 25,
+      "p": 2.6,
+      "c": 2,
+      "f": 0.7,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Pesto",
+      "g": 15,
+      "k": 450,
+      "p": 5,
+      "c": 6,
+      "f": 45,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Skyr naturalny",
+      "g": 300,
       "k": 64,
+      "p": 11,
+      "c": 4,
+      "f": 0.2,
       "meal": "II śniadanie",
       "done": false
     },
@@ -218,57 +298,81 @@
       "name": "Banan",
       "g": 120,
       "k": 89,
+      "p": 1.1,
+      "c": 20,
+      "f": 0.3,
       "meal": "II śniadanie",
       "done": false
     },
     {
       "name": "Orzechy",
-      "g": 25,
+      "g": 20,
       "k": 600,
+      "p": 15,
+      "c": 12,
+      "f": 55,
       "meal": "II śniadanie",
       "done": false
     },
     {
-      "name": "Rana tortellini ricotta i szpinak",
-      "g": 250,
-      "k": 260,
+      "name": "Joyfood Performance paprykowo-pomidorowy",
+      "g": 400,
+      "k": 133.75,
+      "p": 10,
+      "c": 17.8,
+      "f": 2.4,
       "meal": "Obiad",
       "done": false
     },
     {
-      "name": "Oliwa",
-      "g": 5,
-      "k": 884,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Serek wiejski",
-      "g": 200,
-      "k": 97,
+      "name": "Grahamka ze słonecznikiem",
+      "g": 146,
+      "k": 267,
+      "p": 9,
+      "c": 47,
+      "f": 5,
       "meal": "Kolacja",
       "done": false
     },
     {
-      "name": "Grahamka",
-      "g": 80,
-      "k": 260,
+      "name": "Gotowa pierś kurczaka",
+      "g": 150,
+      "k": 165,
+      "p": 28,
+      "c": 2,
+      "f": 5,
       "meal": "Kolacja",
       "done": false
     },
     {
-      "name": "Ogórek konserwowy",
-      "g": 100,
-      "k": 15,
+      "name": "Mix sałat",
+      "g": 50,
+      "k": 20,
+      "p": 1.5,
+      "c": 2,
+      "f": 0.3,
+      "meal": "Kolacja",
+      "done": false
+    },
+    {
+      "name": "Sos jogurtowy",
+      "g": 40,
+      "k": 100,
+      "p": 4,
+      "c": 6,
+      "f": 7,
       "meal": "Kolacja",
       "done": false
     }
   ],
   "2026-12-10": [
     {
-      "name": "Grahamka",
-      "g": 100,
-      "k": 260,
+      "name": "Grahamka ze słonecznikiem",
+      "g": 146,
+      "k": 267,
+      "p": 9,
+      "c": 47,
+      "f": 5,
       "meal": "Śniadanie",
       "done": false
     },
@@ -276,6 +380,19 @@
       "name": "Serek wiejski",
       "g": 200,
       "k": 97,
+      "p": 11,
+      "c": 3,
+      "f": 4.5,
+      "meal": "Śniadanie",
+      "done": false
+    },
+    {
+      "name": "Szynka drobiowa",
+      "g": 80,
+      "k": 110,
+      "p": 19,
+      "c": 2,
+      "f": 3,
       "meal": "Śniadanie",
       "done": false
     },
@@ -283,69 +400,89 @@
       "name": "Pomidor",
       "g": 150,
       "k": 18,
+      "p": 0.9,
+      "c": 3,
+      "f": 0.2,
       "meal": "Śniadanie",
       "done": false
     },
     {
-      "name": "Skyr",
-      "g": 150,
-      "k": 64,
+      "name": "Grahamka ze słonecznikiem",
+      "g": 146,
+      "k": 267,
+      "p": 9,
+      "c": 47,
+      "f": 5,
       "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Mozzarella light",
+      "g": 125,
+      "k": 165,
+      "p": 20,
+      "c": 2,
+      "f": 8,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Awokado",
+      "g": 70,
+      "k": 160,
+      "p": 2,
+      "c": 2,
+      "f": 15,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Rukola",
+      "g": 30,
+      "k": 25,
+      "p": 2.6,
+      "c": 2,
+      "f": 0.7,
+      "meal": "II śniadanie",
+      "done": false
+    },
+    {
+      "name": "Joyfood Performance śmietanowo-grzybowy",
+      "g": 400,
+      "k": 132.5,
+      "p": 10,
+      "c": 16.9,
+      "f": 2.6,
+      "meal": "Obiad",
+      "done": false
+    },
+    {
+      "name": "Pudding proteinowy",
+      "g": 200,
+      "k": 76,
+      "p": 10,
+      "c": 6,
+      "f": 1.5,
+      "meal": "Kolacja",
       "done": false
     },
     {
       "name": "Banan",
       "g": 120,
       "k": 89,
-      "meal": "II śniadanie",
-      "done": false
-    },
-    {
-      "name": "Orzechy",
-      "g": 30,
-      "k": 600,
-      "meal": "II śniadanie",
-      "done": false
-    },
-    {
-      "name": "Pierś kurczaka",
-      "g": 200,
-      "k": 165,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Ryż gotowany",
-      "g": 250,
-      "k": 130,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Warzywa",
-      "g": 200,
-      "k": 40,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Oliwa",
-      "g": 10,
-      "k": 884,
-      "meal": "Obiad",
-      "done": false
-    },
-    {
-      "name": "Mozzarella",
-      "g": 125,
-      "k": 240,
+      "p": 1.1,
+      "c": 20,
+      "f": 0.3,
       "meal": "Kolacja",
       "done": false
     },
     {
-      "name": "Grahamka",
-      "g": 80,
-      "k": 260,
+      "name": "Skyr naturalny",
+      "g": 150,
+      "k": 64,
+      "p": 11,
+      "c": 4,
+      "f": 0.2,
       "meal": "Kolacja",
       "done": false
     }
