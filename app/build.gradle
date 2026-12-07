@@ -1,5 +1,5 @@
 plugins { id 'com.android.application' }
 android { namespace 'pl.fitplan.app'; compileSdk 35
- defaultConfig { applicationId 'pl.fitplan.app'; minSdk 26; targetSdk 35; versionCode 10; versionName '0.10' } }
+ defaultConfig { applicationId 'pl.fitplan.app'; minSdk 26; targetSdk 35; versionCode 11; versionName '0.11' } }
 
 dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0' }
