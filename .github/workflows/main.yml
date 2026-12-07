@@ -41,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          VERSION=$(sed -nE 's/.*versionCode ([0-9]+).*/\1/p' app/build.gradle)
+          VERSION=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging app/build/outputs/apk/debug/*.apk | sed -nE "s/^package:.*versionCode='([0-9]+)'.*/\1/p")
           test -n "$VERSION"
           cp app/build/outputs/apk/debug/*.apk FitPlan.apk
           TAG="fitplan-$VERSION"

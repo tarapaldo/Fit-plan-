@@ -1,8 +1,15 @@
 plugins { id 'com.android.application' }
 android { namespace 'pl.fitplan.app'; compileSdk 35
- defaultConfig { applicationId 'pl.fitplan.app'; minSdk 26; targetSdk 35; versionCode 34; versionName '0.34' } }
+ defaultConfig { applicationId 'pl.fitplan.app'; minSdk 26; targetSdk 35; versionCode 35; versionName '0.35' } }
 
 dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0'; implementation 'com.google.android.gms:play-services-code-scanner:16.1.0' }
 
 // Copy the uploaded launcher icon into Android resources before resource processing.
 copy { from rootProject.file('fitplan_icon.png'); into file('src/main/res/drawable-nodpi') }
+
+// Optional high-resolution landscape, supplied at repository root.
+if (rootProject.file('sport_header.jpg').exists()) {
+    copy { from rootProject.file('sport_header.jpg'); into file('src/main/res/drawable-nodpi') }
+    android.defaultConfig.versionCode = 36
+    android.defaultConfig.versionName = '0.36'
+}
