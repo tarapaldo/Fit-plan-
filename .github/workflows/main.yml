@@ -1,0 +1,36 @@
+name: FitPlan APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobranie kodu
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Konfiguracja Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Kompilacja APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Udostepnienie APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FitPlan-APK
+          path: '**/build/outputs/apk/debug/*.apk'
