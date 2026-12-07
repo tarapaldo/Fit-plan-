@@ -21,9 +21,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Konfiguracja Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Kompilacja APK
         run: |
           chmod +x gradlew
