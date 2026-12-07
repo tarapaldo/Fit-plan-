@@ -29,6 +29,10 @@ jobs:
           fi
           mkdir -p "$HOME/.android"
           printf '%s' "$FITPLAN_KEYSTORE" | base64 --decode > "$HOME/.android/debug.keystore"
+      - name: Download Polish food catalog (Open Food Facts / Feed Me, ODbL)
+        run: |
+          mkdir -p app/src/main/assets
+          python3 scripts/download_food_catalog.py
       - name: Kompilacja APK
         run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4

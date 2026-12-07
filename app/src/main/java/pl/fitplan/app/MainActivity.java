@@ -197,12 +197,50 @@ public class MainActivity extends Activity {
   for(Map.Entry<String,?> entry:prefs.getAll().entrySet()){if(!entry.getKey().matches("food\\d{4}-\\d{2}-\\d{2}")||!(entry.getValue() instanceof String))continue;try{JSONArray a=new JSONArray((String)entry.getValue());for(int i=0;i<a.length();i++)catalogAdd(entries,a.optJSONObject(i));}catch(Exception ignored){}}
   return entries;
  }
+
+ static class CatalogEntry{
+  final JSONObject item;final String hay;
+  CatalogEntry(JSONObject item,String hay){this.item=item;this.hay=hay;}
+ }
+ volatile List<CatalogEntry> packagedCatalog=null;
+ String decodeCatalogText(String raw){
+  java.util.regex.Matcher m=java.util.regex.Pattern.compile("\\\\u([0-9a-fA-F]{4})").matcher(raw);
+  StringBuffer result=new StringBuffer();
+  while(m.find())m.appendReplacement(result,java.util.regex.Matcher.quoteReplacement(String.valueOf((char)Integer.parseInt(m.group(1),16))));
+  m.appendTail(result);return result.toString();
+ }
+ double catalogNumber(String raw,double fallback){try{double n=Double.parseDouble(raw);return Double.isFinite(n)&&n>=0?n:fallback;}catch(Exception e){return fallback;}}
+ List<CatalogEntry> loadPackagedCatalog()throws Exception{
+  if(packagedCatalog!=null)return packagedCatalog;
+  ArrayList<CatalogEntry> entries=new ArrayList<>();
+  try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open("off-pl.txt"),java.nio.charset.StandardCharsets.UTF_8))){
+   String line;boolean inData=false;
+   while((line=reader.readLine())!=null){
+    if(line.equals("#data")){inData=true;continue;}
+    if(!inData||line.startsWith("#")||line.isEmpty())continue;
+    String[] a=line.split("\\t",-1);if(a.length<10)continue;
+    String code=a[0],name=decodeCatalogText(a[1]).trim(),brand=decodeCatalogText(a[2]).trim(),flags=a[5];
+    if(name.isEmpty()||!code.matches("[0-9]{8,14}"))continue;
+    double k=catalogNumber(a[6],-1),p=catalogNumber(a[7],-1),carb=catalogNumber(a[8],-1),fat=catalogNumber(a[9],-1);
+    if(k<0||p<0||carb<0||fat<0)continue;
+    String unit=flags.contains("l")?"ml":"g";double amount=catalogNumber(a[3],100);if(amount<=0)amount=100;
+    String fullName=brand.isEmpty()||catalogNormalize(name).contains(catalogNormalize(brand))?name:name+" — "+brand;
+    JSONObject item=catalogFood(fullName,unit,amount,k,p,carb,fat);
+    item.put("brand",brand).put("barcode",code).put("source","Open Food Facts / Feed Me, ODbL 1.0; https://www.feed-me-app.com/open-data.html");
+    if(!a[4].isEmpty())item.put("pack",decodeCatalogText(a[4]));
+    entries.add(new CatalogEntry(item,catalogNormalize(fullName+" "+brand+" "+code)));
+   }
+  }
+  if(entries.size()<1000)throw new java.io.IOException("Incomplete food catalog: "+entries.size());
+  packagedCatalog=Collections.unmodifiableList(entries);return packagedCatalog;
+ }
+
  long lastCatalogOnline=0;
  void searchProducts(String meal){
   final String selectedDay=day;
   LinearLayout layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(dpSport(14),dpSport(8),dpSport(14),dpSport(8));layout.setBackgroundColor(0xff182126);
   EditText query=field(layout,"Nazwa lub marka, np. grahamka",false);query.setSingleLine(true);query.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
-  TextView status=compact("Podpowiedzi z Twojej bazy • Open Food Facts online",12,0xffbeced3,false);layout.addView(status);
+  TextView status=compact("Wczytywanie katalogu polskich produktów…",12,0xffbeced3,false);layout.addView(status);
   LinearLayout actions=new LinearLayout(this);layout.addView(actions);
   Button online=new Button(this);online.setText("Szukaj online");online.setAllCaps(false);actions.addView(online,new LinearLayout.LayoutParams(0,-2,1));
   Button manual=new Button(this);manual.setText("Wpisz ręcznie");manual.setAllCaps(false);actions.addView(manual,new LinearLayout.LayoutParams(0,-2,1));
@@ -213,15 +251,16 @@ public class MainActivity extends Activity {
   Runnable display=()->{results.removeAllViews();String q=catalogNormalize(query.getText().toString());LinkedHashMap<String,JSONObject> matches=new LinkedHashMap<>();
    for(JSONObject item:local.values()){String hay=catalogNormalize(item.optString("name")+" "+item.optString("brand")+" "+item.optString("aliases")+" "+item.optString("barcode"));boolean ok=true;for(String part:q.split("\\s+"))if(!hay.contains(part))ok=false;if(ok)catalogAdd(matches,item);}
    if(q.equals(remoteQuery[0]))for(JSONObject item:remote.values())catalogAdd(matches,item);
+   List<CatalogEntry> bulk=packagedCatalog;if(bulk!=null&&q.length()>=2){String[] terms=q.split("\\s+");for(CatalogEntry entry:bulk){boolean ok=true;for(String term:terms)if(!entry.hay.contains(term)){ok=false;break;}if(ok)catalogAdd(matches,entry.item);if(matches.size()>=80)break;}}
    int count=0;for(JSONObject item:matches.values()){if(count++>=40)break;double k=item.optDouble("k",-1);String brand=item.optString("brand",""),pack=item.optString("pack","");
     String detail=(brand.isEmpty()?"":brand+" • ")+(pack.isEmpty()?"":pack+" • ")+(k>=0?Math.round(k)+" kcal / 100 "+item.optString("unit","g"):"brak danych kcal");
     TextView title=compact(item.optString("name")+"\n"+detail,14,0xffeef3f5,false);title.setPadding(dpSport(10),dpSport(9),dpSport(10),dpSport(9));title.setBackground(sportCard(0xff25353b));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dpSport(5);results.addView(title,lp);
     title.setOnClickListener(v->{if(!day.equals(selectedDay))return;dialog.dismiss();double amount=item.optDouble("g",100);product(meal,item.optString("name"),item.optString("unit","g"),amount,item.optDouble("k",-1),item.optDouble("p",-1),item.optDouble("c",-1),item.optDouble("f",-1),item);});}
-   if(matches.isEmpty())results.addView(compact("Brak lokalnych wyników. Użyj wyszukiwania online lub wpisz dane ręcznie.",13,0xffbeced3,false));
+   if(matches.isEmpty())results.addView(compact(packagedCatalog==null?"Wczytuję katalog produktów…":"Brak wyników w katalogu. Spróbuj wyszukiwania online, skanera lub wpisz ręcznie.",13,0xffbeced3,false));
   };
   Runnable request=()->{String raw=query.getText().toString().trim();String q=catalogNormalize(raw);if(q.length()<3){query.setError("Wpisz co najmniej 3 znaki");return;}if(loading[0])return;if(q.equals(remoteQuery[0])){display.run();return;}
    long now=android.os.SystemClock.elapsedRealtime();if(lastCatalogOnline!=0&&now-lastCatalogOnline<7000){status.setText("Odczekaj kilka sekund przed kolejnym wyszukiwaniem online.");return;}lastCatalogOnline=now;loading[0]=true;online.setEnabled(false);status.setText("Szukam w Open Food Facts…");final int token=++generation[0];
-   new Thread(()->{try{String encoded=java.net.URLEncoder.encode(raw,"UTF-8");java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://pl.openfoodfacts.org/cgi/search.pl?search_terms="+encoded+"&search_simple=1&action=process&json=1&page_size=30&fields=code,product_name,product_name_pl,brands,quantity,nutriments").openConnection();conn.setConnectTimeout(12000);conn.setReadTimeout(12000);conn.setRequestProperty("User-Agent","FitPlan/0.49 Android (github.com/tarapaldo/Fit-plan-)");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();try(java.io.InputStream in=conn.getInputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>1500000)throw new java.io.IOException("Too large");}}finally{conn.disconnect();}
+   new Thread(()->{try{String encoded=java.net.URLEncoder.encode(raw,"UTF-8");java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://pl.openfoodfacts.org/cgi/search.pl?search_terms="+encoded+"&search_simple=1&action=process&json=1&page_size=30&fields=code,product_name,product_name_pl,brands,quantity,nutriments").openConnection();conn.setConnectTimeout(12000);conn.setReadTimeout(12000);conn.setRequestProperty("User-Agent","FitPlan/0.52 Android (github.com/tarapaldo/Fit-plan-)");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();try(java.io.InputStream in=conn.getInputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>1500000)throw new java.io.IOException("Too large");}}finally{conn.disconnect();}
     JSONArray a=new JSONObject(out.toString("UTF-8")).optJSONArray("products");LinkedHashMap<String,JSONObject> found=new LinkedHashMap<>();
     if(a!=null)for(int i=0;i<a.length();i++){JSONObject p=a.optJSONObject(i);if(p==null)continue;String name=p.optString("product_name_pl",p.optString("product_name")).trim();if(name.isEmpty())name=p.optString("product_name").trim();if(name.isEmpty())continue;String brand=p.optString("brands","").trim(),pack=p.optString("quantity","");String unit=pack.toLowerCase(Locale.ROOT).matches(".*\\d\\s*(ml|cl|dl|l)\\b.*")?"ml":"g";JSONObject m=p.optJSONObject("nutriments");if(m==null)m=new JSONObject();
      JSONObject item=catalogFood(name+(brand.isEmpty()||catalogNormalize(name).contains(catalogNormalize(brand))?"":" — "+brand),unit,100,m.optDouble("energy-kcal_100g",-1),m.optDouble("proteins_100g",-1),m.optDouble("carbohydrates_100g",-1),m.optDouble("fat_100g",-1));item.put("brand",brand).put("pack",pack).put("source","Open Food Facts").put("barcode",p.optString("code"));catalogAdd(found,item);}
@@ -231,7 +270,10 @@ public class MainActivity extends Activity {
   query.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int d){}public void onTextChanged(CharSequence s,int a,int b,int c){display.run();}public void afterTextChanged(android.text.Editable e){}});
   query.setOnEditorActionListener((v,action,event)->{if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){request.run();return true;}return false;});
   online.setOnClickListener(v->request.run());manual.setOnClickListener(v->{String raw=query.getText().toString().trim();dialog.dismiss();if(day.equals(selectedDay))product(meal,raw,"g",100,-1,-1,-1,-1);});
-  dialog.show();display.run();query.requestFocus();if(dialog.getWindow()!=null)dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE|android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+  dialog.show();display.run();
+  if(packagedCatalog!=null){status.setText("Katalog: "+packagedCatalog.size()+" produktów • Open Food Facts / Feed Me (ODbL)");}
+  else new Thread(()->{try{List<CatalogEntry> loaded=loadPackagedCatalog();runOnUiThread(()->{if(dialog.isShowing()){status.setText("Katalog: "+loaded.size()+" produktów • Open Food Facts / Feed Me (ODbL)");display.run();}});}catch(Exception ex){runOnUiThread(()->{if(dialog.isShowing())status.setText("Katalog niedostępny. Możesz wyszukiwać online.");});}}).start();
+  query.requestFocus();if(dialog.getWindow()!=null)dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE|android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
  }
 
  void product(String meal,String name,String unit,double amount,double kcal,double protein,double carbs,double fat){product(meal,name,unit,amount,kcal,protein,carbs,fat,null);}
