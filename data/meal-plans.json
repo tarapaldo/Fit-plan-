@@ -53,17 +53,17 @@
       "pack": "450 g; porcja 400 g"
     },
     {
-      "name": "Grahamka ze słonecznikiem",
-      "g": 146,
-      "k": 267,
-      "p": 9,
-      "c": 47,
-      "f": 5,
+      "name": "Tortellini z nadzieniem (ugotować przed pracą)",
+      "g": 150,
+      "k": 260,
+      "p": 11,
+      "c": 40,
+      "f": 6,
       "meal": "Kolacja",
       "done": false,
-      "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
-      "pack": "73 g / szt.",
-      "brand": "Produkt luzem / bez stałej marki"
+      "store": "Z zapasów domowych",
+      "pack": "150 g przed ugotowaniem",
+      "brand": "Wariant do wyboru – makro orientacyjne; sprawdź etykietę"
     },
     {
       "name": "Delikate Mozzarella light",
@@ -172,17 +172,17 @@
       "pack": "400 g"
     },
     {
-      "name": "Grahamka ze słonecznikiem",
-      "g": 146,
-      "k": 267,
-      "p": 9,
-      "c": 47,
-      "f": 5,
+      "name": "Tortellini z nadzieniem (ugotować przed pracą)",
+      "g": 150,
+      "k": 260,
+      "p": 11,
+      "c": 40,
+      "f": 6,
       "meal": "II śniadanie",
       "done": false,
-      "store": "Biedronka lub Kaufland – dostępność do sprawdzenia",
-      "pack": "73 g / szt.",
-      "brand": "Produkt luzem / bez stałej marki"
+      "store": "Z zapasów domowych",
+      "pack": "150 g przed ugotowaniem",
+      "brand": "Wariant do wyboru – makro orientacyjne; sprawdź etykietę"
     },
     {
       "name": "Szynka drobiowa",
