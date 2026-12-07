@@ -1,27 +1,6 @@
 {
   "2026-12-07": [
     {
-      "name": "Grahamka z ziarnami",
-      "g": 100,
-      "k": 260,
-      "meal": "Śniadanie",
-      "done": false
-    },
-    {
-      "name": "Mozzarella",
-      "g": 125,
-      "k": 240,
-      "meal": "Śniadanie",
-      "done": false
-    },
-    {
-      "name": "Pomidor",
-      "g": 150,
-      "k": 18,
-      "meal": "Śniadanie",
-      "done": false
-    },
-    {
       "name": "Skyr naturalny",
       "g": 150,
       "k": 64,
