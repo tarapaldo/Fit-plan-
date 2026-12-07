@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="FitPlanTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#96FF23</item>
+        <item name="android:textColorPrimary">#F5F8FA</item>
+        <item name="android:textColorSecondary">#C2D0D5</item>
+        <item name="android:textColorHint">#B6C4CA</item>
+        <item name="android:colorControlNormal">#B6C4CA</item>
+        <item name="android:colorControlActivated">#96FF23</item>
+        <item name="android:windowBackground">#151C20</item>
+        <item name="android:colorBackground">#151C20</item>
+        <item name="android:colorBackgroundFloating">#202A30</item>
+        <item name="android:statusBarColor">#151C20</item>
+        <item name="android:navigationBarColor">#151C20</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>
