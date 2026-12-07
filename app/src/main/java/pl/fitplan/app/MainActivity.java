@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
  TextView garminText;
  int garminGeneration=0;
  static final String[] HEALTH_PERMISSIONS={"android.permission.health.READ_ACTIVE_CALORIES_BURNED","android.permission.health.READ_TOTAL_CALORIES_BURNED","android.permission.health.READ_STEPS","android.permission.health.READ_DISTANCE"};
- @Override protected final android.os.Handler garminTimer=new android.os.Handler(android.os.Looper.getMainLooper());
+ private final android.os.Handler garminTimer=new android.os.Handler(android.os.Looper.getMainLooper());
  final Runnable garminTick=new Runnable(){public void run(){if(garminText!=null&&garminText.isAttachedToWindow())refreshGarmin();garminTimer.postDelayed(this,60000);}};
  @Override public void onResume(){super.onResume();garminTimer.removeCallbacks(garminTick);if(garminText!=null)refreshGarmin();garminTimer.postDelayed(garminTick,60000);}
  @Override public void onPause(){garminTimer.removeCallbacks(garminTick);super.onPause();}
