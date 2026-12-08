@@ -22,12 +22,12 @@ final class ApprovedExerciseFrames {
     atlas=BitmapFactory.decodeStream(in,null,opts);
    }catch(java.io.IOException|RuntimeException ignored){}
   }
-  if(atlas==null||atlas.getWidth()!=600||atlas.getHeight()!=400)return false;
+  if(atlas==null||atlas.getWidth()!=1530||atlas.getHeight()!=1016)return false;
   int i=Math.min(5,Math.max(0,(int)(phase*6f)));
-  int x=(i%3)*200,y=(i/3)*200;
+  int x=(i%3)*510,y=(i/3)*508;
   c.drawColor(0xff10191f);
   float side=Math.min(w,h),left=(w-side)*.5f,top=(h-side)*.5f;
-  c.drawBitmap(atlas,new Rect(x,y,x+200,y+200),new RectF(left,top,left+side,top+side),paint);
+  c.drawBitmap(atlas,new Rect(x,y,x+510,y+508),new RectF(left,top,left+side,top+side),paint);
   return true;
  }
 }

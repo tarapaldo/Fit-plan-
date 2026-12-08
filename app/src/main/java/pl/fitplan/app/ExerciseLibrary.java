@@ -100,7 +100,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  final E e;final Paint p=new Paint(3);boolean play=true;long last=0;float phase=0;
  final boolean mini;final android.graphics.Rect visible=new android.graphics.Rect();final AnatomyModel model=new AnatomyModel();
  Motion(Context c,E e){this(c,e,false);}
- Motion(Context c,E e,boolean mini){super(c);this.e=e;this.mini=mini;setContentDescription("Animacja poglądowa: "+e.n);}
+ Motion(Context c,E e,boolean mini){super(c);AthleteFigure.load(c);this.e=e;this.mini=mini;setContentDescription("Animacja poglądowa: "+e.n);}
  boolean onScreen(){return isShown()&&getLocalVisibleRect(visible)&&!visible.isEmpty();}
  @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();}
  void muscle(Canvas c,float x,float y,float X,float Y,float w,boolean hot){
@@ -137,13 +137,13 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  if(k.equals("wall"))rect(c,195,15,201,176,metal);
  if(k.equals("chair")){rect(c,52,123,100,128,metal);line(c,55,128,55,174,metal,4);line(c,96,128,96,174,metal,4);line(c,54,85,54,125,metal,4);}
  if(k.equals("bench")||k.equals("barbench")){rect(c,27,112,137,120,metal);line(c,43,120,43,174,metal,4);line(c,122,120,122,174,metal,4);}
- if(k.equals("rowbench")){rect(c,135,129,203,136,metal);line(c,145,136,145,174,metal,4);line(c,192,136,192,174,metal,4);line(c,145,67,171,91,skin,7);line(c,171,91,171,129,skin,7);}
+ if(k.equals("rowbench")){rect(c,135,129,203,136,metal);line(c,145,136,145,174,metal,4);line(c,192,136,192,174,metal,4);}
  if(k.equals("legext")||k.equals("press")||k.equals("cable")||k.equals("pulldown")){int y=k.equals("pulldown")?130:115;rect(c,65,y,133,y+7,metal);line(c,81,y,81,175,metal,5);if(!k.equals("cable"))line(c,67,52,67,y,metal,4);}
  if(k.equals("legext")){line(c,141,112,v[12],v[13],metal,3);circle(c,v[12],v[13]-7,6,metal);}
  if(k.equals("press")||k.equals("cable")||k.equals("pulldown")||k.equals("pushdown")){line(c,203,8,203,175,metal,5);float y=k.equals("cable")?83:k.equals("press")?55:8;line(c,203,y,v[8],v[9],metal,2);}
  if(k.equals("treadmill")){rect(c,30,174,200,181,metal);line(c,193,174,193,83,metal,4);}
  if(k.equals("elliptical")){rect(c,38,174,197,181,metal);circle(c,188,153,16,metal);line(c,188,153,v[12],v[13],metal,3);line(c,188,153,v[8],v[9],metal,3);}
- if(!MeshFrames.draw(c,getContext(),e,t,this))model.draw(c,e,v,t);else model.drawEquipment(c,e,v,t);
+ AthleteFigure.draw(c,e,v,t,phase,model);
  if(!mini){p.setColor(0xffa6e86a);p.setTextSize(8);c.drawText(java.util.Arrays.equals(e.s,e.t)?"UTRZYMAJ POZYCJĘ":(t<0.5?"POZYCJA WYJŚCIOWA":"FAZA RUCHU"),18,190,p);}c.restore();if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?90:900):40);}
  }
 }

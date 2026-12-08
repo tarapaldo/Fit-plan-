@@ -106,20 +106,27 @@ final class AnatomyModel {
  Collections.sort(parts,(a,b)->Float.compare(a.sort,b.sort));
  for(Part part:parts)render(c,part);
  }
- void drawEquipment(Canvas c,ExerciseLibrary.E e,float[] p,float t){
+ void drawGrips(Canvas c,ExerciseLibrary.E e,PointF[] hands,PointF neck){
  parts.clear();
  if(e.g.equals("Hantle")){
- for(int sign:new int[]{-1,1}){if(sign<0&&e.k.equals("rowbench"))continue;
- V h=at(p,4,sign*14.5f);
- if(e.k.equals("lateral"))h=new V(p[2],p[3]+57*(1-t),sign*(14.5f+55*t));
- dumbbell(h,false);}
+   for(int i=0;i<2;i++){
+     if((e.k.equals("rowbench")||e.n.equals("Goblet squat"))&&i==0)continue;
+     PointF hand=hands[i];
+     dumbbell(new V((float)(116+(hand.x-116)/CS),hand.y,0),false);
+   }
  }
  if(e.g.equals("Sztanga")||e.k.equals("pulldown")||e.k.equals("hang")){
- V h=at(p,4,0);if(e.n.equals("Przysiad ze sztangą"))h=at(p,1,0).add(new V(-3,1,0));
- V axis=new V(0,0,1);ball(h,axis,30,1.6f,1.6f,TENDON);
- if(e.g.equals("Sztanga"))for(int sign:new int[]{-1,1})ball(h.add(new V(0,0,sign*28)),axis,4,10,10,DARK);
+   float mid=(hands[0].x+hands[1].x)*.5f,y=(hands[0].y+hands[1].y)*.5f;
+   if(e.n.equals("Przysiad ze sztangą")){mid=neck.x;y=neck.y+3;}
+   paint.setShader(null);paint.setColor(TENDON);paint.setStrokeWidth(2.5f);
+   c.drawLine(mid-24,y,mid+24,y,paint);
+   if(e.g.equals("Sztanga")){
+     paint.setColor(DARK);
+     for(int sign:new int[]{-1,1})c.drawRoundRect(mid+sign*22-2,y-7,mid+sign*22+2,y+7,1,1,paint);
+   }
  }
- Collections.sort(parts,(a,b)->Float.compare(a.sort,b.sort));for(Part part:parts)render(c,part);
+ Collections.sort(parts,(a,b)->Float.compare(a.sort,b.sort));
+ for(Part part:parts)render(c,part);
  }
  void render(Canvas c,Part p){
  // Projection of the 3D ellipsoid: covariance of its three projected axes.
