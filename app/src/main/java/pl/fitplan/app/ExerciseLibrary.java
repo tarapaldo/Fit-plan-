@@ -69,6 +69,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  body.addView(a.compact("🏋 Biblioteka ćwiczeń",22,0xfff0f5f6,true));
  body.addView(a.compact("Dom i siłownia • "+ALL.length+" ćwiczeń • animacje offline",12,0xffc7d7d9,false));
  body.addView(a.label("Partia ciała",14));Spinner part=pick(body,PART);
+ a.fitness.muscleMap(body,part,PART);
  body.addView(a.label("Sprzęt",14));Spinner gear=pick(body,GEAR);
  EditText search=a.field(body,"Szukaj ćwiczenia",false);
  TextView count=a.compact("",12,0xffc7d7d9,false);body.addView(count);
@@ -90,6 +91,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  section(l,"Partie mięśni",e.m);section(l,"Sprzęt",e.g);section(l,"Poziom trudności",d[0]);section(l,"Pozycja startowa",d[1]);
  StringBuilder steps=new StringBuilder();int n=1;for(String s:d[2].split("\\|")){if(steps.length()>0)steps.append("\n");steps.append(n++).append(". ").append(s);}section(l,"Wykonanie krok po kroku",steps.toString());
  section(l,"Oddychanie",d[3]);section(l,"Najczęstsze błędy",d[4]);section(l,"Wskazówka techniczna",e.c);
+ a.button(l,"+ Zapisz serię tego ćwiczenia",()->a.fitness.logExercise(e));
  section(l,"Propozycja na początek",d[5]);section(l,"Łatwiejszy wariant",d[6]);section(l,"Trudniejszy wariant",d[7]);
  l.addView(a.label("Animacja poglądowa, nie pełny model anatomiczny. Czerwone obszary wskazują ogólne zaangażowanie mięśni. Zacznij lekko; przerwij przy bólu, zawrotach głowy lub nietypowej duszności. Na siłowni ustaw sprzęt z instruktorem.",12));
  new AlertDialog.Builder(a).setTitle(e.n).setView(sc).setNegativeButton("Zamknij",null).show();}
