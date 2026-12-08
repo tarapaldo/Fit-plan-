@@ -43,12 +43,24 @@ jobs:
           APK=$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)
           SIGNER="$ANDROID_HOME/build-tools/35.0.0/apksigner"
           "$SIGNER" verify --print-certs "$APK"
+          VERSION=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -nE "s/^package:.*versionCode='([0-9]+)'.*/\\1/p")
+          test -n "$VERSION"
+          NEW=$("$SIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:')
+          test -n "$NEW"
+          PREVIOUS=$(gh release list --limit 100 --json tagName,isDraft,isPrerelease --jq '.[] | select(.isDraft == false and .isPrerelease == false) | .tagName' | sed -nE 's/^fitplan-([0-9]+)$/\1/p' | awk -v v="$VERSION" '$1 < v' | sort -nr | head -n 1)
+          if [ -z "$PREVIOUS" ]; then
+            echo "::error::Cannot identify previous numbered FitPlan release"
+            exit 1
+          fi
           mkdir -p /tmp/fitplan-previous
-          if gh release view >/dev/null 2>&1; then
-            gh release download --pattern FitPlan.apk --dir /tmp/fitplan-previous
-            OLD=$("$SIGNER" verify --print-certs /tmp/fitplan-previous/FitPlan.apk | grep 'certificate SHA-256 digest:')
-            NEW=$("$SIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:')
-            test -n "$OLD" && test -n "$NEW" && test "$OLD" = "$NEW" || { echo "::error::APK signing certificate differs from previous release"; exit 1; }
+          gh release download "fitplan-$PREVIOUS" --pattern FitPlan.apk --dir /tmp/fitplan-previous
+          OLD=$("$SIGNER" verify --print-certs /tmp/fitplan-previous/FitPlan.apk | grep 'certificate SHA-256 digest:')
+          echo "Previous release: fitplan-$PREVIOUS"
+          echo "Previous certificate: $OLD"
+          echo "Current certificate: $NEW"
+          if [ -z "$OLD" ] || [ "$OLD" != "$NEW" ]; then
+            echo "::error::APK signing certificate differs from fitplan-$PREVIOUS; publication blocked to protect existing installations"
+            exit 1
           fi
       - uses: actions/upload-artifact@v4
         with:
