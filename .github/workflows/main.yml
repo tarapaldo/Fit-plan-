@@ -37,6 +37,7 @@ jobs:
       - name: Kompilacja APK
         run: gradle :app:assembleDebug --stacktrace
       - name: Check APK signing certificate against previous release
+        id: signing
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -59,8 +60,17 @@ jobs:
           echo "Previous certificate: $OLD"
           echo "Current certificate: $NEW"
           if [ -z "$OLD" ] || [ "$OLD" != "$NEW" ]; then
-            echo "::error::APK signing certificate differs from fitplan-$PREVIOUS; publication blocked to protect existing installations"
-            exit 1
+            # One explicitly identified signing transition. Never advertise it as an in-place update.
+            if [ "$VERSION" = "55" ] && [ "$PREVIOUS" = "54" ] && [ "$OLD" = "Signer #1 certificate SHA-256 digest: 9c42d3d66d756cd806cca30e5ab044f9fe82cbe1a0af84f473690e25e2780fec" ] && [ "$NEW" = "Signer #1 certificate SHA-256 digest: b89fbe82959bea436c4028ab577e69804e22da54b306f4941d465ac42f56cbcc" ]; then
+              echo "compatible=false" >> "$GITHUB_OUTPUT"
+              echo "::warning::Known signing mismatch. Only a separate migration prerelease will be published; do not uninstall without a verified backup."
+              echo "### FitPlan: migration only — incompatible with existing signing certificate" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "::error::Unexpected APK signing certificate mismatch; publication blocked"
+              exit 1
+            fi
+          else
+            echo "compatible=true" >> "$GITHUB_OUTPUT"
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -68,7 +78,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
       - name: Publish APK release
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.signing.outputs.compatible == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -78,4 +88,14 @@ jobs:
           TAG="fitplan-$VERSION"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" FitPlan.apk --title "FitPlan $VERSION" --notes "Aktualizacja FitPlan" --latest --target "$GITHUB_SHA"
+          fi
+      - name: Publish separate migration prerelease (not an automatic update)
+        if: github.ref == 'refs/heads/main' && steps.signing.outputs.compatible == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/*.apk FitPlan.apk
+          TAG="fitplan-migration-55"
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" FitPlan.apk --title "FitPlan 0.55 — migracja podpisu" --notes "UWAGA: inny podpis niż 0.54. Nie odinstalowuj starej aplikacji bez sprawdzonej kopii danych. To nie jest aktualizacja instalowana na starszej wersji." --prerelease --latest=false --target "$GITHUB_SHA"
           fi
