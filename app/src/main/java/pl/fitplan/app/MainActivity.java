@@ -162,6 +162,7 @@ public class MainActivity extends Activity {
  double portionStep(JSONObject f){
   String name=f.optString("name").toLowerCase(Locale.ROOT),unit=f.optString("unit","g");
   if("ml".equals(unit)&&(name.contains("okocim")||name.contains("tyskie")||name.contains("piwo")))return 500;
+  if("ml".equals(unit)&&name.equals("black energy classic"))return 250;
   if("g".equals(unit)&&name.contains("grahamka ze słonecznikiem"))return 73;
   if("g".equals(unit)&&name.equals("banan"))return 120;
   if("g".equals(unit)&&name.equals("jabłko"))return 100;
@@ -247,6 +248,9 @@ public class MainActivity extends Activity {
   catalogAdd(entries,catalogFood("Okocim Jasne Pełne (wartości orientacyjne)","ml",500,43,0.5,3.6,0));
   catalogAdd(entries,catalogFood("Tyskie Gronie – piwo jasne","ml",500,41,0,2.8,0));
   catalogAdd(entries,catalogFood("Tyskie 0,0% – piwo bezalkoholowe","ml",500,23,0,5.5,0));
+  JSONObject black=catalogFood("Black Energy Classic","ml",250,42,0,9.9,0);
+  try{black.put("brand","Black").put("pack","250 ml").put("barcode","5901861002453").put("aliases","black classic energy drink energetyk napoj energetyzujacy 250 ml 250ml").put("source","Etykieta produktu: Auchan i E.Leclerc");}catch(Exception ignored){}
+  catalogAdd(entries,black);
   addDawtona(entries,"Ogórki luksusowe konserwowe","900 g / 470 g po odsączeniu","5901713000040","ogorek ogorki marynowane pikle",31,0.9,5.5,0);
   addDawtona(entries,"Ogórki kiszone","900 g / 420 g po odsączeniu","5901713001399","ogorek ogorki kwaszone",12,1,1.4,0);
   addDawtona(entries,"Passata klasyczna","690 g","5901713016270","przecier pomidorowy pomidory",34,1.3,5.5,0.5);
