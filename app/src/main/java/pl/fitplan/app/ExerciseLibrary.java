@@ -139,7 +139,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  if(k.equals("press")||k.equals("cable")||k.equals("pulldown")||k.equals("pushdown")){line(c,203,8,203,175,metal,5);float y=k.equals("cable")?83:k.equals("press")?55:8;line(c,203,y,v[8],v[9],metal,2);}
  if(k.equals("treadmill")){rect(c,30,174,200,181,metal);line(c,193,174,193,83,metal,4);}
  if(k.equals("elliptical")){rect(c,38,174,197,181,metal);circle(c,188,153,16,metal);line(c,188,153,v[12],v[13],metal,3);line(c,188,153,v[8],v[9],metal,3);}
- model.draw(c,e,v,t);
+ if(!MeshFrames.draw(c,getContext(),e,t,this))model.draw(c,e,v,t);else model.drawEquipment(c,e,v,t);
  if(!mini){p.setColor(0xffa6e86a);p.setTextSize(8);c.drawText(java.util.Arrays.equals(e.s,e.t)?"UTRZYMAJ POZYCJĘ":(t<0.5?"POZYCJA WYJŚCIOWA":"FAZA RUCHU"),18,190,p);}c.restore();if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?90:900):40);}
  }
 }

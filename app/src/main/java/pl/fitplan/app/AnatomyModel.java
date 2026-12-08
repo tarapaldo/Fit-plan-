@@ -106,6 +106,21 @@ final class AnatomyModel {
  Collections.sort(parts,(a,b)->Float.compare(a.sort,b.sort));
  for(Part part:parts)render(c,part);
  }
+ void drawEquipment(Canvas c,ExerciseLibrary.E e,float[] p,float t){
+ parts.clear();
+ if(e.g.equals("Hantle")){
+ for(int sign:new int[]{-1,1}){if(sign<0&&e.k.equals("rowbench"))continue;
+ V h=at(p,4,sign*14.5f);
+ if(e.k.equals("lateral"))h=new V(p[2],p[3]+57*(1-t),sign*(14.5f+55*t));
+ dumbbell(h,false);}
+ }
+ if(e.g.equals("Sztanga")||e.k.equals("pulldown")||e.k.equals("hang")){
+ V h=at(p,4,0);if(e.n.equals("Przysiad ze sztangą"))h=at(p,1,0).add(new V(-3,1,0));
+ V axis=new V(0,0,1);ball(h,axis,30,1.6f,1.6f,TENDON);
+ if(e.g.equals("Sztanga"))for(int sign:new int[]{-1,1})ball(h.add(new V(0,0,sign*28)),axis,4,10,10,DARK);
+ }
+ Collections.sort(parts,(a,b)->Float.compare(a.sort,b.sort));for(Part part:parts)render(c,part);
+ }
  void render(Canvas c,Part p){
  // Projection of the 3D ellipsoid: covariance of its three projected axes.
  float x=px(p.center),y=py(p.center);
