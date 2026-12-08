@@ -163,6 +163,7 @@ public class MainActivity extends Activity {
   try(java.io.InputStream in=getAssets().open("whole-meals.json");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
    byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);a=new JSONArray(out.toString("UTF-8"));
   }catch(Exception e){Toast.makeText(this,"Nie udało się odczytać bazy posiłków",Toast.LENGTH_LONG).show();}
+  addGoActiveTemplates(a);
   try{JSONArray own=new JSONArray(prefs.getString("wholeMealTemplates","[]"));for(int i=0;i<own.length();i++)a.put(own.get(i));}catch(Exception e){}
   return a;
  }
@@ -393,6 +394,30 @@ public class MainActivity extends Activity {
   try{black.put("brand","Black").put("pack","250 ml").put("barcode","5901861002453").put("aliases","black classic energy drink energetyk napoj energetyzujacy 250 ml 250ml").put("source","Etykieta produktu: Auchan i E.Leclerc");}catch(Exception ignored){}
   return black;
  }
+ List<JSONObject> goActiveMeals(){
+  ArrayList<JSONObject> items=new ArrayList<>();
+  items.add(goActiveFood("Kurczak z ryżem w sosie meksykańskim",420,127,7,19,2.3,"","meksykanski ryz kurczak warzywa","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-w-sosie-meksykanskim--149037663"));
+  items.add(goActiveFood("Kurczak z ryżem w sosie curry",420,131,6.9,18,3.3,"","curry ryz kurczak warzywa","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-w-sosie-curry--112439789"));
+  items.add(goActiveFood("Kurczak z ryżem po koreańsku",420,119,7,18,1.7,"","koreanski ryz kurczak","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-po-koreansku--149965077"));
+  items.add(goActiveFood("Makaron z kurczakiem w sosie toskańskim",420,133,7,18,3.4,"","toskanski penne makaron kurczak","https://www.fitatu.com/catalog/pl/makaron-z-kurczakiem-w-sosie-toskanskim--149069061"));
+  items.add(goActiveFood("Kurczak z ryżem w sosie śmietanowo-kokosowym",400,135,8.3,13.5,5.1,"5901398087138","kokosowy smietanowy ryz kurczak","https://goodsframe.com/produkt/go-active-protein-kurczak-z-ryzem-w-sosie-smietanowo-kokosowym-400g/"));
+  items.add(goActiveFood("Kurczak z purée marchewkowym",400,88,7.4,4.3,4.3,"","puree marchew marchewkowe kurczak","https://www.fitatu.com/catalog/pl/protein-kurczak-z-puree-marchewkowym-go-active-biedronka--111083072"));
+  items.add(goActiveFood("Danie w stylu kuchni indyjskiej",400,140,8.6,10.6,5.8,"","indyjskie indian","https://www.fitatu.com/catalog/pl/go-active-protein-danie-w-stylu-kuchni-indyjskiej--118058841"));
+  items.add(goActiveFood("Danie w stylu kuchni kantońskiej",400,128,8.4,10,4.8,"","kantonskie chinskie","https://www.fitatu.com/catalog/pl/danie-w-stylu-kuchnikantonskiej--118026810"));
+  items.add(goActiveFood("Zupa w stylu indyjskim z kurczakiem i soczewicą",400,72,4,6,3.2,"5901002502194","zupa indyjska kurczak soczewica","https://goodsframe.com/produkt/go-active-protein-zupa-w-stylu-indyjskim-z-kurczakiem-i-soczewica-400g/"));
+  return items;
+ }
+ JSONObject goActiveFood(String name,int grams,double k,double p,double c,double f,String barcode,String aliases,String source){
+  JSONObject item=catalogFood("GO Active Protein — "+name,"g",grams,k,p,c,f);
+  try{item.put("brand","GO Active Protein").put("store","Biedronka").put("pack",grams+" g").put("barcode",barcode).put("aliases","goactive go active protein biedronka danie gotowe "+aliases).put("source",source+" — sprawdź etykietę aktualnego opakowania");}catch(Exception ignored){}
+  return item;
+ }
+ void addGoActiveTemplates(JSONArray a){
+  for(String meal:new String[]{"Obiad","Kolacja"})for(JSONObject item:goActiveMeals())try{
+   JSONObject food=new JSONObject(item.toString()).put("meal",meal).put("done",false);
+   a.put(new JSONObject().put("category",meal).put("name",item.optString("name")).put("prep","Biedronka • przechowuj zgodnie z etykietą; podgrzej według instrukcji.").put("work",false).put("foods",new JSONArray().put(food)));
+  }catch(Exception ignored){}
+ }
  LinkedHashMap<String,JSONObject> localCatalog(){
   LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();
   catalogAdd(entries,catalogFood("Grahamka ze słonecznikiem","g",73,267,9,47,5));
@@ -419,6 +444,7 @@ public class MainActivity extends Activity {
   catalogAdd(entries,catalogFood("Tyskie Gronie – piwo jasne","ml",500,41,0,2.8,0));
   catalogAdd(entries,catalogFood("Tyskie 0,0% – piwo bezalkoholowe","ml",500,23,0,5.5,0));
   catalogAdd(entries,blackClassic());
+  for(JSONObject item:goActiveMeals())catalogAdd(entries,item);
   addDawtona(entries,"Ogórki luksusowe konserwowe","900 g / 470 g po odsączeniu","5901713000040","ogorek ogorki marynowane pikle",31,0.9,5.5,0);
   addDawtona(entries,"Ogórki kiszone","900 g / 420 g po odsączeniu","5901713001399","ogorek ogorki kwaszone",12,1,1.4,0);
   addDawtona(entries,"Passata klasyczna","690 g","5901713016270","przecier pomidorowy pomidory",34,1.3,5.5,0.5);
