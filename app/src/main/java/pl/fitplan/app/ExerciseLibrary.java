@@ -36,10 +36,34 @@ new E("Wiosłowanie siedząc","Wyciąg","Plecy • Biceps","Przyciągnij uchwyt 
 new E("Ściąganie drążka górnego","Wyciąg","Plecy • Biceps","Ściągaj drążek przed głowę ku górnej klatce, nie za kark.","pulldown",new float[]{110,54,110,76,110,122,128,44,142,15,155,124,155,169},new float[]{110,54,110,76,110,122,136,100,143,72,155,124,155,169}),
 new E("Prostowanie ramion","Wyciąg","Triceps","Utrzymuj łokcie przy tułowiu; prostuj ręce bez pochylania.","pushdown",new float[]{110,25,110,48,110,95,125,79,156,62,110,132,110,169},new float[]{110,25,110,48,110,95,125,79,133,109,110,132,110,169}),
 new E("Marsz na bieżni","Cardio","Kondycja • Nogi","Zacznij powoli, bez dużego nachylenia, w tempie pozwalającym mówić.","treadmill",new float[]{110,25,110,48,110,95,126,68,138,66,138,132,156,169},new float[]{110,25,110,48,110,95,92,67,78,69,83,132,64,169}),
-new E("Orbitrek","Cardio","Kondycja • Nogi • Całe ciało","Ustaw mały opór; trzymaj stopy na pedałach i poruszaj się płynnie.","elliptical",new float[]{110,25,110,48,110,95,137,73,155,62,139,130,153,153},new float[]{110,25,110,48,110,95,120,76,137,58,82,131,71,160})
+new E("Orbitrek","Cardio","Kondycja • Nogi • Całe ciało","Ustaw mały opór; trzymaj stopy na pedałach i poruszaj się płynnie.","elliptical",new float[]{110,25,110,48,110,95,137,73,155,62,139,130,153,153},new float[]{110,25,110,48,110,95,120,76,137,58,82,131,71,160}),
+new E("Arnoldki","Hantle","Barki • Triceps","Wydech w górę, wdech w dół.","dumbbell",new float[]{110,25,110,48,110,95,135,76,136,49,110,132,110,169},new float[]{110,25,110,48,110,95,118,22,121,1,110,132,110,169}),
+new E("Unoszenie nóg w zwisie","Drążek","Brzuch • Stabilizacja","Wydech w górę, wdech w dół.","hang",new float[]{110,44,110,68,110,119,124,36,142,8,110,145,110,172},new float[]{110,44,110,68,110,119,124,36,142,8,146,101,168,104}),
+new E("Przyciąganie kolan na ławce","Bez sprzętu","Brzuch","Wydech przy przyciąganiu.","seatedbench",new float[]{74,64,84,86,116,124,63,107,49,124,152,138,181,160},new float[]{74,64,84,86,116,124,63,107,49,124,141,91,164,115}),
+new E("Spięcia brzucha na maszynie","Maszyny","Brzuch","Wydech przy spięciu.","crunchmachine",new float[]{82,30,83,53,83,108,103,79,128,65,141,112,144,169},new float[]{118,69,111,85,83,108,129,94,145,84,141,112,144,169}),
+new E("Ściąganie wyciągu górnego uchwytem neutralnym","Wyciąg","Plecy • Biceps","Wydech przy ściąganiu.","pulldown",new float[]{110,54,110,76,110,122,128,44,142,15,155,124,155,169},new float[]{110,54,110,76,110,122,136,100,143,72,155,124,155,169}),
+new E("Podciąganie na drążku nachwytem","Drążek","Plecy • Biceps","Wydech przy podciąganiu.","hang",new float[]{110,52,110,76,110,120,128,38,143,8,110,148,110,176},new float[]{110,1,110,25,110,70,139,47,143,8,110,106,110,142}),
+new E("Uginanie ramion młotkowe","Hantle","Biceps • Przedramiona","Wydech przy unoszeniu.","dumbbell",new float[]{110,25,110,48,110,95,115,78,115,108,110,132,110,169},new float[]{110,25,110,48,110,95,115,78,137,45,110,132,110,169}),
+new E("Uginanie ramion ze sztangą","Sztanga","Biceps • Przedramiona","Wydech w górę.","barbell",new float[]{110,25,110,48,110,95,115,78,115,108,110,132,110,169},new float[]{110,25,110,48,110,95,115,78,137,45,110,132,110,169}),
+new E("Unoszenie hantli bokiem","Hantle","Barki","Wydech podczas unoszenia.","lateral",new float[]{110,25,110,48,110,95,115,78,115,108,110,132,110,169},new float[]{110,25,110,48,110,95,150,49,189,49,110,132,110,169}),
+new E("Unoszenie hantli w przód","Hantle","Barki","Wydech w górę.","dumbbell",new float[]{110,25,110,48,110,95,115,78,115,108,110,132,110,169},new float[]{110,25,110,48,110,95,148,50,184,50,110,132,110,169}),
+new E("Szrugsy z hantlami","Hantle","Plecy • Barki","Wydech przy unoszeniu.","dumbbell",new float[]{110,25,110,48,110,95,115,78,115,108,110,132,110,169},new float[]{110,25,110,42,110,95,115,71,115,101,110,132,110,169}),
+new E("Wyciskanie żołnierskie","Sztanga","Barki • Triceps","Wydech w górę.","barbell",new float[]{110,25,110,48,110,95,137,68,137,38,110,132,110,169},new float[]{110,25,110,48,110,95,117,21,119,3,110,132,110,169}),
+new E("Rozpiętki na maszynie","Maszyny","Klatka • Barki","Wydech przy zbliżaniu.","pecdeck",new float[]{82,30,83,53,83,108,103,79,128,65,141,112,144,169},new float[]{82,30,83,53,83,108,119,64,160,64,141,112,144,169}),
+new E("Wyciskanie hantli na ławce skośnej","Hantle","Klatka • Triceps • Barki","Wdech w dół, wydech w górę.","incline",new float[]{63,57,79,75,119,119,98,97,106,68,151,134,160,169},new float[]{63,57,79,75,119,119,90,45,105,13,151,134,160,169}),
+new E("Wyciskanie francuskie hantlem siedząc","Hantle","Triceps","Wdech przy opuszczaniu, wydech przy prostowaniu.","dumbbell",new float[]{110,25,110,48,110,95,112,18,88,49,110,132,110,169},new float[]{110,25,110,48,110,95,112,18,113,0,110,132,110,169}),
+new E("Wiosłowanie sztangą w opadzie","Sztanga","Plecy • Biceps","Wydech przy przyciąganiu.","barbell",new float[]{150,60,130,73,83,95,130,105,132,137,110,132,110,169},new float[]{150,60,130,73,83,95,99,69,115,103,110,132,110,169}),
+new E("Face pull","Wyciąg","Barki • Plecy","Wydech przy przyciąganiu.","facepull",new float[]{100,25,100,48,100,95,135,49,174,49,100,132,100,169},new float[]{100,25,100,48,100,95,129,62,132,30,100,132,100,169}),
+new E("Wykroki w tył","Bez sprzętu","Nogi • Pośladki","Wdech w dół, wydech w górę.","lunge",new float[]{110,25,110,48,110,95,115,78,115,108,110,132,110,169},new float[]{116,47,116,70,116,112,126,91,129,115,150,133,150,169}),
+new E("Wypychanie nóg na suwnicy","Maszyny","Nogi • Pośladki","Wdech przy opuszczaniu, wydech przy wypychaniu.","legpress",new float[]{52,100,72,115,116,145,89,145,108,153,147,105,180,126},new float[]{52,100,72,115,116,145,89,145,108,153,157,120,199,95}),
+new E("Uginanie nóg siedząc na maszynie","Maszyny","Nogi","Wydech przy uginaniu.","legcurl",new float[]{82,30,83,53,83,108,103,79,125,100,141,112,195,112},new float[]{82,30,83,53,83,108,103,79,125,100,141,112,144,165}),
+new E("Wspięcia na palce siedząc","Maszyny","Łydki • Nogi","Wydech w górę.","seatedcalf",new float[]{82,30,83,53,83,108,103,79,125,100,141,112,144,169},new float[]{82,25,83,48,83,103,103,74,125,95,141,107,144,159}),
+new E("Uginanie nadgarstków podchwytem","Hantle","Przedramiona","Wydech przy zginaniu.","wrist",new float[]{82,30,83,53,83,108,130,100,169,112,141,112,144,169},new float[]{82,30,83,53,83,108,130,100,166,95,141,112,144,169}),
+new E("Prostowanie nadgarstków nachwytem","Hantle","Przedramiona","Wydech przy unoszeniu.","wrist",new float[]{82,30,83,53,83,108,130,100,169,112,141,112,144,169},new float[]{82,30,83,53,83,108,130,100,166,95,141,112,144,169}),
+new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech.","bike",new float[]{112,31,112,55,96,109,137,77,164,77,144,119,133,157},new float[]{112,31,112,55,96,109,137,77,164,77,114,142,91,119})
  };
- static final String[] PART={"Wszystkie partie","Brzuch","Pośladki","Plecy","Biceps","Triceps","Klatka","Barki","Nogi","Łydki","Stabilizacja","Kondycja","Całe ciało"};
- static final String[] GEAR={"Każdy sprzęt","Bez sprzętu","Hantle","Sztanga","Maszyny","Wyciąg","Cardio"};
+ static final String[] PART={"Wszystkie partie","Brzuch","Pośladki","Plecy","Biceps","Triceps","Przedramiona","Klatka","Barki","Nogi","Łydki","Stabilizacja","Kondycja","Całe ciało"};
+ static final String[] GEAR={"Każdy sprzęt","Bez sprzętu","Hantle","Sztanga","Maszyny","Wyciąg","Drążek","Cardio"};
  Spinner pick(LinearLayout l,String[] v){Spinner s=new Spinner(a);s.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,v));s.setMinimumHeight(a.dpSport(44));l.addView(s);return s;}
  void render(LinearLayout body){
  body.addView(a.compact("🏋 Biblioteka ćwiczeń",22,0xfff0f5f6,true));
@@ -96,6 +120,14 @@ new E("Orbitrek","Cardio","Kondycja • Nogi • Całe ciało","Ustaw mały opó
  int metal=0xff667c86,skin=0xffb9c3c6,shirt=0xffaab4b8,shorts=0xff9aa6ab;
  line(c,17,176,215,176,metal,2);
  String k=e.k;
+ if(k.equals("hang")){line(c,30,7,200,7,metal,4);line(c,30,7,30,175,metal,4);}
+ if(k.equals("seatedbench")||k.equals("crunchmachine")||k.equals("pecdeck")||k.equals("legcurl")||k.equals("seatedcalf")||k.equals("wrist")){int y=k.equals("seatedbench")?130:115;rect(c,60,y,146,y+7,metal);line(c,80,y,80,175,metal,4);}
+ if(k.equals("incline")){line(c,42,53,122,125,metal,9);line(c,85,94,85,175,metal,4);line(c,122,125,145,125,metal,8);}
+ if(k.equals("facepull")){line(c,202,15,202,175,metal,4);line(c,202,42,v[8],v[9],metal,2);}
+ if(k.equals("legpress")){line(c,30,95,116,157,metal,9);line(c,145,160,218,58,metal,4);line(c,v[12]-10,v[13]-18,v[12]+10,v[13]+18,metal,7);}
+ if(k.equals("bike")){circle(c,117,145,23,metal);line(c,96,109,117,145,metal,4);line(c,117,145,164,77,metal,4);line(c,148,77,177,77,metal,4);line(c,83,109,106,109,metal,5);}
+ if(k.equals("pecdeck")||k.equals("crunchmachine")){line(c,65,48,65,175,metal,4);line(c,65,48,v[8],v[9],metal,2);}
+ if(k.equals("legcurl")||k.equals("seatedcalf")){line(c,141,112,v[12],v[13],metal,3);circle(c,v[12],v[13]-7,6,metal);}
  if(k.equals("wall"))rect(c,195,15,201,176,metal);
  if(k.equals("chair")){rect(c,52,123,100,128,metal);line(c,55,128,55,174,metal,4);line(c,96,128,96,174,metal,4);line(c,54,85,54,125,metal,4);}
  if(k.equals("bench")||k.equals("barbench")){rect(c,27,112,137,120,metal);line(c,43,120,43,174,metal,4);line(c,122,120,122,174,metal,4);}
@@ -108,8 +140,9 @@ new E("Orbitrek","Cardio","Kondycja • Nogi • Całe ciało","Ustaw mały opó
  limb(c,v,1,2,24,has("Plecy")||has("Klatka")||has("Brzuch")||has("Stabilizacja"));
  circle(c,v[4],v[5],9,has("Pośladki")?0xffd44b38:0xff8c9a9e);
  limb(c,v,2,5,17,has("Nogi")||has("Pośladki"));limb(c,v,5,6,12,has("Łydki"));
+ if(k.equals("lunge")){line(c,v[4],v[5],83,145,shorts,9);line(c,83,145,56,169,skin,7);line(c,56,169,68,172,skin,5);}
  if(k.equals("treadmill")||k.equals("elliptical")){float x=220-v[10],z=220-v[12];line(c,v[4],v[5],x,v[11],shorts,8);line(c,x,v[11],z,v[13],skin,6);line(c,z,v[13],z+10,v[13],skin,5);}
- limb(c,v,1,3,13,has("Biceps")||has("Triceps")||has("Barki"));limb(c,v,3,4,9,false);
+ limb(c,v,1,3,13,has("Biceps")||has("Triceps")||has("Barki"));limb(c,v,3,4,9,has("Przedramiona"));
  p.setShader(new RadialGradient(v[0]-3,v[1]-4,15,new int[]{0xffedf0f0,0xffabb6b9,0xff556269},null,Shader.TileMode.CLAMP));c.drawOval(v[0]-9,v[1]-12,v[0]+9,v[1]+11,p);p.setShader(null);
  line(c,v[12],v[13],v[12]+11,Math.min(174,v[13]+3),skin,6);
  if(e.g.equals("Hantle")||e.g.equals("Sztanga")){float x=v[8],y=v[9];line(c,x-12,y,x+12,y,metal,4);rect(c,x-15,y-7,x-10,y+7,metal);rect(c,x+10,y-7,x+15,y+7,metal);}
