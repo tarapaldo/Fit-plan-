@@ -95,6 +95,28 @@ public class MainActivity extends Activity {
  void chooseBackup(){
   Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("application/json");i.putExtra(Intent.EXTRA_TITLE,"FitPlan-kopia.json");i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,CREATE_BACKUP);
  }
+ JSONObject readBackupDocument(String raw) throws Exception {
+  if(!raw.trim().startsWith("<"))return new JSONObject(raw);
+  org.xmlpull.v1.XmlPullParser parser=android.util.Xml.newPullParser();
+  parser.setFeature(org.xmlpull.v1.XmlPullParser.FEATURE_PROCESS_DOCDECL,false);
+  parser.setInput(new java.io.StringReader(raw));
+  parser.nextTag();parser.require(org.xmlpull.v1.XmlPullParser.START_TAG,null,"map");
+  JSONObject values=new JSONObject();int event;
+  while((event=parser.nextTag())==org.xmlpull.v1.XmlPullParser.START_TAG){
+   String type=parser.getName(),key=parser.getAttributeValue(null,"name"),v=parser.getAttributeValue(null,"value");
+   Object value;
+   if("string".equals(type))value=parser.nextText();
+   else if("int".equals(type)||"long".equals(type)||"float".equals(type)||"boolean".equals(type)){
+    if("int".equals(type))value=Integer.valueOf(v);else if("long".equals(type))value=Long.valueOf(v);else if("float".equals(type))value=Double.valueOf(v);else value=Boolean.valueOf(v);
+    parser.nextTag();parser.require(org.xmlpull.v1.XmlPullParser.END_TAG,null,type);
+   }else{throw new java.io.IOException("Nieznany typ danych kopii");}
+   if(backupKey(key))values.put(key,value);
+  }
+  parser.require(org.xmlpull.v1.XmlPullParser.END_TAG,null,"map");
+  boolean hasDiary=false;Iterator<String> it=values.keys();while(it.hasNext())if(it.next().matches("food[0-9]{4}-[0-9]{2}-[0-9]{2}"))hasDiary=true;
+  if(!hasDiary)throw new java.io.IOException("Brak zapisanych posiłków");
+  return new JSONObject().put("format","FitPlan-backup").put("version",1).put("values",values);
+ }
  void chooseRestore(){
   Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);i.addCategory(Intent.CATEGORY_OPENABLE);i.setType("*/*");i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);startActivityForResult(i,OPEN_BACKUP);
  }
@@ -108,7 +130,7 @@ public class MainActivity extends Activity {
   android.net.Uri uri=data.getData();
   if(requestCode==CREATE_BACKUP){try{getContentResolver().takePersistableUriPermission(uri,Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_WRITE_URI_PERMISSION);prefs.edit().putString("backupUri",uri.toString()).apply();writeBackup(true);}catch(Exception e){Toast.makeText(this,"Nie uzyskano trwałego dostępu do pliku",Toast.LENGTH_LONG).show();}}
   else if(requestCode==OPEN_BACKUP){backupWorker.execute(()->{try{java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();try(java.io.InputStream in=getContentResolver().openInputStream(uri)){if(in==null)throw new java.io.IOException();byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>20000000)throw new java.io.IOException("Za duży plik");}}
-   JSONObject backup=new JSONObject(out.toString("UTF-8"));if(!"FitPlan-backup".equals(backup.optString("format"))||backup.optInt("version")!=1)throw new Exception();JSONObject values=backup.getJSONObject("values");int count=0;Iterator<String> keys=values.keys();while(keys.hasNext()){String k=keys.next();if(!backupKey(k))continue;Object val=values.get(k);if(k.matches("(food|remote)\\d{4}-\\d{2}-\\d{2}")){if(!(val instanceof String))throw new Exception();new JSONArray((String)val);if(k.startsWith("food"))count++;}if(k.equals("goal")&&!(val instanceof Number))throw new Exception();if(k.equals("profileHeightCm")&&!(val instanceof Number))throw new Exception();}
+   JSONObject backup=readBackupDocument(out.toString("UTF-8"));if(!"FitPlan-backup".equals(backup.optString("format"))||backup.optInt("version")!=1)throw new Exception();JSONObject values=backup.getJSONObject("values");int count=0;Iterator<String> keys=values.keys();while(keys.hasNext()){String k=keys.next();if(!backupKey(k))continue;Object val=values.get(k);if(k.matches("(food|remote)\\d{4}-\\d{2}-\\d{2}")){if(!(val instanceof String))throw new Exception();new JSONArray((String)val);if(k.startsWith("food"))count++;}if(k.equals("goal")&&!(val instanceof Number))throw new Exception();if(k.equals("profileHeightCm")&&!(val instanceof Number))throw new Exception();}
    final int days=count;runOnUiThread(()->new AlertDialog.Builder(this).setTitle("Przywrócić kopię?").setMessage("Kopia obejmuje "+days+" dni posiłków. Zastąpi dane dla tych samych dni i ustawienia zawarte w pliku. Inne dni pozostaną bez zmian.").setPositiveButton("Przywróć",(d,w)->{try{android.content.SharedPreferences.Editor ed=prefs.edit();Iterator<String> it=values.keys();while(it.hasNext()){String k=it.next();if(!backupKey(k))continue;Object val=values.get(k);if(val instanceof String)ed.putString(k,(String)val);else if(val instanceof Boolean)ed.putBoolean(k,(Boolean)val);else if(k.equals("profileHeightCm")&&val instanceof Number)ed.putFloat(k,((Number)val).floatValue());else if(val instanceof Integer)ed.putInt(k,(Integer)val);else if(val instanceof Long)ed.putLong(k,(Long)val);else if(val instanceof Number)ed.putFloat(k,((Number)val).floatValue());}
    if(!ed.commit())throw new Exception();goal=prefs.getInt("goal",2000);render();Toast.makeText(this,"Przywrócono dane",Toast.LENGTH_LONG).show();
    if(!prefs.contains("backupUri"))new AlertDialog.Builder(this).setTitle("Włączyć automatyczną kopię?").setMessage("Wybierz nowy plik, aby kolejne zmiany były zapisywane automatycznie.").setPositiveButton("Wybierz plik",(x,y)->chooseBackup()).setNegativeButton("Później",null).show();
