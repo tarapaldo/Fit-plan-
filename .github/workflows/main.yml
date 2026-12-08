@@ -34,6 +34,12 @@ jobs:
         run: |
           mkdir -p app/src/main/assets
           python3 scripts/download_food_catalog.py
+      - name: Expand catalog from official Open Food Facts export
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          python3 -m pip install duckdb==1.4.3
+          python3 scripts/expand_food_catalog.py
       - name: Kompilacja APK
         run: gradle :app:assembleDebug --stacktrace
       - name: Check APK signing certificate against previous release

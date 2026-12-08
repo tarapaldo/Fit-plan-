@@ -370,14 +370,14 @@ public class MainActivity extends Activity {
  JSONObject findCatalogBarcode(String code){for(JSONObject item:localCatalog().values())if(code.equals(item.optString("barcode")))return item;try{for(CatalogEntry entry:loadPackagedCatalog())if(code.equals(entry.item.optString("barcode")))return entry.item;}catch(Exception ignored){}return null;}
  JSONObject catalogFood(String name,String unit,double amount,double kcal,double p,double c,double f){JSONObject item=new JSONObject();try{item.put("name",name).put("unit",unit).put("g",amount).put("k",kcal).put("p",p).put("c",c).put("f",f);}catch(Exception ignored){}return item;}
  void catalogAdd(Map<String,JSONObject> entries,JSONObject f){if(f==null||f.optString("name").trim().isEmpty())return;String key=catalogKey(f);if(!entries.containsKey(key))entries.put(key,f);}
- void rememberCatalogFood(JSONObject f){try{LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();catalogAdd(entries,new JSONObject(f.toString()));JSONArray old=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<old.length()&&entries.size()<1500;i++)catalogAdd(entries,old.optJSONObject(i));prefs.edit().putString("productCatalog",new JSONArray(entries.values()).toString()).apply();}catch(Exception ignored){}}
+ void rememberCatalogFood(JSONObject f){try{LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();catalogAdd(entries,new JSONObject(f.toString()));JSONArray old=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<old.length()&&entries.size()<5000;i++)catalogAdd(entries,old.optJSONObject(i));prefs.edit().putString("productCatalog",new JSONArray(entries.values()).toString()).apply();}catch(Exception ignored){}}
  void addDawtona(Map<String,JSONObject> entries,String name,String pack,String barcode,String aliases,double kcal,double p,double c,double f){
   JSONObject item=catalogFood(name+" — Dawtona","g",100,kcal,p,c,f);
   try{item.put("brand","Dawtona").put("pack",pack).put("barcode",barcode).put("aliases",aliases).put("source","Dane etykiet ze sklepów; sprawdź opakowanie");}catch(Exception ignored){}
   catalogAdd(entries,item);
  }
  void cacheCatalogResults(Collection<JSONObject> found){
-  try{LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();JSONArray old=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<old.length();i++)catalogAdd(entries,old.optJSONObject(i));for(JSONObject item:found)if(entries.size()<1500)catalogAdd(entries,item);prefs.edit().putString("productCatalog",new JSONArray(entries.values()).toString()).apply();}catch(Exception ignored){}
+  try{LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();JSONArray old=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<old.length();i++)catalogAdd(entries,old.optJSONObject(i));for(JSONObject item:found)if(entries.size()<5000)catalogAdd(entries,item);prefs.edit().putString("productCatalog",new JSONArray(entries.values()).toString()).apply();}catch(Exception ignored){}
  }
  void addRana(Map<String,JSONObject> entries,String name,String pack,String barcode,String aliases,double kcal,double p,double c,double f,String source){
   JSONObject item=catalogFood(name+" — Giovanni Rana","g",pack.equals("250 g")?250:100,kcal,p,c,f);
@@ -476,29 +476,51 @@ public class MainActivity extends Activity {
  double catalogNumber(String raw,double fallback){try{double n=Double.parseDouble(raw);return Double.isFinite(n)&&n>=0?n:fallback;}catch(Exception e){return fallback;}}
  List<CatalogEntry> loadPackagedCatalog()throws Exception{
   if(packagedCatalog!=null)return packagedCatalog;
-  ArrayList<CatalogEntry> entries=new ArrayList<>();
-  try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open("off-pl.txt"),java.nio.charset.StandardCharsets.UTF_8))){
+  ArrayList<CatalogEntry> entries=new ArrayList<>();HashSet<String> seen=new HashSet<>();
+  for(String asset:new String[]{"off-pl.txt","off-pl-extra.txt"}){
+  try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open(asset),java.nio.charset.StandardCharsets.UTF_8))){
    String line;boolean inData=false;
    while((line=reader.readLine())!=null){
     if(line.equals("#data")){inData=true;continue;}
     if(!inData||line.startsWith("#")||line.isEmpty())continue;
     String[] a=line.split("\\t",-1);if(a.length<10)continue;
     String code=a[0],name=decodeCatalogText(a[1]).trim(),brand=decodeCatalogText(a[2]).trim(),flags=a[5];
-    if(name.isEmpty()||!code.matches("[0-9]{8,14}"))continue;
+    if(name.isEmpty()||!code.matches("[0-9]{8,14}")||!seen.add(code))continue;
     double k=catalogNumber(a[6],-1),p=catalogNumber(a[7],-1),carb=catalogNumber(a[8],-1),fat=catalogNumber(a[9],-1);
     // Keep incomplete records searchable; the product form requests missing kcal.
     String unit=flags.contains("l")?"ml":"g";double amount=catalogNumber(a[3],100);if(amount<=0)amount=100;
     String fullName=brand.isEmpty()||catalogNormalize(name).contains(catalogNormalize(brand))?name:name+" — "+brand;
     JSONObject item=catalogFood(fullName,unit,amount,k,p,carb,fat);
-    item.put("brand",brand).put("barcode",code).put("source","Open Food Facts / Feed Me, ODbL 1.0; https://www.feed-me-app.com/open-data.html");
+    item.put("brand",brand).put("barcode",code).put("source",asset.equals("off-pl-extra.txt")?"Open Food Facts / oficjalny eksport, ODbL 1.0":"Open Food Facts / Feed Me, ODbL 1.0; https://www.feed-me-app.com/open-data.html");
     if(!a[4].isEmpty())item.put("pack",decodeCatalogText(a[4]));
     entries.add(new CatalogEntry(item,catalogHay(item)));
    }
+  }
+  catch(java.io.FileNotFoundException ex){if(asset.equals("off-pl.txt"))throw ex;}
   }
   if(entries.size()<1000)throw new java.io.IOException("Incomplete food catalog: "+entries.size());
   packagedCatalog=Collections.unmodifiableList(entries);return packagedCatalog;
  }
 
+ JSONObject catalogGetJson(String url)throws Exception{
+  java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+  conn.setConnectTimeout(12000);conn.setReadTimeout(12000);conn.setRequestProperty("User-Agent","FitPlan/0.63 Android (github.com/tarapaldo/Fit-plan-)");
+  try{if(conn.getResponseCode()!=200)throw new java.io.IOException("HTTP "+conn.getResponseCode());
+   java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();try(java.io.InputStream in=conn.getInputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>3000000)throw new java.io.IOException("Response too large");}}
+   return new JSONObject(out.toString("UTF-8"));
+  }finally{conn.disconnect();}
+ }
+ JSONArray catalogRemoteSearch(String raw,int page)throws Exception{
+  String fields="code,product_name,product_name_pl,brands,quantity,nutriments";
+  String encoded=java.net.URLEncoder.encode(raw,"UTF-8");
+  Exception first=null;JSONArray empty=null;
+  try{JSONArray a=catalogGetJson("https://pl.openfoodfacts.org/cgi/search.pl?search_terms="+encoded+"&search_simple=1&action=process&json=1&page_size=75&page="+page+"&fields="+fields).optJSONArray("products");if(a!=null){if(a.length()>0)return a;empty=a;}}catch(Exception e){first=e;}
+  try{String plain=raw.replaceAll("[^\\p{L}\\p{N}\\s]"," ").trim();
+   JSONArray a=catalogGetJson("https://search.openfoodfacts.org/search?q="+java.net.URLEncoder.encode(plain,"UTF-8")+"&langs=pl,en&page_size=75&page="+page+"&fields="+fields).optJSONArray("hits");
+   if(a!=null)return a;
+  }catch(Exception e){if(first==null)first=e;}
+  if(empty!=null)return empty;throw first!=null?first:new java.io.IOException("No search response");
+ }
  long lastCatalogOnline=0;
  void searchProducts(String meal){
   final String selectedDay=day;
@@ -520,14 +542,13 @@ public class MainActivity extends Activity {
    int count=0;for(JSONObject item:matches.values()){if(count++>=100)break;double k=item.optDouble("k",-1);String brand=item.optString("brand",""),pack=item.optString("pack","");
     String detail=(brand.isEmpty()?"":brand+" • ")+(pack.isEmpty()?"":pack+" • ")+(k>=0?Math.round(k)+" kcal / 100 "+item.optString("unit","g"):"brak danych kcal");
     TextView title=compact(item.optString("name")+"\n"+detail,14,0xffeef3f5,false);title.setPadding(dpSport(10),dpSport(9),dpSport(10),dpSport(9));title.setBackground(sportCard(0xff25353b));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dpSport(5);results.addView(title,lp);
-    title.setOnClickListener(v->{if(!day.equals(selectedDay))return;dialog.dismiss();if(item.optBoolean("coffeeRecipe")||"Kawa z mlekiem".equals(item.optString("name"))){coffeeWithMilk(meal);return;}double amount=item.optDouble("g",100);product(meal,item.optString("name"),item.optString("unit","g"),amount,item.optDouble("k",-1),item.optDouble("p",-1),item.optDouble("c",-1),item.optDouble("f",-1),item);});}
+    title.setOnClickListener(v->{if(!day.equals(selectedDay))return;dialog.dismiss();if(item.optBoolean("coffeeRecipe")||"Kawa z mlekiem".equals(item.optString("name"))){coffeeWithMilk(meal);return;}if(item.optDouble("k",-1)<0&&item.optString("barcode").matches("[0-9]{8,14}")){lookup(meal,selectedDay,item.optString("barcode"));return;}double amount=item.optDouble("g",100);product(meal,item.optString("name"),item.optString("unit","g"),amount,item.optDouble("k",-1),item.optDouble("p",-1),item.optDouble("c",-1),item.optDouble("f",-1),item);});}
    if(matches.isEmpty())results.addView(compact(packagedCatalog==null?"Wczytuję katalog produktów…":"Brak w bazie lokalnej. Wybierz Szukaj online lub zeskanuj kod.",13,0xffbeced3,false));if(matches.size()>100)results.addView(compact("Więcej wyników — doprecyzuj nazwę, markę lub pojemność.",12,0xffbeced3,false));
   };
-  Runnable request=()->{String raw=query.getText().toString().trim();String q=catalogSearchText(raw);if(q.length()<3){query.setError("Wpisz co najmniej 3 znaki");return;}if(loading[0])return;if(q.equals(remoteQuery[0])){display.run();return;}
+  Runnable request=()->{String raw=query.getText().toString().trim();String q=catalogSearchText(raw);if(q.length()<3){query.setError("Wpisz co najmniej 3 znaki");return;}if(loading[0])return;if(q.equals(remoteQuery[0])&&!remote.isEmpty()){display.run();return;}
    long now=android.os.SystemClock.elapsedRealtime();if(lastCatalogOnline!=0&&now-lastCatalogOnline<7000){status.setText("Odczekaj kilka sekund przed kolejnym wyszukiwaniem online.");return;}lastCatalogOnline=now;loading[0]=true;online.setEnabled(false);status.setText("Szukam w Open Food Facts…");final int token=++generation[0];
-   new Thread(()->{try{String encoded=java.net.URLEncoder.encode(raw,"UTF-8");java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://pl.openfoodfacts.org/cgi/search.pl?search_terms="+encoded+"&search_simple=1&action=process&json=1&page_size=30&fields=code,product_name,product_name_pl,brands,quantity,nutriments").openConnection();conn.setConnectTimeout(12000);conn.setReadTimeout(12000);conn.setRequestProperty("User-Agent","FitPlan/0.52 Android (github.com/tarapaldo/Fit-plan-)");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();try(java.io.InputStream in=conn.getInputStream()){byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1){out.write(buf,0,n);if(out.size()>1500000)throw new java.io.IOException("Too large");}}finally{conn.disconnect();}
-    JSONArray a=new JSONObject(out.toString("UTF-8")).optJSONArray("products");LinkedHashMap<String,JSONObject> found=new LinkedHashMap<>();
-    if(a!=null)for(int i=0;i<a.length();i++){JSONObject p=a.optJSONObject(i);if(p==null)continue;String name=p.optString("product_name_pl",p.optString("product_name")).trim();if(name.isEmpty())name=p.optString("product_name").trim();if(name.isEmpty())continue;String brand=p.optString("brands","").trim(),pack=p.optString("quantity","");String unit=pack.toLowerCase(Locale.ROOT).matches(".*\\d\\s*(ml|cl|dl|l)\\b.*")?"ml":"g";JSONObject m=p.optJSONObject("nutriments");if(m==null)m=new JSONObject();
+   new Thread(()->{try{JSONArray a=catalogRemoteSearch(raw,1);LinkedHashMap<String,JSONObject> found=new LinkedHashMap<>();
+    if(a!=null)for(int i=0;i<a.length();i++){JSONObject p=a.optJSONObject(i);if(p==null)continue;String name=p.optString("product_name_pl",p.optString("product_name")).trim();if(name.isEmpty())name=p.optString("product_name").trim();if(name.isEmpty())continue;String brand=p.optString("brands","").trim(),pack=p.optString("quantity","");JSONArray bs=p.optJSONArray("brands");if(bs!=null){ArrayList<String> names=new ArrayList<>();for(int j=0;j<bs.length();j++)names.add(bs.optString(j));brand=android.text.TextUtils.join(", ",names);}String unit=pack.toLowerCase(Locale.ROOT).matches(".*\\d\\s*(ml|cl|dl|l)\\b.*")?"ml":"g";JSONObject m=p.optJSONObject("nutriments");if(m==null)m=new JSONObject();
      JSONObject item=catalogFood(name+(brand.isEmpty()||catalogNormalize(name).contains(catalogNormalize(brand))?"":" — "+brand),unit,catalogPortion(pack,unit),m.optDouble("energy-kcal_100g",-1),m.optDouble("proteins_100g",-1),m.optDouble("carbohydrates_100g",-1),m.optDouble("fat_100g",-1));item.put("brand",brand).put("pack",pack).put("source","Open Food Facts").put("barcode",p.optString("code"));catalogAdd(found,item);}
     runOnUiThread(()->{if(!dialog.isShowing()||token!=generation[0])return;loading[0]=false;online.setEnabled(true);remote.clear();remote.putAll(found);cacheCatalogResults(found.values());for(JSONObject item:found.values())catalogAdd(local,item);remoteQuery[0]=q;status.setText("Open Food Facts: "+found.size()+" wyników dla „"+raw+"”");display.run();});
    }catch(Exception ex){runOnUiThread(()->{if(!dialog.isShowing()||token!=generation[0])return;loading[0]=false;online.setEnabled(true);status.setText("Wyszukiwanie online niedostępne. Spróbuj ponownie lub wpisz ręcznie.");});}}).start();
