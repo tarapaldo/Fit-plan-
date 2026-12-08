@@ -48,29 +48,27 @@ jobs:
           test -n "$VERSION"
           NEW=$("$SIGNER" verify --print-certs "$APK" | grep 'certificate SHA-256 digest:')
           test -n "$NEW"
-          PREVIOUS=$(gh release list --limit 100 --json tagName,isDraft,isPrerelease --jq '.[] | select(.isDraft == false and .isPrerelease == false) | .tagName' | sed -nE 's/^fitplan-([0-9]+)$/\1/p' | awk -v v="$VERSION" '$1 < v' | sort -nr | head -n 1)
-          if [ -z "$PREVIOUS" ]; then
-            echo "::error::Cannot identify previous numbered FitPlan release"
-            exit 1
-          fi
-          mkdir -p /tmp/fitplan-previous
-          gh release download "fitplan-$PREVIOUS" --pattern FitPlan.apk --dir /tmp/fitplan-previous
-          OLD=$("$SIGNER" verify --print-certs /tmp/fitplan-previous/FitPlan.apk | grep 'certificate SHA-256 digest:')
-          echo "Previous release: fitplan-$PREVIOUS"
-          echo "Previous certificate: $OLD"
-          echo "Current certificate: $NEW"
-          if [ -z "$OLD" ] || [ "$OLD" != "$NEW" ]; then
-            # One explicitly identified signing transition. Never advertise it as an in-place update.
-            if [ "$VERSION" = "55" ] && [ "$PREVIOUS" = "54" ] && [ "$OLD" = "Signer #1 certificate SHA-256 digest: 9c42d3d66d756cd806cca30e5ab044f9fe82cbe1a0af84f473690e25e2780fec" ] && [ "$NEW" = "Signer #1 certificate SHA-256 digest: b89fbe82959bea436c4028ab577e69804e22da54b306f4941d465ac42f56cbcc" ]; then
-              echo "compatible=false" >> "$GITHUB_OUTPUT"
-              echo "::warning::Known signing mismatch. Only a separate migration prerelease will be published; do not uninstall without a verified backup."
-              echo "### FitPlan: migration only — incompatible with existing signing certificate" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "::error::Unexpected APK signing certificate mismatch; publication blocked"
-              exit 1
-            fi
-          else
+          PACKAGE=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | sed -nE "s/^package: name='([^']+)'.*/\\1/p")
+          EXPECTED="Signer #1 certificate SHA-256 digest: b89fbe82959bea436c4028ab577e69804e22da54b306f4941d465ac42f56cbcc"
+          test "$NEW" = "$EXPECTED" || { echo "::error::Unexpected signing certificate"; exit 1; }
+          if [ "$VERSION" = "55" ] && [ "$PACKAGE" = "pl.fitplan.app" ]; then
+            echo "compatible=false" >> "$GITHUB_OUTPUT"
+          elif [ "$VERSION" = "56" ] && [ "$PACKAGE" = "pl.fitplan.app.stable" ]; then
+            echo "compatible=false" >> "$GITHUB_OUTPUT"
+            echo "### Side-by-side migration: old FitPlan remains installed" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$VERSION" -gt 56 ] && [ "$PACKAGE" = "pl.fitplan.app.stable" ]; then
+            PREVIOUS=$(gh release list --limit 100 --json tagName,isDraft,isPrerelease --jq '.[] | select(.isDraft == false and .isPrerelease == false) | .tagName' | sed -nE 's/^fitplan-([0-9]+)$/\1/p' | awk -v v="$VERSION" '$1 >= 56 && $1 < v' | sort -nr | head -n 1)
+            TAG="fitplan-migration-56"
+            if [ -n "$PREVIOUS" ]; then TAG="fitplan-$PREVIOUS"; fi
+            mkdir -p /tmp/fitplan-previous
+            gh release download "$TAG" --pattern FitPlan.apk --dir /tmp/fitplan-previous
+            OLD=$("$SIGNER" verify --print-certs /tmp/fitplan-previous/FitPlan.apk | grep 'certificate SHA-256 digest:')
+            OLD_PACKAGE=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging /tmp/fitplan-previous/FitPlan.apk | sed -nE "s/^package: name='([^']+)'.*/\\1/p")
+            test "$OLD" = "$NEW" && test "$OLD_PACKAGE" = "$PACKAGE" || { echo "::error::Incompatible update"; exit 1; }
             echo "compatible=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Unexpected migration version or package ID"
+            exit 1
           fi
       - uses: actions/upload-artifact@v4
         with:
@@ -95,7 +93,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/*.apk FitPlan.apk
-          TAG="fitplan-migration-55"
+          VERSION=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging FitPlan.apk | sed -nE "s/^package:.*versionCode='([0-9]+)'.*/\\1/p")
+          test -n "$VERSION"
+          TAG="fitplan-migration-$VERSION"
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" FitPlan.apk --title "FitPlan 0.55 — migracja podpisu" --notes "UWAGA: inny podpis niż 0.54. Nie odinstalowuj starej aplikacji bez sprawdzonej kopii danych. To nie jest aktualizacja instalowana na starszej wersji." --prerelease --latest=false --target "$GITHUB_SHA"
+            gh release create "$TAG" FitPlan.apk --title "FitPlan 0.$VERSION — migracja danych" --notes "Wersja 0.56 instaluje się obok starej aplikacji i importuje jej lokalną kopię XML. Nie usuwaj starej aplikacji przed sprawdzeniem danych. Wersja migracyjna, nie automatyczna aktualizacja." --prerelease --latest=false --target "$GITHUB_SHA"
           fi
