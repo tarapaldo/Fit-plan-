@@ -207,8 +207,116 @@ public class MainActivity extends Activity {
   new AlertDialog.Builder(this).setTitle("Zapisz w bazie posiłków").setView(l).setNegativeButton("Anuluj",null).setPositiveButton("Zapisz",(d,w)->{String name=n.getText().toString().trim();if(name.isEmpty())return;try{JSONArray own=new JSONArray(prefs.getString("wholeMealTemplates","[]"));own.put(new JSONObject().put("category",meal).put("name",name).put("foods",a).put("work",workOnly).put("prep","Twój zapisany posiłek"));prefs.edit().putString("wholeMealTemplates",own.toString()).apply();Toast.makeText(this,"Zapisano cały posiłek",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"Nie udało się zapisać posiłku",Toast.LENGTH_SHORT).show();}}).show();
  }
 
- void inlineMeal(LinearLayout card,String meal){for(int i=0;i<foods.length();i++){final int index=i;JSONObject f=foods.optJSONObject(i);if(f==null||!meal.equals(f.optString("meal")))continue;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setBackground(sportCard(0xff141c21));card.addView(row);CheckBox cb=new CheckBox(this);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(0xff83ef39));cb.setChecked(f.optBoolean("done"));row.addView(cb,new LinearLayout.LayoutParams(dpSport(38),dpSport(42)));cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save();render();}catch(Exception e){}});View thumbnail=foodPhoto(f.optString("name"),dpSport(34));row.addView(thumbnail);thumbnail.setOnClickListener(v->showProductDetails(f));TextView n=compact(f.optString("name")+"\n"+Math.round(f.optDouble("g")*f.optDouble("k")/100)+" kcal",13,0xfff0f5f6,false);row.addView(n,new LinearLayout.LayoutParams(0,-2,1));n.setOnClickListener(v->showProductDetails(f));TextView amount=compact(amountLabel(f)+" ✎",12,0xffd7f0d7,true);amount.setBackground(sportGradient(0xff25353b,0xff131f24,0xff4b5d65));row.addView(amount);amount.setOnClickListener(v->editGrams(f));TextView more=compact("⋮",22,0xffeef3f5,true);row.addView(more);more.setOnClickListener(v->new AlertDialog.Builder(this).setItems(new String[]{"Szczegóły","Usuń produkt"},(d,k)->{if(k==0)showProductDetails(f);else{foods.remove(index);save();render();}}).show());}TextView total=compact("Zjedzone: "+totals(meal,true),12,0xff9aff37,true);card.addView(total);LinearLayout actions=new LinearLayout(this);card.addView(actions);TextView addAction=compact("+ Dodaj produkt",13,0xff9aff37,true);actions.addView(addAction,new LinearLayout.LayoutParams(0,dpSport(36),1));addAction.setGravity(Gravity.CENTER);addAction.setOnClickListener(v->add(meal));TextView hourAction=compact("Zmień godzinę",13,0xffd5e0e5,true);hourAction.setGravity(Gravity.CENTER);actions.addView(hourAction,new LinearLayout.LayoutParams(0,dpSport(36),1));hourAction.setOnClickListener(v->editMealTime(meal));}
- void mealDetails(String meal){LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dpSport(12),dpSport(8),dpSport(12),dpSport(8));l.setBackgroundColor(0xff182126);ScrollView sc=new ScrollView(this);sc.addView(l);AlertDialog dialog=new AlertDialog.Builder(this).setTitle(meal).setView(sc).setNegativeButton("Zamknij",null).create();button(l,"Zmień godzinę",()->{dialog.dismiss();editMealTime(meal);});for(int i=0;i<foods.length();i++){final int index=i;JSONObject f=foods.optJSONObject(i);if(f==null||!meal.equals(f.optString("meal")))continue;CheckBox cb=new CheckBox(this);cb.setText(f.optString("name")+" • "+amountLabel(f));cb.setTextColor(0xffeef3f5);cb.setChecked(f.optBoolean("done"));l.addView(cb);cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save();render();}catch(Exception e){}});LinearLayout actions=new LinearLayout(this);l.addView(actions);button(actions,"Szczegóły",()->showProductDetails(f));button(actions,"Gramatura",()->{dialog.dismiss();editGrams(f);});button(actions,"Usuń",()->new AlertDialog.Builder(this).setMessage("Usunąć produkt?").setPositiveButton("Usuń",(d,w)->{foods.remove(index);save();dialog.dismiss();render();}).setNegativeButton("Anuluj",null).show());}button(l,"+ Dodaj produkt",()->{dialog.dismiss();add(meal);});dialog.show();}
+
+ String swapGroup(JSONObject f){
+  if(f.has("swapGroup"))return f.optString("swapGroup");
+  String n=catalogNormalize(f.optString("name"));
+  if(n.matches(".*(tortellini|ravioli|lasagn|spaghetti bolognese|joyfood|gotowe danie|pierogi).*"))return "danie";
+  if(n.matches(".*(flak|kurcz|indyk|drobi|szynk|schab|wolow|wieprz|tunczyk|losos|dorsz|jajk|tofu|mieso|kielbas).*"))return "bialko";
+  if(n.matches(".*(ogor|pomidor|papryk|rukol|salat|marchew|rzodkiew|brokul|kalafior|cukini|warzyw|kapust).*")&&!n.matches(".*(sos|passata|koncentrat|ketchup|zupa).*"))return "warzywa";
+  if(n.matches(".*(skyr|jogurt|serek|mozzarella|twarog|kefir|ser|mleko).*"))return "nabial";
+  if(n.matches(".*(graham|bulka|chleb|pieczyw|tortilla|bagiet|kajzer).*"))return "pieczywo";
+  if(n.matches(".*(ryz|makaron|kasza|ziemniak|platki|owsian|kuskus).*"))return "skrobia";
+  if(n.matches(".*(banan|jabl|gruszk|pomarancz|mandaryn|truskaw|borow|malin|kiwi|winogron|owoc).*"))return "owoce";
+  if(n.matches(".*(oliwa|olej|maslo|orzech|migdal|awokado|pesto|majonez).*"))return "tluszcze";
+  return "";
+ }
+ void ingredientSeed(Map<String,JSONObject> entries,String name,String group,double amount,double k,double p,double c,double fat){
+  JSONObject f=catalogFood(name,"g",amount,k,p,c,fat);try{f.put("swapGroup",group).put("source","Wartości orientacyjne; sprawdź etykietę");}catch(Exception e){}catalogAdd(entries,f);
+ }
+ LinkedHashMap<String,JSONObject> ingredientCandidates(){
+  LinkedHashMap<String,JSONObject> m=new LinkedHashMap<>();
+  ingredientSeed(m,"Ogórek świeży","warzywa",100,15,.7,3.6,.1);
+  ingredientSeed(m,"Pomidor","warzywa",100,18,.9,3.9,.2);
+  ingredientSeed(m,"Papryka czerwona","warzywa",100,31,1,6,.3);
+  ingredientSeed(m,"Rzodkiewka","warzywa",100,16,.7,3.4,.1);
+  ingredientSeed(m,"Sałata","warzywa",100,15,1.4,2.9,.2);
+  ingredientSeed(m,"Marchew","warzywa",100,41,.9,9.6,.2);
+  ingredientSeed(m,"Pierś z kurczaka po obróbce","bialko",150,165,31,0,3.6);
+  ingredientSeed(m,"Pierś z indyka po obróbce","bialko",150,135,29,0,1.6);
+  ingredientSeed(m,"Dorsz po obróbce","bialko",150,105,23,0,.9);
+  ingredientSeed(m,"Tuńczyk w sosie własnym (odsączony)","bialko",120,110,25,0,1);
+  ingredientSeed(m,"Jajka gotowane","bialko",100,143,12.6,.7,9.5);
+  ingredientSeed(m,"Twaróg półtłusty","nabial",150,133,18.7,3.7,4.7);
+  ingredientSeed(m,"Skyr naturalny","nabial",150,65,11,4,.2);
+  ingredientSeed(m,"Serek wiejski","nabial",200,97,11,3,4.5);
+  ingredientSeed(m,"Mozzarella light","nabial",125,165,20,2,8);
+  ingredientSeed(m,"Chleb żytni","pieczywo",70,230,7,45,2);
+  ingredientSeed(m,"Ryż gotowany","skrobia",150,130,2.7,28,.3);
+  ingredientSeed(m,"Ziemniaki gotowane","skrobia",200,87,1.9,20,.1);
+  ingredientSeed(m,"Kasza gryczana gotowana","skrobia",150,92,3.4,20,.6);
+  ingredientSeed(m,"Makaron gotowany","skrobia",150,150,5,30,1);
+  ingredientSeed(m,"Gruszka","owoce",150,57,.4,15,.1);
+  ingredientSeed(m,"Jabłko","owoce",150,52,.3,12,.2);
+  ingredientSeed(m,"Banan","owoce",120,89,1.1,20,.3);
+  for(JSONObject f:localCatalog().values())catalogAdd(m,f);
+  JSONArray templates=mealTemplates();for(int i=0;i<templates.length();i++){JSONObject t=templates.optJSONObject(i);if(t==null||t.optBoolean("work"))continue;JSONArray a=t.optJSONArray("foods");if(a!=null)for(int j=0;j<a.length();j++)catalogAdd(m,a.optJSONObject(j));}
+  return m;
+ }
+ boolean validSwapFood(JSONObject f){double k=f.optDouble("k",-1);return Double.isFinite(k)&&k>=0&&k<=1000&&!f.optString("name").trim().isEmpty();}
+ double foodKcal(JSONObject f){return f.optDouble("g",0)*f.optDouble("k",0)/100;}
+ double proposedSwapAmount(JSONObject old,JSONObject f){
+  double original=old.optDouble("g",100), target=foodKcal(old), k=f.optDouble("k",0), normal=f.optDouble("g",100);
+  if(!Double.isFinite(normal)||normal<=0)normal=100;
+  if(!Double.isFinite(original)||original<=0)original=100;
+  boolean sameUnit=old.optString("unit","g").equals(f.optString("unit","g"));
+  if(sameUnit&&"warzywa".equals(swapGroup(old))&&"warzywa".equals(swapGroup(f))&&Math.abs(original*k/100-target)<=25)return original;
+  if(k<=0||target<=0)return sameUnit?original:normal;
+  double ideal=100*target/k;
+  double min=Math.max(5,normal*.35),max=Math.max(min,Math.min(600,normal*2.5));
+  if(sameUnit){min=Math.min(min,Math.max(5,original*.5));max=Math.min(600,Math.max(max,original*1.5));}
+  return Math.max(1,Math.round(Math.max(min,Math.min(max,ideal))/5)*5);
+ }
+ double ingredientRank(JSONObject old,JSONObject f){
+  double g=proposedSwapAmount(old,f), diff=Math.abs(g*f.optDouble("k")/100-foodKcal(old));
+  double[] a=macros(old),b=macros(f);double proteinPenalty=0;
+  if("bialko".equals(swapGroup(old))&&a!=null&&b!=null&&a[0]>=0&&b[0]>=0)proteinPenalty=Math.max(0,old.optDouble("g")*a[0]/100-g*b[0]/100)*3;
+  return diff+proteinPenalty;
+ }
+ void ingredientSwap(int index,JSONObject selected){
+  if(selected.optBoolean("done")){Toast.makeText(this,"Najpierw odznacz zjedzony produkt, jeśli chcesz go zmienić.",Toast.LENGTH_LONG).show();return;}
+  final String date=day, snapshot=selected.toString(), group=swapGroup(selected);
+  LinkedHashMap<String,JSONObject> local=ingredientCandidates();
+  LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dpSport(12),dpSport(8),dpSport(12),dpSport(8));
+  l.addView(compact(selected.optString("name")+" • "+amountLabel(selected)+" • "+Math.round(foodKcal(selected))+" kcal",16,0xffeef3f5,true));
+  l.addView(compact("Podpowiedzi o podobnej kaloryczności. Ilość możesz zmienić przed zatwierdzeniem.",12,0xffc7d4da,false));
+  EditText search=field(l,"Szukaj zamiennika (np. pomidor)",false);search.setSingleLine(true);
+  CheckBox similar=new CheckBox(this);similar.setText("Podobny rodzaj produktu");similar.setChecked(!group.isEmpty());similar.setTextColor(0xffeef3f5);l.addView(similar);
+  ScrollView sc=new ScrollView(this);LinearLayout results=new LinearLayout(this);results.setOrientation(1);sc.addView(results);l.addView(sc,new LinearLayout.LayoutParams(-1,0,1));
+  AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Wymień składnik").setView(l).setNegativeButton("Anuluj",null).create();
+  Runnable refresh=()->{
+   results.removeAllViews();String q=catalogSearchText(search.getText().toString());LinkedHashMap<String,JSONObject> pool=new LinkedHashMap<>(local);
+   List<CatalogEntry> bulk=packagedCatalog;if(bulk!=null&&q.length()>=2){int added=0;for(CatalogEntry entry:bulk){if(catalogMatches(entry.hay,q)&&validSwapFood(entry.item)&&(!similar.isChecked()||group.equals(swapGroup(entry.item)))){catalogAdd(pool,entry.item);if(++added>=250)break;}}}
+   ArrayList<JSONObject> matches=new ArrayList<>();HashSet<String> names=new HashSet<>();
+   for(JSONObject f:pool.values()){String n=catalogNormalize(f.optString("name"));if(!validSwapFood(f)||n.equals(catalogNormalize(selected.optString("name")))||n.contains("flak")||n.contains("joyfood")||!catalogMatches(catalogHay(f),q)||(!similar.isChecked()?false:!group.equals(swapGroup(f)))||!names.add(n))continue;matches.add(f);}
+   Collections.sort(matches,(a,b)->Double.compare(ingredientRank(selected,a),ingredientRank(selected,b)));
+   int count=0;for(JSONObject f:matches){if(count++>=50)break;double amount=proposedSwapAmount(selected,f),k=amount*f.optDouble("k")/100,delta=k-foodKcal(selected);double[] m=macros(f);
+    TextView choice=compact(f.optString("name")+"\n"+String.format(Locale.US,"%.0f %s • %.0f kcal (%+.0f) %s",amount,f.optString("unit","g"),k,delta,m!=null&&m[0]>=0?String.format(Locale.US,"• B %.1f g",amount*m[0]/100):"• makro niepełne"),14,0xffeef3f5,false);
+    choice.setPadding(dpSport(10),dpSport(10),dpSport(10),dpSport(10));choice.setBackground(sportCard(0xff25353b));LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dpSport(5);results.addView(choice,lp);
+    choice.setOnClickListener(v->confirmIngredientSwap(date,index,snapshot,selected,f,amount,dialog));
+   }
+   if(matches.isEmpty())results.addView(label("Brak wyników. Zmień nazwę lub odznacz filtr podobnego rodzaju.",14));
+  };
+  search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence x,int a,int c,int f){}public void onTextChanged(CharSequence x,int a,int b,int c){refresh.run();}public void afterTextChanged(android.text.Editable e){}});similar.setOnCheckedChangeListener((v,on)->refresh.run());
+  refresh.run();dialog.show();if(dialog.getWindow()!=null)dialog.getWindow().setLayout(-1,(int)(getResources().getDisplayMetrics().heightPixels*.85));
+  if(packagedCatalog==null)new Thread(()->{try{loadPackagedCatalog();runOnUiThread(()->{if(dialog.isShowing())refresh.run();});}catch(Exception e){}}).start();
+ }
+ void confirmIngredientSwap(String date,int index,String snapshot,JSONObject old,JSONObject f,double amount,AlertDialog parent){
+  LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dpSport(12),dpSport(8),dpSport(12),dpSport(8));l.addView(label(f.optString("name"),16));EditText qty=field(l,"Ilość ("+f.optString("unit","g")+")",true);qty.setText(String.format(Locale.US,"%.0f",amount));TextView preview=label("",14);l.addView(preview);
+  Runnable update=()->{try{double q=number(qty),k=q*f.optDouble("k")/100;preview.setText(String.format(Locale.US,"Nowa porcja: %.0f kcal (%+.0f kcal).",k,k-foodKcal(old)));}catch(Exception e){preview.setText("Podaj ilość");}};qty.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence x,int a,int c,int f){}public void onTextChanged(CharSequence x,int a,int b,int c){update.run();}public void afterTextChanged(android.text.Editable e){}});update.run();
+  AlertDialog d=new AlertDialog.Builder(this).setTitle("Potwierdź wymianę składnika").setView(l).setNegativeButton("Anuluj",null).setPositiveButton("Wymień",null).create();d.show();d.getButton(-1).setOnClickListener(v->{
+   try{double q=number(qty);if(!Double.isFinite(q)||q<=0||q>10000||!validSwapFood(f))throw new Exception();if(!date.equals(day))throw new Exception();load();JSONObject current=foods.optJSONObject(index);if(current==null||!snapshot.equals(current.toString())||current.optBoolean("done")){Toast.makeText(this,"Posiłek zmienił się. Otwórz wymianę ponownie.",Toast.LENGTH_LONG).show();d.dismiss();parent.dismiss();return;}
+    JSONObject replacement=new JSONObject();replacement.put("name",f.optString("name")).put("g",q).put("unit",f.optString("unit","g")).put("k",f.optDouble("k")).put("meal",current.optString("meal")).put("done",false);
+    double[] m=macros(f);if(m!=null&&Double.isFinite(m[0])&&Double.isFinite(m[1])&&Double.isFinite(m[2])&&m[0]>=0&&m[1]>=0&&m[2]>=0)replacement.put("p",m[0]).put("c",m[1]).put("f",m[2]);
+    for(String key:new String[]{"brand","pack","store","source","barcode","swapGroup"})if(f.has(key))replacement.put(key,f.get(key));
+    JSONArray next=new JSONArray(foods.toString());next.put(index,replacement);
+    if(!prefs.edit().putString("food"+date,next.toString()).putBoolean("wholeMealEdited:"+date,true).commit())throw new Exception();foods=next;d.dismiss();parent.dismiss();render();Toast.makeText(this,"Wymieniono składnik",Toast.LENGTH_SHORT).show();
+   }catch(Exception e){Toast.makeText(this,"Nie udało się wymienić — sprawdź ilość",Toast.LENGTH_LONG).show();}
+  });
+ }
+
+ void inlineMeal(LinearLayout card,String meal){for(int i=0;i<foods.length();i++){final int index=i;JSONObject f=foods.optJSONObject(i);if(f==null||!meal.equals(f.optString("meal")))continue;LinearLayout row=new LinearLayout(this);row.setGravity(Gravity.CENTER_VERTICAL);row.setBackground(sportCard(0xff141c21));card.addView(row);CheckBox cb=new CheckBox(this);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(0xff83ef39));cb.setChecked(f.optBoolean("done"));row.addView(cb,new LinearLayout.LayoutParams(dpSport(38),dpSport(42)));cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save();render();}catch(Exception e){}});View thumbnail=foodPhoto(f.optString("name"),dpSport(34));row.addView(thumbnail);thumbnail.setOnClickListener(v->showProductDetails(f));TextView n=compact(f.optString("name")+"\n"+Math.round(f.optDouble("g")*f.optDouble("k")/100)+" kcal",13,0xfff0f5f6,false);row.addView(n,new LinearLayout.LayoutParams(0,-2,1));n.setOnClickListener(v->showProductDetails(f));TextView amount=compact(amountLabel(f)+" ✎",12,0xffd7f0d7,true);amount.setBackground(sportGradient(0xff25353b,0xff131f24,0xff4b5d65));row.addView(amount);amount.setOnClickListener(v->editGrams(f));TextView swapItem=compact("⇄",19,0xffa7fa64,true);swapItem.setGravity(Gravity.CENTER);swapItem.setPadding(0,0,0,0);swapItem.setContentDescription("Wymień składnik: "+f.optString("name"));android.graphics.drawable.GradientDrawable swapBg=new android.graphics.drawable.GradientDrawable();swapBg.setShape(android.graphics.drawable.GradientDrawable.OVAL);swapBg.setColor(0xff263c2d);swapBg.setStroke(dpSport(1),0xff80ce49);swapItem.setBackground(swapBg);LinearLayout.LayoutParams si=new LinearLayout.LayoutParams(dpSport(34),dpSport(34));si.setMargins(dpSport(3),0,dpSport(3),0);row.addView(swapItem,si);swapItem.setOnClickListener(v->ingredientSwap(index,f));TextView more=compact("⋮",22,0xffeef3f5,true);row.addView(more);more.setOnClickListener(v->new AlertDialog.Builder(this).setItems(new String[]{"Szczegóły","Wymień składnik","Usuń produkt"},(d,k)->{if(k==0)showProductDetails(f);else if(k==1)ingredientSwap(index,f);else{foods.remove(index);save();render();}}).show());}TextView total=compact("Zjedzone: "+totals(meal,true),12,0xff9aff37,true);card.addView(total);LinearLayout actions=new LinearLayout(this);card.addView(actions);TextView addAction=compact("+ Dodaj produkt",13,0xff9aff37,true);actions.addView(addAction,new LinearLayout.LayoutParams(0,dpSport(36),1));addAction.setGravity(Gravity.CENTER);addAction.setOnClickListener(v->add(meal));TextView hourAction=compact("Zmień godzinę",13,0xffd5e0e5,true);hourAction.setGravity(Gravity.CENTER);actions.addView(hourAction,new LinearLayout.LayoutParams(0,dpSport(36),1));hourAction.setOnClickListener(v->editMealTime(meal));}
+ void mealDetails(String meal){LinearLayout l=new LinearLayout(this);l.setOrientation(1);l.setPadding(dpSport(12),dpSport(8),dpSport(12),dpSport(8));l.setBackgroundColor(0xff182126);ScrollView sc=new ScrollView(this);sc.addView(l);AlertDialog dialog=new AlertDialog.Builder(this).setTitle(meal).setView(sc).setNegativeButton("Zamknij",null).create();button(l,"Zmień godzinę",()->{dialog.dismiss();editMealTime(meal);});for(int i=0;i<foods.length();i++){final int index=i;JSONObject f=foods.optJSONObject(i);if(f==null||!meal.equals(f.optString("meal")))continue;CheckBox cb=new CheckBox(this);cb.setText(f.optString("name")+" • "+amountLabel(f));cb.setTextColor(0xffeef3f5);cb.setChecked(f.optBoolean("done"));l.addView(cb);cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save();render();}catch(Exception e){}});LinearLayout actions=new LinearLayout(this);l.addView(actions);button(actions,"Szczegóły",()->showProductDetails(f));button(actions,"Gramatura",()->{dialog.dismiss();editGrams(f);});button(l,"Wymień składnik",()->{dialog.dismiss();ingredientSwap(index,f);});button(actions,"Usuń",()->new AlertDialog.Builder(this).setMessage("Usunąć produkt?").setPositiveButton("Usuń",(d,w)->{foods.remove(index);save();dialog.dismiss();render();}).setNegativeButton("Anuluj",null).show());}button(l,"+ Dodaj produkt",()->{dialog.dismiss();add(meal);});dialog.show();}
  void showProductDetails(JSONObject f){String brand=f.optString("brand","Nieustalona");String store=f.optString("store","Nieustalony");String pack=f.optString("pack","Nieustalona");String msg="Marka: "+brand+"\nSklep: "+store+"\nOpakowanie: "+pack+ "\nPorcja: "+amountLabel(f)+"\nEnergia: "+Math.round(f.optDouble("g")*f.optDouble("k")/100)+" kcal";double[] m=macros(f);if(m!=null)msg+=String.format(Locale.US,"\nBiałko: %.1f g\nWęglowodany: %.1f g\nTłuszcze: %.1f g",m[0]*f.optDouble("g")/100,m[1]*f.optDouble("g")/100,m[2]*f.optDouble("g")/100);new AlertDialog.Builder(this).setTitle(f.optString("name")).setMessage(msg+"\n\nDane odżywcze sprawdź na etykiecie produktu.").setPositiveButton("Sprawdź w internecie",(dialog,w)->{String q=f.optString("name")+" "+f.optString("store","")+" "+f.optString("brand","");try{startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse("https://www.google.com/search?q="+android.net.Uri.encode(q))));}catch(Exception ex){Toast.makeText(this,"Nie można otworzyć przeglądarki",0).show();}}).setNegativeButton("Zamknij",null).setNeutralButton("Zmień ilość",(dialog,w)->editGrams(f)).show();}
  double portionStep(JSONObject f){
   String name=f.optString("name").toLowerCase(Locale.ROOT),unit=f.optString("unit","g");
