@@ -14,7 +14,7 @@ final class MeshFrames {
     private static final Paint PAINT=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
     private static final ExecutorService WORK=Executors.newSingleThreadExecutor();
     private static final HashSet<Integer> pending=new HashSet<>(), missing=new HashSet<>();
-    private static final LruCache<Integer,Bitmap> CACHE=new LruCache<Integer,Bitmap>(28*1024*1024){
+    private static final LruCache<Integer,Bitmap> CACHE=new LruCache<Integer,Bitmap>(40*1024*1024){
         @Override protected int sizeOf(Integer k,Bitmap b){return b.getAllocationByteCount();}
     };
     static void addMap(android.widget.LinearLayout parent,ExerciseLibrary.E exercise){
@@ -45,7 +45,7 @@ final class MeshFrames {
                         Bitmap b=null;
                         try(java.io.InputStream in=app.getAssets().open("exercise_mesh/"+index+".webp")){
                             BitmapFactory.Options opts=new BitmapFactory.Options();opts.inScaled=false;
-                            opts.inSampleSize=mini ? 4 : 1;
+                            opts.inSampleSize=mini ? 2 : 1;
                             b=BitmapFactory.decodeStream(in,null,opts);
                         }catch(java.io.IOException|RuntimeException ignored){}
                         synchronized(pending){

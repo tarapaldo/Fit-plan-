@@ -48,31 +48,84 @@ final class FitnessExtras {
  for(int i=0;i<4;i++){float x=cell*(i+.5f);double v=vals[i];int target=targets[i];int color=i==0&&v>target?0xffff6969:colors[i];p.setStyle(Paint.Style.STROKE);p.setStrokeCap(Paint.Cap.ROUND);p.setStrokeWidth(5*density);p.setColor(0xff39494d);c.drawCircle(x,cy,r,p);p.setColor(color);if(v>=0)c.drawArc(x-r,cy-r,x+r,cy+r,-90,(float)(360*Math.min(1,v/target)*progress),false,p);p.setStyle(Paint.Style.FILL);String val=v<0?"—":Long.toString(Math.round(v));text(c,val,x,cy+4*density,Math.min(12*density,cell/(val.length()+1)),0xfff0f7f7,true);text(c,names[i],x,cy+r+15*density,11*density,color,true);text(c,"/"+target+(units[i].isEmpty()?"":" "+units[i]),x,cy+r+28*density,10*density,0xffbccbd0,false);}
  if(progress<1&&isAttachedToWindow())postInvalidateOnAnimation();}
  }
- void muscleMap(LinearLayout body,Spinner part,String[] parts){
+ MuscleMap muscleMap(LinearLayout body,Spinner part,String[] parts){
  TextView header=a.compact("Mapa mięśni • dotknij partii ciała",15,green,true);body.addView(header);
- MuscleMap map=new MuscleMap(a,name->{for(int i=0;i<parts.length;i++)if(parts[i].equals(name)){part.setSelection(i);break;}});body.addView(map,new LinearLayout.LayoutParams(-1,a.dpSport(205)));
+ MuscleMap map=new MuscleMap(a,name->{for(int i=0;i<parts.length;i++)if(parts[i].equals(name)){part.setSelection(i);break;}});
+ body.addView(map,new LinearLayout.LayoutParams(-1,a.dpSport(270)));
+ return map;
  }
  interface Pick {void select(String n);}
  static class MuscleMap extends View{
- final Paint p=new Paint(3);final Pick pick;final ArrayList<Zone> zones=new ArrayList<>();String selected="";float scale=1,ox=0,oy=0;
- static class Zone{final RectF rect;final String name;Zone(RectF r,String n){rect=r;name=n;}}
- MuscleMap(Context c,Pick p){super(c);pick=p;setContentDescription("Mapa mięśni przód i tył. Dostępny również wybór partii z listy.");setFocusable(true);}
- void oval(Canvas c,float x,float y,float w,float h,int col){p.setColor(col);c.drawOval(x,y,x+w,y+h,p);}
- void zone(Canvas c,float x,float y,float w,float h,String name){int col=name.equals(selected)?0xff9cf04c:0xffbb4e43;oval(c,x,y,w,h,col);zones.add(new Zone(new RectF(x,y,x+w,y+h),name));}
- void figure(Canvas c,float x,boolean back){
- int gray=0xff667980;oval(c,x-13,12,26,30,gray);oval(c,x-30,44,60,78,gray);oval(c,x-23,112,46,26,gray);
- oval(c,x-48,48,20,50,gray);oval(c,x+28,48,20,50,gray);oval(c,x-52,88,18,42,gray);oval(c,x+34,88,18,42,gray);
- oval(c,x-25,124,23,56,gray);oval(c,x+2,124,23,56,gray);oval(c,x-23,174,17,43,gray);oval(c,x+6,174,17,43,gray);
- zone(c,x-39,45,19,24,"Barki");zone(c,x+20,45,19,24,"Barki");
- zone(c,x-46,67,16,30,back?"Triceps":"Biceps");zone(c,x+30,67,16,30,back?"Triceps":"Biceps");
- zone(c,x-51,98,15,28,"Przedramiona");zone(c,x+36,98,15,28,"Przedramiona");
- if(back){zone(c,x-27,50,26,59,"Plecy");zone(c,x+1,50,26,59,"Plecy");zone(c,x-22,109,22,27,"Pośladki");zone(c,x,109,22,27,"Pośladki");}
- else{zone(c,x-23,50,23,25,"Klatka");zone(c,x,50,23,25,"Klatka");zone(c,x-14,77,28,36,"Brzuch");}
- zone(c,x-23,137,19,42,"Nogi");zone(c,x+4,137,19,42,"Nogi");zone(c,x-21,181,15,33,"Łydki");zone(c,x+6,181,15,33,"Łydki");
- p.setColor(0xffd5e0e1);p.setTextSize(11);p.setTextAlign(Paint.Align.CENTER);c.drawText(back?"TYŁ":"PRZÓD",x,231,p);
+ final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG|Paint.FILTER_BITMAP_FLAG);
+ final Pick pick;
+ final RectF bounds=new RectF();
+ Bitmap original,display;
+ int[] pixels;
+ byte[] regions;
+ String selected="";
+ static final String[] GROUPS={"","Barki","Biceps","Triceps","Przedramiona","Klatka","Brzuch","Plecy","Pośladki","Nogi","Łydki"};
+ MuscleMap(Context c,Pick listener){
+   super(c);pick=listener;setFocusable(true);
+   setContentDescription("Dotknij mięśnia na sylwetce z przodu lub z tyłu, aby wybrać ćwiczenia. Partie można też wybrać z listy.");
+   try(java.io.InputStream stream=c.getAssets().open("anatomy/athlete.webp")){
+     BitmapFactory.Options opts=new BitmapFactory.Options();opts.inSampleSize=2;
+     original=BitmapFactory.decodeStream(stream,null,opts);
+     int w=original.getWidth(),h=original.getHeight();
+     pixels=new int[w*h];regions=new byte[w*h];original.getPixels(pixels,0,w,0,0,w,h);
+     for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+       int i=y*w+x,color=pixels[i];
+       if(Math.max(Color.red(color),Math.max(Color.green(color),Color.blue(color)))<20)pixels[i]=Color.TRANSPARENT;
+       else regions[i]=(byte)region(x*800f/w,y*533f/h);
+     }
+     display=Bitmap.createBitmap(pixels,w,h,Bitmap.Config.ARGB_8888);
+   }catch(java.io.IOException error){android.util.Log.w("FitPlan","Mapa mięśni",error);}
  }
- @Override protected void onDraw(Canvas c){super.onDraw(c);zones.clear();scale=Math.min(getWidth()/260f,getHeight()/239f);ox=(getWidth()-260*scale)/2;oy=(getHeight()-239*scale)/2;c.save();c.translate(ox,oy);c.scale(scale,scale);figure(c,67,false);figure(c,193,true);c.restore();}
- @Override public boolean onTouchEvent(android.view.MotionEvent e){if(e.getAction()==MotionEvent.ACTION_DOWN)return true;if(e.getAction()==MotionEvent.ACTION_UP){float x=(e.getX()-ox)/scale,y=(e.getY()-oy)/scale;for(Zone z:zones)if(z.rect.contains(x,y)){selected=z.name;pick.select(selected);invalidate();performClick();break;}return true;}return true;}
+ static int region(float x,float y){
+   boolean back=x>400;float side=Math.abs(x-(back?579:222));
+   if(y<87||y>496)return 0;
+   if(y<277 && side>Math.max(46,45+(y-115)*.53f)){
+     if(y<131)return 1;
+     if(y<175)return back?3:2;
+     return 4;
+   }
+   if(y<151)return back?7:5;
+   if(y<(back?215:246))return back?7:6;
+   if(back&&y<274)return 8;
+   if(y<353)return 9;
+   return 10;
+ }
+ void select(String name){
+   if(name.equals(selected)||original==null)return;
+   selected=name;int group=java.util.Arrays.asList(GROUPS).indexOf(name);
+   int[] tinted=pixels.clone();
+   for(int i=0;i<tinted.length;i++)if(group>0&&regions[i]==group){
+     int c=tinted[i],v=(Color.red(c)*3+Color.green(c)*2+Color.blue(c))/6;
+     tinted[i]=Color.rgb(Math.min(255,154+v),Math.min(215,75+v/2),24+v/5);
+   }
+   int w=original.getWidth(),h=original.getHeight();
+   if(!display.isMutable())display=display.copy(Bitmap.Config.ARGB_8888,true);
+   display.setPixels(tinted,0,w,0,0,w,h);invalidate();
+ }
+ @Override protected void onDraw(Canvas c){
+   super.onDraw(c);if(display==null)return;
+   float label=getResources().getDisplayMetrics().scaledDensity*12;
+   float scale=Math.min(getWidth()/800f,(getHeight()-label*1.6f)/533f);
+   float w=800*scale,h=533*scale,left=(getWidth()-w)/2,top=(getHeight()-label*1.6f-h)/2;
+   bounds.set(left,top,left+w,top+h);paint.setColor(Color.WHITE);
+   c.drawBitmap(display,null,bounds,paint);
+   paint.setColor(0xffc7d7d9);paint.setTextSize(label);paint.setTextAlign(Paint.Align.CENTER);
+   c.drawText("PRZÓD",left+222*scale,bounds.bottom+label,paint);
+   c.drawText("TYŁ",left+579*scale,bounds.bottom+label,paint);
+ }
+ @Override public boolean onTouchEvent(MotionEvent e){
+   if(e.getAction()==MotionEvent.ACTION_UP && original!=null && bounds.contains(e.getX(),e.getY())){
+     int w=original.getWidth(),h=original.getHeight();
+     int x=(int)((e.getX()-bounds.left)*w/bounds.width()),y=(int)((e.getY()-bounds.top)*h/bounds.height());
+     int group=regions[Math.min(h-1,y)*w+Math.min(w-1,x)];
+     if(group>0){pick.select(GROUPS[group]);select(GROUPS[group]);performClick();}
+   }
+   return true;
+ }
  @Override public boolean performClick(){super.performClick();return true;}
  }
  JSONObject workout(String day){try{return new JSONObject(a.prefs.getString("fitWorkout:"+day,"{}"));}catch(Exception e){return new JSONObject();}}

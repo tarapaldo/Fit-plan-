@@ -7,6 +7,7 @@ import urllib.request, json, re, math, os
 import numpy as np
 from PIL import Image
 import moderngl
+from exercise_equipment import equipment
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'app/src/main/assets/exercise_mesh'
@@ -109,10 +110,19 @@ def pose(p,k,t,name):
     torso=unit(N-H)
     target={'torso':(H,N),'head':(N,A)}
     for side,sign in [('L',1),('R',-1)]:
-        sh=N-torso*5+np.array([0,0,sign*14.5])
-        el=P(3,sign*14.5); hand=P(4,sign*14.5)
+        sh=N-torso*7+np.array([0,0,sign*17])
+        el=P(3,sign*19); hand=P(4,sign*19)
+        if name in ("Uginanie ramion","Uginanie ramion młotkowe"):
+            el=sh+np.array([3,27,sign*1.5])
+            angle=.10+2.10*t
+            hand=el+np.array([25*math.sin(angle),25*math.cos(angle),sign*2])
         if name=='Goblet squat':
             hand[2]=sign*4
+        if k in ('bench','barbench'):
+            # Both hands follow a fixed-width grip. Elbows travel outward at
+            # the bottom and settle under the wrists near lockout.
+            el=np.array([82+2*t,102-27*t,sign*(33-10*t)])
+            hand=np.array([84-5*t,77-27*t,sign*23])
         if k=='pecdeck':
             el[2]=sign*(37-19*t); hand[2]=sign*(40-33*t)
         if k=='lateral':
@@ -181,46 +191,51 @@ def colors(m,name,diagram=False):
     if 'Triceps' in m: mark(arm*band(y,2.35,4.75)*smooth((.68-z)*2))
     if 'Przedramiona' in m: mark(fore)
     hot=smooth(hot*1.6)[:,None]
-    col=np.tile([.82,.59,.46],(len(v),1))
-    shirt=((torso>.22)&(y>.45)&(y<5.96))|((arm>.2)&(y>4.35))
-    shorts=(y<1.10)&(y>-2.25)&((thigh+torso)>.3)
-    col[shirt]=[.16,.40,.44]; col[shorts]=[.17,.20,.245]
-    col[(y<-7.05)&(calf+pair('foot')>.35)]=[.17,.20,.23]
-    col[(W[:,1]>.6)&(y>7.72+.38*z)]=[.18,.13,.105]
-    if diagram: col[:]=[.52,.62,.65]
-    return (col*(1-hot)+np.array([1.0,.48,.06])*hot).astype('f4')
+    return np.repeat(hot,3,axis=1).astype('f4')
 ctx=moderngl.create_standalone_context(backend='egl')
 ctx.enable(moderngl.DEPTH_TEST)
-width,height=464,404
+width,height=576,504
 # Preserve the canvas coordinate system (232 x 202, translated down 10).
 prog=ctx.program(vertex_shader='''
 #version 330
 in vec3 pos; in vec3 norm; in vec3 col;
-out vec3 N; out vec3 C;
+out vec3 N; out vec3 C; in vec4 uv; in float front; out vec4 UV; out float F;
 uniform vec2 camera;
 void main(){
  float cs=camera.x, sn=camera.y;
  float x=116.0+(pos.x-116.0)*cs+pos.z*sn;
  float depth=pos.z*cs-(pos.x-116.0)*sn;
- gl_Position=vec4(x/116.0-1.0,1.0-(pos.y+10.0)/101.0,-depth/180.0,1.0);
- N=vec3(norm.x*cs+norm.z*sn,-norm.y,norm.z*cs-norm.x*sn); C=col;
+ float pitch=.12*abs(cs);
+ gl_Position=vec4(x/116.0-1.0,1.0-(pos.y+10.0+pitch*depth)/101.0,-depth/180.0,1.0);
+ N=vec3(norm.x*cs+norm.z*sn,-norm.y,norm.z*cs-norm.x*sn); C=col; UV=uv; F=front;
 }
 ''',fragment_shader='''
 #version 330
-in vec3 N; in vec3 C; out vec4 pixel;
+in vec3 N; in vec3 C; in vec4 UV; in float F; uniform sampler2D sheet; uniform int athlete; out vec4 pixel;
 void main(){
  vec3 n=normalize(N); vec3 l=normalize(vec3(-0.4,0.65,0.75));
  float diffuse=max(dot(n,l),0.0);
  float rim=pow(1.0-max(n.z,0.0),2.0)*0.12;
  float spec=pow(max(dot(n,normalize(l+vec3(0,0,1))),0.0),25.0)*0.22;
- pixel=vec4(clamp(C*(0.53+diffuse*0.59+rim)+spec*.55,0.0,1.0),1.0);
+ vec3 color=C;
+ if(athlete==1){
+   color=mix(texture(sheet,UV.zw).rgb,texture(sheet,UV.xy).rgb,F);
+   float lum=dot(color,vec3(.40,.45,.15));
+   color=mix(color,vec3(1.,.55,.085)*(.62+.7*lum),C.r*.90);
+   pixel=vec4(clamp(color*(.86+.25*diffuse)+spec*.22,0.,1.),1.);
+ } else pixel=vec4(clamp(C*(.53+diffuse*.59+rim)+spec,0.,1.),1.);
 }
 ''')
 prog['camera'].value=(.91,-.415)
 fbo=ctx.simple_framebuffer((width,height),components=4)
 ibo=ctx.buffer(faces.astype('i4').tobytes())
 buf=ctx.buffer(reserve=len(v)*9*4)
-vao=ctx.vertex_array(prog,[(buf,'3f 3f 3f','pos','norm','col')],index_buffer=ibo)
+from athlete_texture import coordinates
+pixels,coords=coordinates(V,faces,ROOT/'app/src/main/assets/anatomy/athlete.webp')
+texture=ctx.texture((pixels.shape[1],pixels.shape[0]),3,pixels.tobytes())
+texture.build_mipmaps();texture.use()
+uvbuf=ctx.buffer(coords.tobytes())
+vao=ctx.vertex_array(prog,[(buf,'3f 3f 3f','pos','norm','col'),(uvbuf,'4f 1f','uv','front')],index_buffer=ibo)
 def render(P,C,props=()):
     # Averaged triangle normals give continuous lighting across the skin mesh.
     cross=np.cross(P[faces[:,1]]-P[faces[:,0]],P[faces[:,2]]-P[faces[:,0]])
@@ -228,9 +243,12 @@ def render(P,C,props=()):
     for i in range(3): np.add.at(normal,faces[:,i],cross)
     normal/=np.maximum(np.linalg.norm(normal,axis=1,keepdims=True),1e-8)
     buf.write(np.concatenate((P,normal,C),axis=1).astype('f4').tobytes())
+    prog["athlete"].value=1
     fbo.use();fbo.clear(0,0,0,0,depth=1);vao.render()
+    prog["athlete"].value=0
     for first,last,radius,colour in props:
-        draw_bar(first,last,radius,colour)
+        if isinstance(radius,tuple): draw_beam(first,last,*radius,colour)
+        else: draw_bar(first,last,radius,colour)
     return Image.frombytes('RGBA',(width,height),fbo.read(components=4)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
 # Capped cylinders share the athlete's projection and depth buffer.
 angles=np.arange(16)*2*np.pi/16
@@ -252,9 +270,23 @@ def draw_bar(first,last,radius,colour):
     normals=np.vstack((n,n,-axis,axis))
     gearbuf.write(np.column_stack((points,normals,np.tile(colour,(34,1)))).astype('f4').tobytes())
     gearvao.render()
+def draw_beam(first,last,width,height,colour):
+    first,last=np.asarray(first),np.asarray(last)
+    axis=unit(last-first)
+    across=np.array([0.,0.,1.]) if abs(axis[2])<.9 else np.array([1.,0.,0.])
+    across=unit(across-axis*(axis@across))
+    up=np.cross(across,axis)
+    # A chamfered section catches highlights along the upholstered and steel edges.
+    section=np.sign(ring[:,:2])*np.power(np.abs(ring[:,:2]),.38)
+    offsets=section[:,0,None]*across*width+section[:,1,None]*up*height
+    n=section[:,0,None]**5*across+section[:,1,None]**5*up
+    points=np.vstack((first+offsets,last+offsets,first,last))
+    norms=np.vstack((n,n,-axis,axis))
+    gearbuf.write(np.column_stack((points,norms,np.tile(colour,(34,1)))).astype('f4').tobytes())
+    gearvao.render()
 def weights_for(target,gear,k,name):
     metal=(.42,.51,.55); black=(.17,.21,.23)
-    props=[]
+    props=equipment(target,k,name)
     def bar(a,b,r,c): props.append((a,b,r,c))
     def weight(center,axis,half,r):
         bar(center-axis*half,center+axis*half,1.35,metal)
@@ -279,14 +311,14 @@ def weights_for(target,gear,k,name):
             weight(hand,np.array([0,0,1]),6,4.3)
     return props
 def muscle_map(C):
-    result=Image.new('RGBA',(168,192))
+    result=Image.new('RGBA',(384,440))
     for j,direction in enumerate((-1,1)):
         prog['camera'].value=(0,direction)
         P=V.copy()
         P[:,0]+=116; P[:,1]+=93
         im=render(P,C)
-        im=im.crop(im.getbbox()); im.thumbnail((81,184),Image.Resampling.LANCZOS)
-        result.paste(im,(j*84+(84-im.width)//2,(192-im.height)//2))
+        im=im.crop(im.getbbox()); im.thumbnail((188,432),Image.Resampling.LANCZOS)
+        result.paste(im,(j*192+(192-im.width)//2,(440-im.height)//2))
     return result
 source=(ROOT/'app/src/main/java/pl/fitplan/app/ExerciseLibrary.java').read_text()
 pat=r'new E\("([^"]+)","([^"]+)","([^"]+)","(?:[^"\\]|\\.)*","([^"]+)",new float\[\]\{([^}]+)\},new float\[\]\{([^}]+)\}\)'
@@ -299,7 +331,7 @@ for idx,e in enumerate(ex):
     a=np.array([float(i.strip().rstrip('f')) for i in a.split(',')]);b=np.array([float(i.strip().rstrip('f')) for i in b.split(',')])
     C=colors(m,name)
     muscle_map(colors(m,name,True)).save(OUT/f'map-{idx}.webp',lossless=True)
-    prog['camera'].value=(.91,-.415)
+    prog['camera'].value=(.48,-.877) if idx in (4,9,11,14,15,24,30,31,32,33,34,35,38,44,45,46) else (.93,-.368)
     atlas=Image.new('RGBA',(width*5,height*4))
     for i in range(20):
         t=i/19
@@ -309,6 +341,6 @@ for idx,e in enumerate(ex):
         pic=render(deform(target,gear in ("Hantle","Sztanga","Wyciąg","Drążek")),C,weights_for(target,gear,k,name))
         assert pic.getbbox() is not None, (name,i)
         atlas.paste(pic,((i%5)*width,(i//5)*height))
-    atlas.save(OUT/f'{idx}.webp',quality=89,method=3)
+    atlas.save(OUT/f'{idx}.webp',quality=94,method=3)
     print(f'{idx+1}/{len(ex)} {name}',flush=True)
-(OUT/'LICENSE.txt').write_text('MakeHuman base mesh, rig and skin weights: CC0 1.0. Source: '+URL+'\nIllustrative exercise poses and highlighting: FitPlan. Not a medically validated atlas.\n')
+(OUT/'LICENSE.txt').write_text('MakeHuman base mesh, rig and skin weights: CC0 1.0. Source: '+URL+'\nGenerated anatomical surface artwork, exercise poses and highlighting: FitPlan. Not a medically validated atlas.\n')

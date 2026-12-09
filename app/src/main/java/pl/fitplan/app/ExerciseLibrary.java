@@ -69,24 +69,25 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  body.addView(a.compact("🏋 Biblioteka ćwiczeń",22,0xfff0f5f6,true));
  body.addView(a.compact("Dom i siłownia • "+ALL.length+" ćwiczeń • animacje offline",12,0xffc7d7d9,false));
  body.addView(a.label("Partia ciała",14));Spinner part=pick(body,PART);
- a.fitness.muscleMap(body,part,PART);
+ FitnessExtras.MuscleMap selector=a.fitness.muscleMap(body,part,PART);
  body.addView(a.label("Sprzęt",14));Spinner gear=pick(body,GEAR);
  EditText search=a.field(body,"Szukaj ćwiczenia",false);
  TextView count=a.compact("",12,0xffc7d7d9,false);body.addView(count);
  LinearLayout list=new LinearLayout(a);list.setOrientation(1);body.addView(list);
  Runnable refresh=()->{list.removeAllViews();String p=PART[Math.max(0,part.getSelectedItemPosition())],g=GEAR[Math.max(0,gear.getSelectedItemPosition())],q=a.catalogNormalize(search.getText().toString());
+ selector.select(p);
  for(E e:ALL){if(!p.equals(PART[0])&&!e.m.contains(p))continue;if(!g.equals(GEAR[0])&&!e.g.equals(g))continue;if(!a.catalogMatches(a.catalogNormalize(e.n+" "+e.m+" "+e.g),q))continue;
  LinearLayout card=new LinearLayout(a);card.setOrientation(0);card.setGravity(android.view.Gravity.CENTER_VERTICAL);card.setPadding(a.dpSport(12),a.dpSport(9),a.dpSport(12),a.dpSport(9));card.setBackground(a.sportCard(0xff24343a));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=a.dpSport(6);list.addView(card,cp);
  LinearLayout info=new LinearLayout(a);info.setOrientation(1);card.addView(info,new LinearLayout.LayoutParams(0,-2,1));
  info.addView(a.compact(e.n,16,0xfff1f5f5,true));info.addView(a.compact(e.g+" • "+e.m,12,0xffbed2d3,false));info.addView(a.compact("▶ Pokaż ruch i instrukcję",13,0xffa3e86b,true));
- Motion mini=new Motion(a,e,true);LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(a.dpSport(132),a.dpSport(104));mp.leftMargin=a.dpSport(6);card.addView(mini,mp);mini.setBackground(a.sportCard(0xff111c21));mini.setClipToOutline(true);mini.setOnClickListener(v->detail(e));card.setOnClickListener(v->detail(e));}
+ Motion mini=new Motion(a,e,true);LinearLayout.LayoutParams mp=new LinearLayout.LayoutParams(a.dpSport(152),a.dpSport(142));mp.leftMargin=a.dpSport(6);card.addView(mini,mp);mini.setBackground(a.sportCard(0xff111c21));mini.setClipToOutline(true);mini.setOnClickListener(v->detail(e));card.setOnClickListener(v->detail(e));}
  count.setText("Liczba ćwiczeń: "+list.getChildCount());if(list.getChildCount()==0)list.addView(a.label("Brak ćwiczeń dla tych filtrów",14));};
  AdapterView.OnItemSelectedListener listen=new AdapterView.OnItemSelectedListener(){public void onItemSelected(AdapterView<?> v,View w,int i,long id){refresh.run();}public void onNothingSelected(AdapterView<?> v){}};
  part.setOnItemSelectedListener(listen);gear.setOnItemSelectedListener(listen);
  search.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int x,int c,int f){}public void onTextChanged(CharSequence s,int x,int b,int c){refresh.run();}public void afterTextChanged(android.text.Editable e){}});refresh.run();
  }
  void detail(E e){LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(a.dpSport(12),a.dpSport(8),a.dpSport(12),a.dpSport(8));ScrollView sc=new ScrollView(a);sc.addView(l);
- Motion m=new Motion(a,e);l.addView(m,new LinearLayout.LayoutParams(-1,a.dpSport(230)));Button toggle=new Button(a);toggle.setText("Pauza");l.addView(toggle);toggle.setOnClickListener(v->{m.play=!m.play;toggle.setText(m.play?"Pauza":"Odtwórz");m.invalidate();});
+ Motion m=new Motion(a,e);l.addView(m,new LinearLayout.LayoutParams(-1,a.dpSport(304)));Button toggle=new Button(a);toggle.setText("Pauza");l.addView(toggle);toggle.setOnClickListener(v->{m.play=!m.play;toggle.setText(m.play?"Pauza":"Odtwórz");m.invalidate();});
  String[] d=ExerciseGuide.get(e.n);
  section(l,"Zaangażowane mięśnie",e.m);
  MeshFrames.addMap(l,e);section(l,"Sprzęt",e.g);section(l,"Poziom trudności",d[0]);section(l,"Pozycja startowa",d[1]);
@@ -123,22 +124,6 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  int metal=0xff667c86,skin=0xffb9c3c6,shirt=0xffaab4b8,shorts=0xff9aa6ab;
  line(c,17,176,215,176,metal,2);
  String k=e.k;
- if(k.equals("hang")){line(c,30,7,200,7,metal,4);line(c,30,7,30,175,metal,4);}
- if(k.equals("seatedbench")||k.equals("crunchmachine")||k.equals("pecdeck")||k.equals("legcurl")||k.equals("seatedcalf")||k.equals("wrist")){int y=k.equals("seatedbench")?130:115;rect(c,60,y,146,y+7,metal);line(c,80,y,80,175,metal,4);}
- if(k.equals("incline")){line(c,42,53,122,125,metal,9);line(c,85,94,85,175,metal,4);line(c,122,125,145,125,metal,8);}
- if(k.equals("facepull")){line(c,202,15,202,175,metal,4);line(c,202,42,v[8],v[9],metal,2);}
- if(k.equals("legpress")){line(c,30,95,116,157,metal,9);line(c,145,160,218,58,metal,4);line(c,v[12]-10,v[13]-18,v[12]+10,v[13]+18,metal,7);}
- if(k.equals("bike")){circle(c,117,145,23,metal);line(c,96,109,117,145,metal,4);line(c,117,145,164,77,metal,4);line(c,148,77,177,77,metal,4);line(c,83,109,106,109,metal,5);}
- if(k.equals("pecdeck")||k.equals("crunchmachine")){line(c,65,48,65,175,metal,4);line(c,65,48,v[8],v[9],metal,2);}
- if(k.equals("legcurl")||k.equals("seatedcalf")){line(c,141,112,v[12],v[13],metal,3);circle(c,v[12],v[13]-7,6,metal);}
- if(k.equals("chair")){rect(c,52,123,100,128,metal);line(c,55,128,55,174,metal,4);line(c,96,128,96,174,metal,4);line(c,54,85,54,125,metal,4);}
- if(k.equals("bench")||k.equals("barbench")){rect(c,27,112,137,120,metal);line(c,43,120,43,174,metal,4);line(c,122,120,122,174,metal,4);}
- if(k.equals("rowbench")){rect(c,135,129,203,136,metal);line(c,145,136,145,174,metal,4);line(c,192,136,192,174,metal,4);}
- if(k.equals("legext")||k.equals("press")||k.equals("cable")||k.equals("pulldown")){int y=k.equals("pulldown")?130:115;rect(c,65,y,133,y+7,metal);line(c,81,y,81,175,metal,5);if(!k.equals("cable"))line(c,67,52,67,y,metal,4);}
- if(k.equals("legext")){line(c,141,112,v[12],v[13],metal,3);circle(c,v[12],v[13]-7,6,metal);}
- if(k.equals("press")||k.equals("cable")||k.equals("pulldown")||k.equals("pushdown")){line(c,203,8,203,175,metal,5);float y=k.equals("cable")?83:k.equals("press")?55:8;line(c,203,y,v[8],v[9],metal,2);}
- if(k.equals("treadmill")){rect(c,30,174,200,181,metal);line(c,193,174,193,83,metal,4);}
- if(k.equals("elliptical")){rect(c,38,174,197,181,metal);circle(c,188,153,16,metal);line(c,188,153,v[12],v[13],metal,3);line(c,188,153,v[8],v[9],metal,3);}
  boolean cyclic=k.equals("bike")||k.equals("elliptical")||k.equals("treadmill");
  MeshFrames.draw(c,getContext(),e,cyclic?phase:t,this,mini);
  if(!mini){p.setColor(0xffa6e86a);p.setTextSize(8);c.drawText(cyclic?"RUCH CIĄGŁY":java.util.Arrays.equals(e.s,e.t)?"UTRZYMAJ POZYCJĘ":(t<0.5?"POZYCJA WYJŚCIOWA":"FAZA RUCHU"),18,190,p);}c.restore();if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?90:900):40);}
