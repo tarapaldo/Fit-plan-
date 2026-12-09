@@ -1,6 +1,8 @@
 name: FitPlan APK
 on:
   push:
+    paths-ignore:
+      - 'data/flyer-deals.json'
   workflow_dispatch:
 permissions:
   contents: write

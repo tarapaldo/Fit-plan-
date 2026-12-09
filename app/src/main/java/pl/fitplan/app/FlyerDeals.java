@@ -1,0 +1,87 @@
+package pl.fitplan.app;
+
+import android.app.*;
+import android.content.*;
+import android.view.*;
+import android.widget.*;
+import org.json.*;
+import java.util.*;
+
+final class FlyerDeals {
+    final MainActivity a;
+    boolean loading=false;
+    long lastAttempt=0;
+    static final String CACHE="flyerDealsCache";
+    FlyerDeals(MainActivity a){this.a=a;}
+    JSONObject data(){try{return new JSONObject(a.prefs.getString(CACHE,"{}"));}catch(Exception e){return new JSONObject();}}
+    void refresh(boolean manual){
+        long now=System.currentTimeMillis();
+        if(loading||(!manual&&now-lastAttempt<4*60*60*1000L))return;
+        loading=true;lastAttempt=now;
+        if(manual)Toast.makeText(a,"Sprawdzam bazę gazetek",Toast.LENGTH_SHORT).show();
+        new Thread(()->{
+            try{
+                JSONObject result=Pantry.fetch("https://raw.githubusercontent.com/tarapaldo/Fit-plan-/main/data/flyer-deals.json?ts="+System.currentTimeMillis());
+                if(result.optJSONArray("offers")==null)throw new java.io.IOException("bad feed");
+                java.time.LocalDate.parse(result.getString("updated"));
+                a.runOnUiThread(()->{
+                    loading=false;if(a.isDestroyed()||a.isFinishing())return;
+                    a.prefs.edit().putString(CACHE,result.toString()).apply();
+                    if("Zakupy".equals(a.tab))a.render();
+                    if(manual)Toast.makeText(a,"Zaktualizowano bazę promocji",Toast.LENGTH_SHORT).show();
+                });
+            }catch(Exception e){a.runOnUiThread(()->{loading=false;if(manual)Toast.makeText(a,"Brak połączenia. Zachowano ostatnie dane.",Toast.LENGTH_LONG).show();});}
+        }).start();
+    }
+    static String normalize(String s){return " "+java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").replace('ł','l').replaceAll("[^a-z0-9]+"," ").trim()+" ";}
+    boolean matches(JSONObject offer,String name){
+        if(name.trim().isEmpty())return true;
+        String n=normalize(name);JSONArray aliases=offer.optJSONArray("aliases");
+        if(aliases!=null)for(int i=0;i<aliases.length();i++){String raw=aliases.optString(i).trim();if(!raw.isEmpty()&&n.contains(normalize(raw)))return true;}
+        String title=normalize(offer.optString("name"));return n.trim().length()>=3&&title.contains(n);
+    }
+    boolean valid(JSONObject o){
+        try{
+            java.time.LocalDate now=java.time.LocalDate.now(),from=java.time.LocalDate.parse(o.getString("from")),to=java.time.LocalDate.parse(o.getString("to"));
+            String url=o.getString("source");
+            return !from.isAfter(to)&&!to.isBefore(now)&&!from.isAfter(now.plusDays(14))&&url.startsWith("https://")&&!o.optString("priceText").isEmpty()&&!o.optString("condition").isEmpty()&&Arrays.asList("Biedronka","Kaufland").contains(o.optString("store"));
+        }catch(Exception e){return false;}
+    }
+    ArrayList<JSONObject> offers(String name){
+        ArrayList<JSONObject> out=new ArrayList<>();JSONArray ar=data().optJSONArray("offers");if(ar==null)return out;
+        for(int i=0;i<ar.length();i++){JSONObject o=ar.optJSONObject(i);if(o!=null&&valid(o)&&matches(o,name))out.add(o);}
+        out.sort((x,y)->x.optString("from").compareTo(y.optString("from")));return out;
+    }
+    void openUrl(String url){try{a.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception ignored){}}
+    void attach(LinearLayout parent,JSONObject product){
+        ArrayList<JSONObject> matches=offers(product.optString("name"));if(matches.isEmpty())return;
+        SmartShopping u=a.smartShopping;JSONObject first=matches.get(0);
+        TextView deal=u.text("Gazetka • "+first.optString("store")+" • "+first.optString("priceText"),12,SmartShopping.GREEN,true);
+        deal.setPadding(0,u.dp(6),0,u.dp(6));parent.addView(deal);
+        TextView note=u.text("Możliwy pasujący produkt — sprawdź wariant i warunki"+(matches.size()>1?" ("+matches.size()+" ofert)":""),11,SmartShopping.MUTED,false);parent.addView(note);
+        deal.setOnClickListener(v->show(product.optString("name")));note.setOnClickListener(v->show(product.optString("name")));
+    }
+    void show(String name){
+        SmartShopping u=a.smartShopping;
+        LinearLayout l=u.column();l.setPadding(u.dp(12),u.dp(8),u.dp(12),u.dp(12));
+        l.setBackgroundColor(0xff172220);
+        l.addView(u.text("Oferty z gazetek • "+(data().has("updated")?"aktualizacja "+data().optString("updated"):"brak pobranej bazy"),13,SmartShopping.MUTED,false));
+        l.addView(u.text("Promocje dotyczą określonych wariantów i sklepów. Nie są automatycznie doliczane do kosztu zakupów.",12,SmartShopping.MUTED,false));
+        ArrayList<JSONObject> found=offers(name);
+        if(found.isEmpty())l.addView(u.text("Brak potwierdzonych pasujących ofert w pobranej bazie. To nie oznacza braku promocji.",15,SmartShopping.TEXT,false));
+        for(JSONObject o:found){
+            u.gap(l,10);LinearLayout card=u.column();card.setPadding(u.dp(12),u.dp(10),u.dp(12),u.dp(10));card.setBackground(u.bg(SmartShopping.PAPER,16));l.addView(card);
+            card.addView(u.text(o.optString("store")+"  •  "+o.optString("name"),16,SmartShopping.TEXT,true));
+            card.addView(u.text(o.optString("priceText"),19,SmartShopping.GREEN,true));
+            card.addView(u.text(o.optString("condition"),14,SmartShopping.TEXT,false));
+            String date=o.optString("from")+" – "+o.optString("to");
+            boolean future=java.time.LocalDate.parse(o.optString("from")).isAfter(java.time.LocalDate.now());
+            card.addView(u.text((future?"Nadchodząca: ":"Ważna: ")+date,12,SmartShopping.MUTED,false));
+            u.action(card,"Otwórz źródło / gazetkę",()->openUrl(o.optString("source")));
+        }
+        u.action(l,"Oficjalne gazetki Biedronki",()->openUrl("https://www.biedronka.pl/"));
+        u.action(l,"Oficjalne gazetki Kauflandu",()->openUrl("https://sklep.kaufland.pl/gazeta-reklamowa.html"));
+        ScrollView scroll=new ScrollView(a);scroll.addView(l);
+        new AlertDialog.Builder(a).setTitle(name.isEmpty()?"Promocje z gazetek":"Oferty podobnych produktów").setView(scroll).setNegativeButton("Zamknij",null).setPositiveButton("Odśwież",(d,w)->refresh(true)).show();
+    }
+}

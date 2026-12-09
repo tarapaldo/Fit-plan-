@@ -131,7 +131,7 @@ final class SmartShopping {
         Intent intent=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s.toString());a.startActivity(Intent.createChooser(intent,"Udostępnij listę zakupów"));
     }
     void render(LinearLayout host){
-        JSONArray rows=read();host.setPadding(dp(6),dp(8),dp(6),dp(10));
+        a.flyerDeals.refresh(false);JSONArray rows=read();host.setPadding(dp(6),dp(8),dp(6),dp(10));
         host.addView(text("Lista zakupów",25,TEXT,true));
         double known=0;int left=0,done=0,unknown=0;
         for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null)continue;if(f.optBoolean("done")||needed(f)<=0){done++;continue;}left++;double c=lineCost(f);if(c<0)unknown++;else known+=c;}
@@ -141,6 +141,7 @@ final class SmartShopping {
         if(unknown>0)summary.addView(text(unknown+" pozycji bez ceny",12,MUTED,false));
         summary.addView(text("Koszt potrzebnej ilości, nie całych opakowań.",12,MUTED,false));
         gap(host,8);
+        action(host,"Gazetki i promocje Biedronka / Kaufland",()->a.flyerDeals.show(""));
         action(host,"Magazyn produktów i ceny sklepowe",()->a.pantry.open());
         action(host,"+ Dodaj produkt",()->edit(rows,new JSONObject(),true));
         action(host,"Z jadłospisu • "+a.day,()->importPlan(1));
@@ -158,7 +159,7 @@ final class SmartShopping {
                 CheckBox cb=new CheckBox(a);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));cb.setChecked(f.optBoolean("done"));cb.setContentDescription("Kupione: "+f.optString("name"));row.addView(cb,new LinearLayout.LayoutParams(dp(42),dp(48)));
                 LinearLayout col=column();row.addView(col,new LinearLayout.LayoutParams(0,-2,1));TextView n=text(f.optString("name"),15,TEXT,true);if(f.optBoolean("done"))n.setPaintFlags(n.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);col.addView(n);
                 String desc=measured(f)?"Kup "+num(needed(f))+" "+unit(f)+"  •  mam "+num(a.pantry.available(f))+" "+unit(f):"Pozycja ręczna";
-                double c=lineCost(f);col.addView(text(desc,12,MUTED,false));col.addView(text(shop+(c>=0?"  •  "+money(c):"  •  brak ceny"),12,GREEN,false));
+                double c=lineCost(f);col.addView(text(desc,12,MUTED,false));col.addView(text(shop+(c>=0?"  •  "+money(c):"  •  brak ceny"),12,GREEN,false));a.flyerDeals.attach(col,f);
                 TextView edit=text("⋮",22,TEXT,true);edit.setGravity(Gravity.CENTER);edit.setContentDescription("Opcje produktu");row.addView(edit,new LinearLayout.LayoutParams(dp(42),dp(48)));
                 cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save(rows);}catch(Exception ignored){}});
                 col.setOnClickListener(v->edit(rows,f,false));edit.setOnClickListener(v->new AlertDialog.Builder(a).setItems(new String[]{"Edytuj ilość / zapas / cenę","Przyjmij zakup do magazynu","Usuń z listy"},(dialog,which)->{if(which==0)edit(rows,f,false);else if(which==1)a.pantry.receive(f,rows);else new AlertDialog.Builder(a).setMessage("Usunąć "+f.optString("name")+"?").setNegativeButton("Anuluj",null).setPositiveButton("Usuń",(dd,ww)->{rows.remove(index);save(rows);}).show();}).show());

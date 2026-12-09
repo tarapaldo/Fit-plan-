@@ -1,0 +1,81 @@
+{
+  "updated": "2026-12-09",
+  "offers": [
+    {
+      "store": "Biedronka",
+      "name": "Mlekovita Mleko UHT 3,2%",
+      "aliases": [
+        "mleko"
+      ],
+      "priceText": "2,25 zł/szt. (średnio w pakiecie 3+3)",
+      "condition": "Kup 6 szt. (3 płatne + 3 gratis); karta lub aplikacja Moja Biedronka; limit 6 gratis dziennie; pojedynczo poza promocją 4,49 zł.",
+      "from": "2026-12-08",
+      "to": "2026-12-13",
+      "source": "https://tanszykoszyk.pl/sklep/biedronka/gazetka/1260/strona/5"
+    },
+    {
+      "store": "Biedronka",
+      "name": "Delikate Serek Mascarpone",
+      "aliases": [
+        "mascarpone"
+      ],
+      "priceText": "4,95 zł/szt. przy zakupie 2",
+      "condition": "Karta lub aplikacja Moja Biedronka; limit 4 szt. dziennie; poza promocją 6,99 zł/szt.",
+      "from": "2026-12-08",
+      "to": "2026-12-13",
+      "source": "https://tanszykoszyk.pl/sklep/biedronka/gazetka/1260/strona/5"
+    },
+    {
+      "store": "Biedronka",
+      "name": "Światowid Ser żółty Edamski",
+      "aliases": [
+        "ser żółty",
+        "edamski"
+      ],
+      "priceText": "4,49 zł/szt. przy zakupie 2",
+      "condition": "Karta lub aplikacja Moja Biedronka; limit 4 szt. dziennie.",
+      "from": "2026-12-08",
+      "to": "2026-12-13",
+      "source": "https://tanszykoszyk.pl/sklep/biedronka/gazetka/1260/strona/4"
+    },
+    {
+      "store": "Kaufland",
+      "name": "Ogórki konserwowe Dawtona 470/900 g",
+      "aliases": [
+        "ogórek konserwowy",
+        "ogórki konserwowe"
+      ],
+      "priceText": "5,99 zł – sprawdź wariant w gazetce",
+      "condition": "Dotyczy wskazanych wariantów; sprawdź opakowanie i ewentualne dodatkowe warunki.",
+      "from": "2026-12-10",
+      "to": "2026-12-16",
+      "source": "https://nutlo.ai/pl/gazetki/kaufland/gazetka-promocyjna-10-12-2026-225471"
+    },
+    {
+      "store": "Kaufland",
+      "name": "Łosoś atlantycki wędzony Arctic Fish 100 g",
+      "aliases": [
+        "łosoś wędzony",
+        "łosoś"
+      ],
+      "priceText": "9,99 zł / 100 g",
+      "condition": "Sprawdź wariant i warunki na stronie gazetki.",
+      "from": "2026-12-10",
+      "to": "2026-12-16",
+      "source": "https://nutlo.ai/pl/gazetki/kaufland/gazetka-promocyjna-10-12-2026-225471"
+    },
+    {
+      "store": "Kaufland",
+      "name": "Mandarynki luzem",
+      "aliases": [
+        "mandarynki",
+        "mandarynka"
+      ],
+      "priceText": "4,99 zł/kg",
+      "condition": "Sprawdź ewentualne dodatkowe warunki w gazetce.",
+      "from": "2026-12-10",
+      "to": "2026-12-16",
+      "source": "https://nutlo.ai/pl/gazetki/kaufland/gazetka-promocyjna-10-12-2026-225471"
+    }
+  ]
+}
