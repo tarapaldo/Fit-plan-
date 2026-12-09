@@ -95,7 +95,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  section(l,"Oddychanie",d[3]);section(l,"Najczęstsze błędy",d[4]);section(l,"Wskazówka techniczna",e.c);
  a.button(l,"+ Zapisz serię tego ćwiczenia",()->a.fitness.logExercise(e));
  section(l,"Propozycja na początek",d[5]);section(l,"Łatwiejszy wariant",d[6]);section(l,"Trudniejszy wariant",d[7]);
- l.addView(a.label("Animacja 2D — poglądowy przebieg ruchu. Pomarańczowe obszary wskazują przybliżone zaangażowanie; nie jest to medycznie zweryfikowany atlas anatomii. Zacznij lekko; przerwij przy bólu, zawrotach głowy lub nietypowej duszności. Na siłowni ustaw sprzęt z instruktorem.",12));
+ l.addView(a.label("Animacja — poglądowy przebieg ruchu. Czerwone lub pomarańczowe obszary wskazują przybliżone zaangażowanie; nie jest to medycznie zweryfikowany atlas anatomii. Zacznij lekko; przerwij przy bólu, zawrotach głowy lub nietypowej duszności. Na siłowni ustaw sprzęt z instruktorem.",12));
  new AlertDialog.Builder(a).setTitle(e.n).setView(sc).setNegativeButton("Zamknij",null).show();}
  void section(LinearLayout l,String title,String content){TextView h=a.compact(title,15,0xffa3e86b,true);h.setPadding(0,a.dpSport(10),0,0);l.addView(h);l.addView(a.label(content,15));}
  static class Motion extends View{
@@ -130,7 +130,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  void circle(Canvas c,float x,float y,float r,int color){p.setColor(color);c.drawCircle(x,y,r,p);}
  void rect(Canvas c,float x,float y,float X,float Y,int color){p.setColor(color);c.drawRect(x,y,X,Y,p);}
  void seg(Canvas c,float[] v,int i,int j,int color,float w){line(c,v[i*2],v[i*2+1],v[j*2],v[j*2+1],color,w);}
- @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen()){last=0;}long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/3000f)%1f;last=now;float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
+ @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen()){last=0;}long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/3000f)%1f;last=now;if(AnatomicalExerciseFrames.draw(c,getContext(),e,phase,getWidth(),getHeight())){if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?50:900):33);return;}float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
  c.drawColor(0xff10191f);float scale=Math.min(getWidth()/232f,getHeight()/202f);c.save();c.translate((getWidth()-232*scale)/2,(getHeight()-202*scale)/2);c.scale(scale,scale);c.translate(0,10);
  int metal=0xff667c86,skin=0xffb9c3c6,shirt=0xffaab4b8,shorts=0xff9aa6ab;
  line(c,17,176,215,176,metal,2);
