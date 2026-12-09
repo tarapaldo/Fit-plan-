@@ -54,24 +54,24 @@ final class ExerciseMotion2D {
   Pose q=standing();
   switch(id){
    case 0: case 1: q=squat(t);break;
-   case 2: q=new Pose(mix(99,125,t),108,mix(-64,-56,t));q.feet(66,169);q.hand(190,66,1);break;
-   case 3: q=new Pose(mix(105,110,t),mix(156,119,t),mix(-174,151,t));q.feet(165,169);q.hand(95,166,-1);break;
+   case 2: {float angle=mix(-67,-54,t);V h=polar(v(72,169),74,angle);q=new Pose(h.x,h.y,angle);q.leg=angles(q.h,37,37,angle+180,angle+180);q.hand(173,66,1);break;}
+   case 3: {V shoulder=v(62,155),hip=polar(shoulder,49,mix(0,-36,t));q=new Pose(hip.x,hip.y,mix(180,144,t));q.head=v(43,155);q.feet(165,169);q.arms(15,0);break;}
    case 4: q=new Pose(110,mix(95,86,t),-90);q.feet(110,mix(169,160,t));q.hand(155,76,1);break;
    case 5: q=hinge(t);q.arms(mix(88,100,t),mix(-80,165,t));break;
    case 6: q=new Pose(110,157,mix(180,212,t));q.feet(166,169);q.arms(mix(-70,-95,t),mix(-170,-165,t));break;
-   case 7: q=new Pose(99,108,-64);q.feet(66,169);q.hand(190,68,1);break;
-   case 8: q=new Pose(112,126,180);q.feet(185,169);q.hand(39,169,-1);break;
+   case 7: {V h=polar(v(72,169),74,-59);q=new Pose(h.x,h.y,-59);q.leg=angles(q.h,37,37,121,121);q.arm=new Chain(q.s,v(170,94),v(173,68));break;}
+   case 8: q=new Pose(119,150,190);q.legs(15,15);q.arms(90,180);break;
    case 9: q=squat(t);q.arms(65,-85);break;
    case 10: q=hinge(t);break;
    case 11: case 30: q.arms(90,mix(90,-70,t));break;
    case 12: case 16: q=new Pose(125,112,180);q.feet(159,169);q.arms(mix(68,-90,t),mix(-90,-90,t));break;
    case 13: q=new Pose(82,91,-18);q.feet(105,169);q.otherLeg=reach(q.h.plus(-4,-2),v(106,122),37,37,-1);q.arms(mix(90,160,t),mix(90,25,t));q.otherArm=reach(q.s.plus(-4,-2),v(145,122),29,27,1);break;
    case 14: case 24: case 35: q.frontArms(mix(42,-72,t),mix(-90,-90,t));q.frontLegs();break;
-   case 15: q=squat(t);q.arms(65,-105);break;
+   case 15: q=squat(t);q.hand(q.s.x+9,q.s.y-3,1);break;
    case 17: q=sitting();q.leg=angles(q.h,37,37,0,mix(90,0,t));q.hand(110,112,1);break;
    case 18: q=sitting();q.hand(mix(112,143,t),78,1);break;
    case 19: q=sitting();q.feet(155,154);q.hand(mix(143,102,t),87,1);break;
-   case 20: case 28: q=new Pose(112,112,-90);q.frontHand(mix(id==28?140:163,id==28?133:153,t),mix(14,69,t),-1);q.frontLegs();break;
+   case 20: case 28: q=new Pose(112,112,-90);q.frontHand(mix(id==28?140:163,id==28?133:153,t),mix(14,69,t),1);q.frontLegs();break;
    case 21: q.arms(90,mix(-20,90,t));break;
    case 22: {
     float a=(float)Math.sin(phase*2*PI);
@@ -83,15 +83,15 @@ final class ExerciseMotion2D {
     q=new Pose(110,91,-90);q.feet(110+25*a,155+6*b);
     q.otherLeg=reach(q.h.plus(-4,-1),v(110-25*a,155-6*b),37,37,-1);
     q.hand(151+13*a,62+5*a,1);q.otherArm=reach(q.s.plus(-4,-1),v(151-13*a,62-5*a),29,27,1);break;}
-   case 25: q=new Pose(110,111,-90);q.frontHand(145,17,-1);q.leg=angles(q.h,37,37,mix(90,-25,t),mix(90,65,t));q.otherLeg=q.leg.shift(-6,1);break;
+   case 25: q=new Pose(110,111,-90);q.frontHand(145,17,1);q.leg=angles(q.h,37,37,mix(90,-25,t),mix(90,65,t));q.otherLeg=q.leg.shift(-6,1);break;
    case 26: q=new Pose(104,123,-122);q.arms(125,70);q.legs(mix(20,-60,t),mix(35,65,t));break;
    case 27: q=new Pose(88,109,mix(-90,-40,t));q.feet(127,169);q.arms(-20,-100);break;
-   case 29: q=new Pose(110,mix(116,76,t),-90);q.frontHand(152,17,-1);q.frontLegs();q.leg=angles(q.h.plus(9,0),37,37,90,90);q.otherLeg=mirror(q.leg,q.h.x);break;
+   case 29: q=new Pose(110,mix(116,76,t),-90);q.frontHand(152,17,1);q.frontLegs();q.leg=angles(q.h.plus(9,0),37,37,90,90);q.otherLeg=mirror(q.leg,q.h.x);break;
    case 31: q.arms(90,mix(90,-70,t));break;
    case 32: q.frontArms(mix(82,4,t),mix(88,8,t));q.frontLegs();break;
    case 33: q.arms(mix(90,0,t),mix(90,5,t));break;
    case 34: q.s=q.s.plus(0,-6*t);q.head=q.head.plus(0,-2*t);q.arms(90,90);break;
-   case 36: q=new Pose(110,111,-90);q.frontArms(mix(2,70,t),mix(8,105,t));q.frontLegs();break;
+   case 36: q=new Pose(110,111,-90);q.front=true;q.arm=new Chain(q.s.plus(16,0),v(mix(155,134,t),65),v(mix(182,116,t),67));q.otherArm=mirror(q.arm,110);q.frontLegs();break;
    case 37: q=new Pose(119,119,-150);q.feet(159,169);q.arms(mix(45,-85,t),-90);break;
    case 38: q=sitting();q.arms(-85,mix(155,-85,t));break;
    case 39: q=hinge(0.85f);q.arms(mix(90,155,t),mix(90,20,t));break;
@@ -146,7 +146,7 @@ final class ExerciseMotion2D {
  private static void equipment(Canvas c,int id,Pose q,float t,float phase){
   switch(id){
    case 0: bench(c,42,138,84,138);line(c,42,138,42,87,STEEL,6);break;
-   case 2: case 7: round(c,193,12,202,175,2,STEEL);break;
+   case 2: case 7: round(c,176,12,185,175,2,STEEL);break;
    case 3: case 6: case 8: round(c,25,174,205,179,2,PAD);break;
    case 4: line(c,158,174,158,76,STEEL,5);line(c,145,76,170,76,STEEL,5);break;
    case 12: case 16: bench(c,52,124,141,124);if(id==16){line(c,57,174,57,43,STEEL,5);line(c,57,48,69,48,STEEL,4);}break;
@@ -176,7 +176,8 @@ final class ExerciseMotion2D {
   int id=java.util.Arrays.asList(ExerciseLibrary.ALL).indexOf(e);
   if(id<0)return;
   Pose q=pose(id,t,phase);
-  round(c,4,-5,228,190,12,BG);line(c,18,177,214,177,0xff2e434b,1.5f);
+  c.save();c.translate(7,7);c.scale(0.94f,0.94f);
+  round(c,4,-5,228,182,12,BG);line(c,18,177,214,177,0xff2e434b,1.5f);
   equipment(c,id,q,t,phase);
   int upperLeg=has(e,"Nogi")||has(e,"Pośladki")?HOT:SHORTS;
   int lowerLeg=has(e,"Łydki")?HOT:SKIN;
@@ -198,5 +199,6 @@ final class ExerciseMotion2D {
    if(q.front)dumbbell(c,q.otherArm.c,0);
    dumbbell(c,q.arm.c,id==30||id==38?90:0);
   }else if(id==15||id==16||id==31||id==35||id==39){if(id==15)bar(c,q.s,q.s,false);else bar(c,q.arm.c,q.otherArm.c,q.front);}
+  c.restore();
  }
 }
