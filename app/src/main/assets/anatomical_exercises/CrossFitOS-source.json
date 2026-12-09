@@ -188,5 +188,85 @@
     "license": "CC-BY-SA-4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
     "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Martwy ciąg rumuński",
+    "id": "dumbbell-romanian-deadlift",
+    "file": "martwy-ciag-rumunski__hantle.webp",
+    "source": "https://crossfitos.com/exercises/dumbbell-romanian-deadlift",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wyciskanie sztangi leżąc",
+    "id": "bench-press",
+    "file": "wyciskanie-sztangi-lezac__sztanga.webp",
+    "source": "https://crossfitos.com/exercises/bench-press",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Prostowanie ramion",
+    "id": "tricep-pushdown",
+    "file": "prostowanie-ramion__wyciag.webp",
+    "source": "https://crossfitos.com/exercises/tricep-pushdown",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Unoszenie nóg w zwisie",
+    "id": "hanging-leg-raise",
+    "file": "unoszenie-nog-w-zwisie__drazek.webp",
+    "source": "https://crossfitos.com/exercises/hanging-leg-raise",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Uginanie ramion młotkowe",
+    "id": "hammer-curl",
+    "file": "uginanie-ramion-mlotkowe__hantle.webp",
+    "source": "https://crossfitos.com/exercises/hammer-curl",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Rozpiętki na maszynie",
+    "id": "pec-deck",
+    "file": "rozpietki-na-maszynie__maszyny.webp",
+    "source": "https://crossfitos.com/exercises/pec-deck",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wyciskanie hantli na ławce skośnej",
+    "id": "incline-db-press",
+    "file": "wyciskanie-hantli-na-lawce-skosnej__hantle.webp",
+    "source": "https://crossfitos.com/exercises/incline-db-press",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wykroki w tył",
+    "id": "bodyweight-reverse-lunge",
+    "file": "wykroki-w-tyl__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/bodyweight-reverse-lunge",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
   }
 ]
