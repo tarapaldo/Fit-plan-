@@ -69,6 +69,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  void render(LinearLayout body){
  body.addView(a.compact("🏋 Biblioteka ćwiczeń",22,0xfff0f5f6,true));
  body.addView(a.compact("Dom i siłownia • "+ALL.length+" ćwiczeń • animacje offline",12,0xffc7d7d9,false));
+ TextView credits=a.compact("Licencje i autorzy animacji",12,0xffa3e86b,false);credits.setPadding(0,a.dpSport(8),0,a.dpSport(8));body.addView(credits);credits.setOnClickListener(v->animationCredits());
  body.addView(a.label("Partia ciała",14));Spinner part=pick(body,PART);
  FitnessExtras.MuscleMap selector=a.fitness.muscleMap(body,part,PART);
  body.addView(a.label("Sprzęt",14));Spinner gear=pick(body,GEAR);
@@ -91,7 +92,6 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  Motion m=new Motion(a,e);l.addView(m,new LinearLayout.LayoutParams(-1,a.dpSport(304)));Button toggle=new Button(a);toggle.setText("Pauza");l.addView(toggle);toggle.setOnClickListener(v->{m.play=!m.play;toggle.setText(m.play?"Pauza":"Odtwórz");m.invalidate();});
  String[] d=ExerciseGuide.get(e.n);
  section(l,"Zaangażowane mięśnie",e.m);
- if(java.util.Arrays.asList("Przysiad do krzesła","Przysiad","Pompki przy ścianie","Unoszenie bioder","Wspięcia na palce","Skłon biodrowy","Spięcia brzucha","Deska na przedramionach","Goblet squat","Uginanie ramion","Wiosłowanie hantlem z podparciem","Wyciskanie nad głowę","Wyciskanie siedząc","Arnoldki","Unoszenie hantli w przód","Wyciskanie francuskie hantlem siedząc","Face pull","Uginanie nadgarstków podchwytem","Prostowanie nadgarstków nachwytem").contains(e.n))section(l,"Źródło animacji","3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0). Adaptacja FitPlan: 16 klatek, zmiana rozdzielczości.");
  if(!e.k.equals("cc0"))MeshFrames.addMap(l,e);section(l,"Sprzęt",e.g);section(l,"Poziom trudności",d[0]);section(l,"Pozycja startowa",d[1]);
  StringBuilder steps=new StringBuilder();int n=1;for(String s:d[2].split("\\|")){if(steps.length()>0)steps.append("\n");steps.append(n++).append(". ").append(s);}section(l,"Wykonanie krok po kroku",steps.toString());
  section(l,"Oddychanie",d[3]);section(l,"Najczęstsze błędy",d[4]);section(l,"Wskazówka techniczna",e.c);
@@ -99,6 +99,21 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  section(l,"Propozycja na początek",d[5]);section(l,"Łatwiejszy wariant",d[6]);section(l,"Trudniejszy wariant",d[7]);
  l.addView(a.label("Animacja — poglądowy przebieg ruchu. Czerwone lub pomarańczowe obszary wskazują przybliżone zaangażowanie; nie jest to medycznie zweryfikowany atlas anatomii. Zacznij lekko; przerwij przy bólu, zawrotach głowy lub nietypowej duszności. Na siłowni ustaw sprzęt z instruktorem.",12));
  new AlertDialog.Builder(a).setTitle(e.n).setView(sc).setNegativeButton("Zamknij",null).show();}
+ void animationCredits(){
+  LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(a.dpSport(16),a.dpSport(8),a.dpSport(16),a.dpSport(12));ScrollView sc=new ScrollView(a);sc.addView(l);
+  section(l,"CrossFitOS","3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0). Adaptacja FitPlan: 16 klatek, zmiana rozdzielczości, kadrowanie i zapis WebP. Adaptowane animacje: CC BY-SA 4.0.");
+  try(java.io.InputStream in=a.getAssets().open("anatomical_exercises/CrossFitOS-source.json")){
+   org.json.JSONArray items=new org.json.JSONArray(new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));
+   for(int i=0;i<items.length();i++){org.json.JSONObject item=items.getJSONObject(i);TextView link=a.compact(item.getString("fitplan_name"),14,0xffa3e86b,false);link.setPadding(0,a.dpSport(6),0,a.dpSport(6));l.addView(link);String url=item.getString("source");link.setOnClickListener(v->openLicenseLink(url));}
+  }catch(Exception ignored){}
+  a.button(l,"Licencja CC BY-SA 4.0",()->openLicenseLink("https://creativecommons.org/licenses/by-sa/4.0/"));
+  a.button(l,"Licencja CC BY 4.0",()->openLicenseLink("https://creativecommons.org/licenses/by/4.0/"));
+  section(l,"Workout Free Videos","namnq / Workout Free Videos. CC0 1.0. Adaptacja FitPlan: klatki WebP.");
+  a.button(l,"Repozytorium materiałów CC0",()->openLicenseLink("https://github.com/namnq/workout-free-videos"));
+  a.button(l,"Licencja CC0",()->openLicenseLink("https://creativecommons.org/publicdomain/zero/1.0/"));
+  new AlertDialog.Builder(a).setTitle("Licencje i autorzy animacji").setView(sc).setNegativeButton("Zamknij",null).show();
+ }
+ void openLicenseLink(String url){try{a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(android.content.ActivityNotFoundException ignored){}}
  void section(LinearLayout l,String title,String content){TextView h=a.compact(title,15,0xffa3e86b,true);h.setPadding(0,a.dpSport(10),0,0);l.addView(h);l.addView(a.label(content,15));}
  static class Motion extends View{
  final E e;final boolean mini;final Paint p=new Paint(3);
