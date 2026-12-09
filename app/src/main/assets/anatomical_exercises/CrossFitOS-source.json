@@ -210,16 +210,6 @@
     "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
   },
   {
-    "fitplan_name": "Prostowanie nóg",
-    "id": "leg-extension",
-    "file": "prostowanie-nog__maszyny.webp",
-    "source": "https://crossfitos.com/exercises/leg-extension",
-    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
-    "license": "CC-BY-SA-4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
-  },
-  {
     "fitplan_name": "Prostowanie ramion",
     "id": "tricep-pushdown",
     "file": "prostowanie-ramion__wyciag.webp",
@@ -234,16 +224,6 @@
     "id": "hanging-leg-raise",
     "file": "unoszenie-nog-w-zwisie__drazek.webp",
     "source": "https://crossfitos.com/exercises/hanging-leg-raise",
-    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
-    "license": "CC-BY-SA-4.0",
-    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
-  },
-  {
-    "fitplan_name": "Przyciąganie kolan na ławce",
-    "id": "bench-leg-pull-in",
-    "file": "przyciaganie-kolan-na-lawce__bez-sprzetu.webp",
-    "source": "https://crossfitos.com/exercises/bench-leg-pull-in",
     "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
     "license": "CC-BY-SA-4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
