@@ -1,0 +1,29 @@
+name: Import reviewed extra anatomical animations
+on:
+  push:
+    branches: [remaining-exercise-atlas]
+    paths: ['FitPlan_8_uzupelniajacych_animacji.zip']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/remaining-exercise-atlas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m pip install Pillow
+      - name: Validate exact reviewed archive and import
+        run: |
+          echo '7f9ad4f61cfac744aa32015300ae7de1edead813859ba6cef709961a2afc5f13  FitPlan_8_uzupelniajacych_animacji.zip' | sha256sum -c -
+          python3 scripts/import_anatomical_atlas.py FitPlan_8_uzupelniajacych_animacji.zip
+          python3 scripts/import_anatomical_atlas.py --check
+      - name: Commit only new reviewed images
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/anatomical_exercises/
+          git diff --cached --quiet && exit 0
+          git commit -m "Import eight reviewed supplementary anatomical animations"
+          git push origin HEAD:remaining-exercise-atlas
