@@ -791,7 +791,7 @@
   },
   {
     "name": "Grahamka z łososiem i awokado",
-    "photo": -1,
+    "photo": 6,
     "prep": "Rozgnieć awokado, nałóż na bułkę, dodaj serek, łososia i rukolę. Przechowuj w chłodzie.",
     "category": "Obiad",
     "work": false,
@@ -870,7 +870,7 @@
   },
   {
     "name": "Grahamka z łososiem i awokado",
-    "photo": -1,
+    "photo": 6,
     "prep": "Rozgnieć awokado, nałóż na bułkę, dodaj serek, łososia i rukolę. Przechowuj w chłodzie.",
     "category": "Kolacja",
     "work": false,
@@ -1009,7 +1009,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 7
   },
   {
     "category": "Śniadanie",
@@ -1059,7 +1060,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 8
   },
   {
     "category": "Śniadanie",
@@ -1123,7 +1125,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 9
   },
   {
     "category": "Śniadanie",
@@ -1187,7 +1190,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "Śniadanie",
@@ -1251,7 +1255,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 10
   },
   {
     "category": "Śniadanie",
@@ -1315,7 +1320,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 12
   },
   {
     "category": "Śniadanie",
@@ -1379,7 +1385,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 13
   },
   {
     "category": "II śniadanie",
@@ -1443,7 +1450,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 7
   },
   {
     "category": "II śniadanie",
@@ -1493,7 +1501,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 8
   },
   {
     "category": "II śniadanie",
@@ -1557,7 +1566,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 9
   },
   {
     "category": "II śniadanie",
@@ -1621,7 +1631,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "II śniadanie",
@@ -1685,7 +1696,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 10
   },
   {
     "category": "II śniadanie",
@@ -1749,7 +1761,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 12
   },
   {
     "category": "II śniadanie",
@@ -1813,7 +1826,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 13
   },
   {
     "category": "Kolacja",
@@ -1877,7 +1891,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 7
   },
   {
     "category": "Kolacja",
@@ -1927,7 +1942,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 8
   },
   {
     "category": "Kolacja",
@@ -1991,7 +2007,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 9
   },
   {
     "category": "Kolacja",
@@ -2055,7 +2072,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "Kolacja",
@@ -2119,7 +2137,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 10
   },
   {
     "category": "Kolacja",
@@ -2183,7 +2202,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 12
   },
   {
     "category": "Kolacja",
@@ -2247,7 +2267,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 13
   },
   {
     "category": "Obiad",
@@ -2297,7 +2318,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 16
   },
   {
     "category": "Obiad",
@@ -2361,7 +2383,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 22
   },
   {
     "category": "Obiad",
@@ -2425,7 +2448,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 18
   },
   {
     "category": "Obiad",
@@ -2475,7 +2499,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 17
   },
   {
     "category": "Obiad",
@@ -2539,7 +2564,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 12
   },
   {
     "category": "Obiad",
@@ -2617,7 +2643,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 13
   },
   {
     "category": "Obiad",
@@ -2681,7 +2708,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 19
   },
   {
     "category": "Obiad",
@@ -2717,7 +2745,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 21
   },
   {
     "category": "II śniadanie",
@@ -2764,7 +2793,8 @@
         "brand": "Wariant do wyboru – makro orientacyjne",
         "pack": "Gramatura zależna od wariantu"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "Obiad",
@@ -2785,7 +2815,8 @@
         "brand": "Donatello",
         "pack": "450 g; porcja 400 g"
       }
-    ]
+    ],
+    "photo": 21
   },
   {
     "category": "Kolacja",
@@ -2871,7 +2902,8 @@
         "brand": "Wariant do wyboru – makro orientacyjne",
         "pack": "Gramatura zależna od wariantu"
       }
-    ]
+    ],
+    "photo": 17
   },
   {
     "category": "Śniadanie",
@@ -2913,7 +2945,8 @@
         "pack": "235 g przed ugotowaniem",
         "brand": "Wariant do wyboru – makro orientacyjne; sprawdź etykietę"
       }
-    ]
+    ],
+    "photo": 16
   },
   {
     "category": "Obiad",
@@ -2934,7 +2967,8 @@
         "brand": "Donatello",
         "pack": "400 g; makro orientacyjne"
       }
-    ]
+    ],
+    "photo": 20
   },
   {
     "category": "Kolacja",
@@ -2994,7 +3028,8 @@
         "brand": "Wariant do wyboru – makro orientacyjne",
         "pack": "Gramatura zależna od wariantu"
       }
-    ]
+    ],
+    "photo": 9
   },
   {
     "category": "Śniadanie",
@@ -3067,7 +3102,8 @@
         "brand": "Wariant do wyboru – makro orientacyjne",
         "pack": "Gramatura zależna od wariantu"
       }
-    ]
+    ],
+    "photo": 7
   },
   {
     "category": "II śniadanie",
@@ -3114,7 +3150,8 @@
         "brand": "Wariant do wyboru – makro orientacyjne",
         "pack": "Gramatura zależna od wariantu"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "Obiad",
@@ -3135,7 +3172,8 @@
         "brand": "Joyfood Performance",
         "pack": "400 g"
       }
-    ]
+    ],
+    "photo": 26
   },
   {
     "category": "Kolacja",
@@ -3195,7 +3233,8 @@
         "brand": "Wariant do wyboru – makro orientacyjne",
         "pack": "Gramatura zależna od wariantu"
       }
-    ]
+    ],
+    "photo": 30
   },
   {
     "category": "Śniadanie",
@@ -3255,7 +3294,8 @@
         "brand": "Produkt luzem / bez stałej marki",
         "pack": "Na wagę lub sztuki"
       }
-    ]
+    ],
+    "photo": 8
   },
   {
     "category": "II śniadanie",
@@ -3336,7 +3376,8 @@
         "brand": "Joyfood Performance",
         "pack": "400 g"
       }
-    ]
+    ],
+    "photo": 24
   },
   {
     "category": "Kolacja",
@@ -3383,7 +3424,8 @@
         "brand": "Fruvita",
         "pack": "150 g"
       }
-    ]
+    ],
+    "photo": 15
   },
   {
     "category": "Śniadanie",
@@ -3447,7 +3489,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 8
   },
   {
     "category": "Śniadanie",
@@ -3497,7 +3540,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "Śniadanie",
@@ -3561,7 +3605,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 9
   },
   {
     "category": "Śniadanie",
@@ -3625,7 +3670,8 @@
         "done": false,
         "meal": "Śniadanie"
       }
-    ]
+    ],
+    "photo": 14
   },
   {
     "category": "II śniadanie",
@@ -3689,7 +3735,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 8
   },
   {
     "category": "II śniadanie",
@@ -3739,7 +3786,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "II śniadanie",
@@ -3803,7 +3851,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 9
   },
   {
     "category": "II śniadanie",
@@ -3867,7 +3916,8 @@
         "done": false,
         "meal": "II śniadanie"
       }
-    ]
+    ],
+    "photo": 14
   },
   {
     "category": "Kolacja",
@@ -3931,7 +3981,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 8
   },
   {
     "category": "Kolacja",
@@ -3981,7 +4032,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 11
   },
   {
     "category": "Kolacja",
@@ -4045,7 +4097,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 9
   },
   {
     "category": "Kolacja",
@@ -4109,7 +4162,8 @@
         "done": false,
         "meal": "Kolacja"
       }
-    ]
+    ],
+    "photo": 14
   },
   {
     "category": "Obiad",
@@ -4173,7 +4227,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 22
   },
   {
     "category": "Obiad",
@@ -4223,7 +4278,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 16
   },
   {
     "category": "Obiad",
@@ -4287,7 +4343,8 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 18
   },
   {
     "category": "Obiad",
@@ -4351,6 +4408,7 @@
         "done": false,
         "meal": "Obiad"
       }
-    ]
+    ],
+    "photo": 12
   }
 ]
