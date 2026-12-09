@@ -44,36 +44,56 @@ final class MealGallery {
         }catch(Exception ignored){}
         return tiles[i];
     }
-    View thumb(int id,int width,int height){
+    GradientDrawable rounded(int fill,int radius){
+        GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));return d;
+    }
+    Bitmap sharpPhoto(int id,int min){
+        if(id<0)return null;
+        try(java.io.InputStream in=a.getAssets().open("meal_photos/photo"+id+".webp")){
+            Bitmap b=BitmapFactory.decodeStream(in);
+            if(b!=null && Math.min(b.getWidth(),b.getHeight())>=min)return b;
+            if(b!=null)b.recycle();
+        }catch(Exception ignored){}
         Bitmap b=photo(id);
+        return b!=null&&Math.min(b.getWidth(),b.getHeight())>=min?b:null;
+    }
+    String mealSymbol(JSONObject t){
+        String n=t.optString("name").toLowerCase(Locale.ROOT);
+        if(n.contains("wrap")||n.contains("tortill"))return "🌯";
+        if(n.contains("sałat"))return "🥗";
+        if(n.contains("makaron")||n.contains("tortellini")||n.contains("lasagne")||n.contains("spaghetti"))return "🍝";
+        if(n.contains("graham")||n.contains("kanapk"))return "🥪";
+        if(n.contains("skyr")||n.contains("owsian")||n.contains("pudding"))return "🥣";
+        if(n.contains("ryż"))return "🍚";
+        return "🍽";
+    }
+    View thumb(JSONObject t,int width,int height){
+        Bitmap b=sharpPhoto(photoId(t),256);
         if(b==null){
-            TextView empty=txt("🍽",25,MUTED,false);
+            TextView empty=txt(mealSymbol(t),27,GREEN,false);
             empty.setGravity(Gravity.CENTER);
-            empty.setBackground(a.sportCard(0xffe6eadf));
+            empty.setBackground(rounded(0xffe6eee0,14));
             empty.setLayoutParams(new LinearLayout.LayoutParams(dp(width),dp(height)));
-            empty.setContentDescription("Brak fotografii");
+            empty.setContentDescription("Rodzaj posiłku");
             return empty;
         }
         ImageView image=new ImageView(a);
         image.setImageBitmap(b);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        image.setBackground(a.sportCard(PAPER));image.setClipToOutline(true);
+        image.setBackground(rounded(PAPER,14));image.setClipToOutline(true);
         image.setLayoutParams(new LinearLayout.LayoutParams(dp(width),dp(height)));
         image.setContentDescription("Zdjęcie ilustracyjne potrawy");
         return image;
     }
     View header(){
-        FrameLayout frame=new FrameLayout(a);
-        frame.setBackground(a.sportCard(0xff365c3b));frame.setClipToOutline(true);
-        Bitmap b=photo(15);
-        if(b!=null){
-            ImageView image=new ImageView(a);image.setImageBitmap(b);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            FrameLayout.LayoutParams lp=new FrameLayout.LayoutParams(dp(160),-1,Gravity.RIGHT);
-            frame.addView(image,lp);
-        }
-        View shade=new View(a);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,new int[]{0xff365c3b,0xff365c3b,0x00365c3b}));frame.addView(shade,new FrameLayout.LayoutParams(-1,-1));
-        LinearLayout text=new LinearLayout(a);text.setOrientation(1);text.setPadding(dp(13),dp(10),dp(8),dp(8));
-        text.addView(txt("FitPlan",19,0xffd9f5c2,true));text.addView(txt("Cześć Łukasz",25,Color.WHITE,true));text.addView(txt("Baza posiłków",18,Color.WHITE,false));text.addView(txt("Wysokobiałkowe • Redukcja",12,0xffe7f2db,true));
-        frame.addView(text,new FrameLayout.LayoutParams(-1,-2));return frame;
+        LinearLayout header=new LinearLayout(a);header.setOrientation(1);
+        header.setGravity(Gravity.CENTER_VERTICAL);header.setPadding(dp(18),dp(10),dp(18),dp(10));
+        GradientDrawable bg=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{0xff244d35,0xff427b4d});
+        bg.setCornerRadius(dp(20));header.setBackground(bg);
+        header.addView(txt("FitPlan",14,0xffd9f5c2,true));
+        header.addView(txt("Cześć Łukasz",25,Color.WHITE,true));
+        header.addView(txt("Baza posiłków",18,Color.WHITE,true));
+        header.addView(txt("Wysokobiałkowe • Redukcja",12,0xffe7f2db,false));
+        return header;
     }
     int photoId(JSONObject t){
         int explicit=t.optInt("photo",-1);if(explicit>=0)return explicit;
@@ -151,10 +171,10 @@ final class MealGallery {
             if(!(name+" "+desc).toLowerCase(Locale.ROOT).contains(query.trim().toLowerCase(Locale.ROOT)))continue;
             if(!seen.add(name))continue;
             double[] totals=a.templateTotals(foods);
-            LinearLayout card=new LinearLayout(a);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(8),dp(8),dp(8),dp(8));card.setBackground(a.sportCard(Color.WHITE));card.setElevation(dp(1));
+            LinearLayout card=new LinearLayout(a);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(12),dp(12),dp(12),dp(12));card.setBackground(rounded(Color.WHITE,18));card.setElevation(0);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(9);host.addView(card,lp);
-            View image=thumb(photoId(t),88,76);card.addView(image);
-            LinearLayout col=new LinearLayout(a);col.setOrientation(1);col.setPadding(dp(7),0,0,0);card.addView(col,new LinearLayout.LayoutParams(0,-2,1));
+            View image=thumb(t,64,64);card.addView(image);
+            LinearLayout col=new LinearLayout(a);col.setOrientation(1);col.setPadding(dp(12),0,0,0);card.addView(col,new LinearLayout.LayoutParams(0,-2,1));
             col.addView(txt(name,15,INK,true));TextView d=txt(desc.toString(),12,MUTED,false);d.setMaxLines(2);d.setEllipsize(android.text.TextUtils.TruncateAt.END);col.addView(d);
             col.addView(txt(String.format(Locale.US,"%.0f kcal • %.0f g białka",totals[0],totals[1]),12,GREEN,true));
             LinearLayout controls=new LinearLayout(a);controls.setGravity(Gravity.CENTER_VERTICAL);col.addView(controls);
@@ -180,15 +200,73 @@ final class MealGallery {
         double projected=a.otherPlannedKcal(meal)+a.templateTotals(foods)[0];
         new AlertDialog.Builder(a).setTitle("Wymienić "+meal+"?").setMessage(t.optString("name")+"\nData: "+date+"\nPlan dnia: "+Math.round(projected)+" / "+a.goal+" kcal"+(projected>a.goal?" — ponad cel":"")+"\nGodzina posiłku pozostanie bez zmian.").setNegativeButton("Anuluj",null).setPositiveButton("Wymień",(d,w)->{if(a.replaceWholeMeal(date,meal,foods)){a.tab="Dieta";a.render();}}).show();
     }
+    void space(LinearLayout parent,int height){
+        parent.addView(new View(a),new LinearLayout.LayoutParams(1,dp(height)));
+    }
+    void rule(LinearLayout parent){
+        View line=new View(a);line.setBackgroundColor(0xffe6ebe3);
+        parent.addView(line,new LinearLayout.LayoutParams(-1,dp(1)));
+    }
+    void macro(LinearLayout row,String name,String value){
+        LinearLayout tile=new LinearLayout(a);tile.setOrientation(1);
+        tile.setGravity(Gravity.CENTER);tile.setPadding(dp(3),dp(11),dp(3),dp(11));
+        tile.setBackground(rounded(0xffeaf1e5,12));
+        LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(2),0,dp(2),0);
+        row.addView(tile,p);
+        TextView amount=txt(value,16,INK,true);amount.setGravity(Gravity.CENTER);tile.addView(amount);
+        TextView label=txt(name,11,MUTED,false);label.setGravity(Gravity.CENTER);tile.addView(label);
+    }
     void details(JSONObject t){
-        LinearLayout content=new LinearLayout(a);content.setOrientation(1);content.setPadding(dp(12),dp(12),dp(12),dp(12));content.setBackgroundColor(PAPER);
-        View image=thumb(photoId(t),240,160);content.addView(image);
-        JSONArray foods=t.optJSONArray("foods");double[] v=a.templateTotals(foods);
-        content.addView(txt(String.format(Locale.US,"%.0f kcal • B %.1f g • W %.1f g • T %.1f g",v[0],v[1],v[2],v[3]),15,GREEN,true));
-        content.addView(txt("Składniki",17,INK,true));
-        for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f!=null)content.addView(txt(f.optString("name")+" — "+a.amountLabel(f),14,INK,false));}
-        content.addView(txt("Przygotowanie",17,INK,true));content.addView(txt(t.optString("prep"),14,INK,false));content.addView(txt("Zdjęcie ilustracyjne. Wartości odżywcze orientacyjne.",12,MUTED,false));
-        ScrollView scroll=new ScrollView(a);scroll.addView(content);
-        new AlertDialog.Builder(a).setTitle(t.optString("name")).setView(scroll).setNegativeButton("Zamknij",null).setPositiveButton("Zamień",(d,w)->choose(t)).show();
+        JSONArray foods=t.optJSONArray("foods");if(foods==null||foods.length()==0)return;
+        double[] v=a.templateTotals(foods);
+        Dialog dialog=new Dialog(a);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        LinearLayout shell=new LinearLayout(a);shell.setOrientation(1);shell.setBackground(rounded(Color.WHITE,24));shell.setClipToOutline(true);
+        LinearLayout top=new LinearLayout(a);top.setGravity(Gravity.CENTER_VERTICAL);top.setPadding(dp(18),dp(12),dp(12),dp(8));
+        TextView label=txt("SZCZEGÓŁY POSIŁKU",12,GREEN,true);top.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+        TextView close=txt("×",26,INK,false);close.setGravity(Gravity.CENTER);close.setContentDescription("Zamknij");
+        top.addView(close,new LinearLayout.LayoutParams(dp(48),dp(48)));close.setOnClickListener(w->dialog.dismiss());shell.addView(top);
+        ScrollView scroll=new ScrollView(a);scroll.setFillViewport(false);scroll.setVerticalScrollBarEnabled(false);
+        LinearLayout content=new LinearLayout(a);content.setOrientation(1);content.setPadding(dp(18),0,dp(18),dp(16));
+        scroll.addView(content,new ScrollView.LayoutParams(-1,-2));shell.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        TextView title=txt(t.optString("name"),24,INK,true);title.setLineSpacing(dp(2),1f);content.addView(title);
+        space(content,8);
+        String category=t.optString("category");if(t.optBoolean("work"))category="Do pracy";
+        if(!category.isEmpty()){TextView subtitle=txt(category,13,MUTED,false);content.addView(subtitle);space(content,12);}
+        Bitmap b=sharpPhoto(photoId(t),640);
+        if(b!=null){
+            ImageView image=new ImageView(a);image.setImageBitmap(b);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            image.setBackground(rounded(PAPER,16));image.setClipToOutline(true);image.setContentDescription("Zdjęcie ilustracyjne potrawy");
+            content.addView(image,new LinearLayout.LayoutParams(-1,dp(180)));space(content,12);
+        }
+        LinearLayout calories=new LinearLayout(a);calories.setGravity(Gravity.CENTER_VERTICAL);calories.setPadding(dp(14),dp(12),dp(14),dp(12));calories.setBackground(rounded(0xffe3eedb,16));
+        calories.addView(txt(String.format(Locale.US,"%.0f kcal",v[0]),26,GREEN,true),new LinearLayout.LayoutParams(0,-2,1));
+        calories.addView(txt("Cała porcja",13,MUTED,false));content.addView(calories);
+        space(content,8);
+        LinearLayout macros=new LinearLayout(a);content.addView(macros,new LinearLayout.LayoutParams(-1,-2));
+        macro(macros,"Białko",String.format(Locale.US,"%.1f g",v[1]));macro(macros,"Węglowodany",String.format(Locale.US,"%.1f g",v[2]));macro(macros,"Tłuszcze",String.format(Locale.US,"%.1f g",v[3]));
+        space(content,22);content.addView(txt("Składniki",19,INK,true));space(content,6);
+        for(int i=0;i<foods.length();i++){
+            JSONObject f=foods.optJSONObject(i);if(f==null)continue;
+            LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(0,dp(11),0,dp(11));
+            TextView name=txt(f.optString("name"),15,INK,false);row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
+            TextView amount=txt(a.amountLabel(f),14,GREEN,true);amount.setPadding(dp(10),0,0,0);row.addView(amount,new LinearLayout.LayoutParams(-2,-2));
+            content.addView(row);rule(content);
+        }
+        String prep=t.optString("prep").trim();
+        if(!prep.isEmpty()){space(content,22);content.addView(txt("Przygotowanie",19,INK,true));space(content,8);TextView instructions=txt(prep,15,INK,false);instructions.setLineSpacing(dp(4),1f);content.addView(instructions);}
+        space(content,18);content.addView(txt(b!=null?"Zdjęcie ilustracyjne. Wartości odżywcze orientacyjne.":"Wartości odżywcze orientacyjne.",12,MUTED,false));
+        LinearLayout footer=new LinearLayout(a);footer.setOrientation(1);footer.setPadding(dp(18),dp(10),dp(18),dp(16));rule(shell);
+        TextView swap=txt("⇄  Zamień posiłek",16,Color.WHITE,true);swap.setGravity(Gravity.CENTER);swap.setBackground(rounded(GREEN,16));
+        footer.addView(swap,new LinearLayout.LayoutParams(-1,dp(52)));swap.setOnClickListener(w->{dialog.dismiss();choose(t);});shell.addView(footer);
+        dialog.setContentView(shell);dialog.show();
+        Window window=dialog.getWindow();
+        if(window!=null){
+            window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);window.setDimAmount(.5f);
+            android.util.DisplayMetrics metrics=a.getResources().getDisplayMetrics();
+            android.graphics.Rect visible=new android.graphics.Rect();a.getWindow().getDecorView().getWindowVisibleDisplayFrame(visible);
+            int available=visible.height()>0?visible.height():metrics.heightPixels;
+            int width=Math.min(metrics.widthPixels-dp(24),dp(520));
+            window.setLayout(Math.max(dp(240),width),Math.min((int)(available*.90f),dp(760)));
+        }
     }
 }
