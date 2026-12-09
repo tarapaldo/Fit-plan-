@@ -88,7 +88,7 @@ final class MealGallery {
         if(n.contains("lasagne"))return 20;
         if(n.contains("spaghetti")&&n.contains("bolognese"))return 23;
         if(n.contains("pudding"))return 27;
-        if(n.contains("graham")||n.contains("kanapk")){
+        if(!n.startsWith("sałatk")&&(n.contains("graham")||n.contains("kanapk"))){
             if(n.contains("makrel"))return 0;
             if(n.contains("łoso"))return 6;
             if(n.contains("tuńczyk"))return 9;
