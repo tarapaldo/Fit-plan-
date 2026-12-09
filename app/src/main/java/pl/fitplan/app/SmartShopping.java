@@ -159,7 +159,19 @@ final class SmartShopping {
                 CheckBox cb=new CheckBox(a);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));cb.setChecked(f.optBoolean("done"));cb.setContentDescription("Kupione: "+f.optString("name"));row.addView(cb,new LinearLayout.LayoutParams(dp(42),dp(48)));
                 LinearLayout col=column();row.addView(col,new LinearLayout.LayoutParams(0,-2,1));TextView n=text(f.optString("name"),15,TEXT,true);if(f.optBoolean("done"))n.setPaintFlags(n.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);col.addView(n);
                 String desc=measured(f)?"Kup "+num(needed(f))+" "+unit(f)+"  •  mam "+num(a.pantry.available(f))+" "+unit(f):"Pozycja ręczna";
-                double c=lineCost(f);col.addView(text(desc,12,MUTED,false));col.addView(text(shop+(c>=0?"  •  "+money(c):"  •  brak ceny"),12,GREEN,false));a.flyerDeals.attach(col,f);
+                double c=lineCost(f);
+                double rate=price(f);
+                boolean hasPrice=a.flyerDeals.attach(col,f);
+                if(rate>=0){
+                    String unitPrice=!measured(f)?"szt.":unit(f).equals("g")?"kg":unit(f).equals("ml")?"l":unit(f);
+                    TextView regular=text(money(rate)+"/"+unitPrice,17,TEXT,true);col.addView(regular);
+                    col.addView(text("Cena zapisana • "+shop+(c>=0?" • koszt ilości: "+money(c):""),11,MUTED,false));
+                }else if(!hasPrice){
+                    TextView missing=text("Brak potwierdzonej ceny · dodaj cenę",13,MUTED,false);col.addView(missing);
+                    missing.setOnClickListener(v->edit(rows,f,false));
+                }
+                col.addView(text(desc,12,MUTED,false));
+                if(rate<0&&!shop.equals("Do wyboru"))col.addView(text("Wybrany sklep: "+shop,11,MUTED,false));
                 TextView edit=text("⋮",22,TEXT,true);edit.setGravity(Gravity.CENTER);edit.setContentDescription("Opcje produktu");row.addView(edit,new LinearLayout.LayoutParams(dp(42),dp(48)));
                 cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save(rows);}catch(Exception ignored){}});
                 col.setOnClickListener(v->edit(rows,f,false));edit.setOnClickListener(v->new AlertDialog.Builder(a).setItems(new String[]{"Edytuj ilość / zapas / cenę","Przyjmij zakup do magazynu","Usuń z listy"},(dialog,which)->{if(which==0)edit(rows,f,false);else if(which==1)a.pantry.receive(f,rows);else new AlertDialog.Builder(a).setMessage("Usunąć "+f.optString("name")+"?").setNegativeButton("Anuluj",null).setPositiveButton("Usuń",(dd,ww)->{rows.remove(index);save(rows);}).show();}).show());

@@ -16,7 +16,7 @@ final class FlyerReader {
     static final String HOST="https://blix.pl";
     static final String[] CHAINS={"biedronka","kaufland"};
     static final String[] LABELS={"Biedronka","Kaufland"};
-    static final String[] TERMS={"mleko","skyr","serek wiejski","twaróg","twarog","mozzarella","burrata","jogurt","mascarpone","jajka","jaja","grahamka","bułka","bulka","chleb","tortilla","kurczak","pierś","piers","szynka","indyk","łosoś","losos","tuńczyk","tunczyk","makrela","ryż","ryz","makaron","tortellini","kasza","płatki","platki","pesto","passata","oliwa","oliwki","orzechy","awokado","banan","jabłko","jabłka","jablka","mandarynka","mandarynki","papryka","pomidor","pomidory","ogórek","ogórki","ogórek konserwowy","ogórki konserwowe","brokuły","brokul","rukola","sałata","salata","szpinak","ziemniaki","cebula","fasola","pudding","woda","kawa","masło","maslo","cytryna","cytryny","pomarańcza","pomarańcze","winogrona","kiwi","pieczarki"};
+    static final String[] TERMS={"mleko","skyr","serek wiejski","twaróg","twarog","mozzarella","burrata","jogurt","mascarpone","jajka","jaja","grahamka","bułka","bulka","chleb","tortilla","kurczak","pierś","piers","szynka","indyk","łosoś","losos","tuńczyk","tunczyk","makrela","ryż","ryz","makaron","tortellini","kasza","płatki","platki","pesto","hummus","passata","oliwa","oliwki","orzechy","awokado","banan","jabłko","jabłka","jablka","mandarynka","mandarynki","papryka","pomidor","pomidory","ogórek","ogórki","ogórek konserwowy","ogórki konserwowe","brokuły","brokul","rukola","sałata","salata","szpinak","ziemniaki","cebula","fasola","pudding","woda","kawa","masło","maslo","cytryna","cytryny","pomarańcza","pomarańcze","winogrona","kiwi","pieczarki"};
     static android.content.SharedPreferences prefs(Context c){return c.getSharedPreferences("fitplan",0);}
     static JSONObject cache(Context c){try{return new JSONObject(prefs(c).getString(CACHE,"{}"));}catch(Exception e){return new JSONObject();}}
     static String html(String url)throws Exception{
@@ -24,7 +24,7 @@ final class FlyerReader {
         if(!"https".equals(target.getProtocol())||!"blix.pl".equals(target.getHost())||!target.getPath().startsWith("/sklep/"))throw new IOException("invalid source");
         HttpURLConnection conn=(HttpURLConnection)target.openConnection();
         conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(12000);conn.setReadTimeout(12000);
-        conn.setRequestProperty("User-Agent","FitPlan/0.91 (personal leaflet price reader; https://github.com/tarapaldo/Fit-plan-)");
+        conn.setRequestProperty("User-Agent","FitPlan/0.92 (personal leaflet price reader; https://github.com/tarapaldo/Fit-plan-)");
         conn.setRequestProperty("Accept","text/html");
         try{
             int status=conn.getResponseCode();
@@ -82,7 +82,19 @@ final class FlyerReader {
         String note=missing?"Warunki i jednostka ceny nie zostały odczytane. Sprawdź stronę gazetki (może obowiązywać zakup kilku sztuk lub karta).":conditions.toString()+" • Sprawdź pełne warunki, jednostkę, limit i wariant w gazetce.";
         int page=o.optInt("pageNumber",0);
         if(page>0&&page<300)source+="?pageNumber="+page;
-        String label=String.format(new Locale("pl","PL"),"%.2f zł (z gazetki)",price/100.0);
+        String explicit="";
+        // Only accept an explicit price unit or a price-linked unit in the published description.
+        for(String key:new String[]{"priceUnit","pricePer","price_unit","price_per"}){
+            String value=field(o,key).toLowerCase(Locale.ROOT).replaceAll("\\s+","");
+            if(value.matches("(?:/|za)?kg|kilogram")){explicit="kg";break;}
+            if(value.matches("(?:/|za)?(?:l|litr)")){explicit="l";break;}
+            if(value.matches("(?:/|za)?(?:szt\\.?|sztuka|sztukę|opak\\.?|opakowanie)")){explicit=value.contains("opak")?"opak.":"szt.";break;}
+        }
+        if(explicit.isEmpty()){
+            Matcher unitMatch=Pattern.compile("(?iu)zł\\s*(?:/|za\\s+)\\s*(kg|litr|l|szt\\.?|sztukę|opakowanie|opak\\.)(?![\\p{L}])").matcher(conditions.toString());
+            if(unitMatch.find()){String u=unitMatch.group(1).toLowerCase(Locale.ROOT);explicit=u.startsWith("szt")?"szt.":u.startsWith("opak")?"opak.":u.equals("litr")?"l":u;}
+        }
+        String label=String.format(new Locale("pl","PL"),"%.2f zł",price/100.0)+(explicit.isEmpty()?" • jednostka do sprawdzenia":"/"+explicit);
         return new JSONObject().put("name",name).put("store",store).put("aliases",terms).put("priceText",label).put("condition",note).put("from",from).put("to",to).put("source",source).put("live",true).put("conditionsMissing",missing);
     }
     static JSONArray readChain(String slug,String label)throws Exception{

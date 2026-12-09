@@ -16,7 +16,11 @@ final class FlyerDeals {
     JSONObject data(){
         JSONObject live=FlyerReader.cache(a);
         if(live.optJSONArray("offers")!=null&&live.optJSONArray("offers").length()>0)return live;
-        try{return new JSONObject(a.prefs.getString(CACHE,"{}"));}catch(Exception e){return new JSONObject();}
+        try{
+            JSONObject cached=new JSONObject(a.prefs.getString(CACHE,"{}"));
+            if(cached.optJSONArray("offers")!=null)return cached;
+        }catch(Exception ignored){}
+        return new JSONObject();
     }
     void refresh(boolean manual){
         long now=System.currentTimeMillis();
@@ -37,7 +41,11 @@ final class FlyerDeals {
     boolean matches(JSONObject offer,String name){
         if(name.trim().isEmpty())return true;
         String n=normalize(name);JSONArray aliases=offer.optJSONArray("aliases");
-        if(aliases!=null)for(int i=0;i<aliases.length();i++){String raw=aliases.optString(i).trim();if(!raw.isEmpty()&&n.contains(normalize(raw)))return true;}
+        if(aliases!=null)for(int i=0;i<aliases.length();i++){String raw=aliases.optString(i).trim();if(!raw.isEmpty()&&n.contains(normalize(raw)))return true;
+            String normalized=normalize(raw);
+            if((normalized.equals(" pomidory ")||normalized.equals(" pomidor "))&&(n.contains(" pomidor ")||n.contains(" pomidory ")))return true;
+            if((normalized.equals(" ogorki konserwowe ")||normalized.equals(" ogorek konserwowy "))&&(n.contains(" ogorki konserwowe ")||n.contains(" ogorek konserwowy ")))return true;
+            if((normalized.equals(" jablka ")||normalized.equals(" jablko "))&&(n.contains(" jablka ")||n.contains(" jablko ")))return true;}
         String title=normalize(offer.optString("name"));return n.trim().length()>=3&&title.contains(n);
     }
     boolean valid(JSONObject o){
@@ -53,13 +61,33 @@ final class FlyerDeals {
         out.sort((x,y)->x.optString("from").compareTo(y.optString("from")));return out;
     }
     void openUrl(String url){try{a.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception ignored){}}
-    void attach(LinearLayout parent,JSONObject product){
-        ArrayList<JSONObject> matches=offers(product.optString("name"));if(matches.isEmpty())return;
-        SmartShopping u=a.smartShopping;JSONObject first=matches.get(0);
-        TextView deal=u.text("Gazetka • "+first.optString("store")+" • "+first.optString("priceText")+(java.time.LocalDate.parse(first.optString("from")).isAfter(java.time.LocalDate.now())?" (od "+first.optString("from")+")":""),12,SmartShopping.GREEN,true);
-        deal.setPadding(0,u.dp(6),0,u.dp(6));parent.addView(deal);
-        TextView note=u.text("Możliwy pasujący produkt — sprawdź wariant i warunki"+(matches.size()>1?" ("+matches.size()+" ofert)":""),11,SmartShopping.MUTED,false);parent.addView(note);
-        deal.setOnClickListener(v->show(product.optString("name")));note.setOnClickListener(v->show(product.optString("name")));
+    boolean attach(LinearLayout parent,JSONObject product){
+        ArrayList<JSONObject> matches=offers(product.optString("name"));if(matches.isEmpty())return false;
+        SmartShopping u=a.smartShopping;java.time.LocalDate today=java.time.LocalDate.now();
+        // Prefer offers active today; never rank incomparable units by price.
+        matches.sort((x,y)->{
+            boolean xf=java.time.LocalDate.parse(x.optString("from")).isAfter(today),yf=java.time.LocalDate.parse(y.optString("from")).isAfter(today);
+            if(xf!=yf)return xf?1:-1;
+            return Boolean.compare(x.optBoolean("conditionsMissing",false),y.optBoolean("conditionsMissing",false));
+        });
+        String preferred=product.optString("shop","Do wyboru");
+        if(preferred.equals("Biedronka")||preferred.equals("Kaufland")){
+            matches.sort((x,y)->Boolean.compare(!preferred.equals(x.optString("store")),!preferred.equals(y.optString("store"))));
+        }
+        HashSet<String> stores=new HashSet<>();int shown=0;
+        for(JSONObject offer:matches){
+            String store=offer.optString("store");if(!stores.add(store))continue;
+            boolean future=java.time.LocalDate.parse(offer.optString("from")).isAfter(today);
+            TextView price=u.text(offer.optString("priceText"),19,SmartShopping.GREEN,true);
+            price.setPadding(0,u.dp(5),0,u.dp(2));parent.addView(price);
+            TextView label=u.text(store+" • "+(future?"PROMOCJA OD "+offer.optString("from"):"GAZETKA / PROMOCJA")+" • do "+offer.optString("to"),11,SmartShopping.GREEN,true);parent.addView(label);
+            TextView variant=u.text(offer.optString("name"),12,SmartShopping.TEXT,false);parent.addView(variant);
+            TextView condition=u.text(offer.optString("condition"),12,SmartShopping.MUTED,false);parent.addView(condition);
+            price.setOnClickListener(v->show(product.optString("name")));label.setOnClickListener(v->show(product.optString("name")));condition.setOnClickListener(v->openUrl(offer.optString("source")));
+            if(++shown>=2)break;
+        }
+        if(matches.size()>shown){TextView more=u.text("Pozostałe pasujące oferty ("+(matches.size()-shown)+")",12,SmartShopping.GREEN,true);parent.addView(more);more.setOnClickListener(v->show(product.optString("name")));}
+        return true;
     }
     void show(String name){
         SmartShopping u=a.smartShopping;
