@@ -1,0 +1,3 @@
+CrossFitOS exercise animations: 3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).
+https://creativecommons.org/licenses/by-sa/4.0/
+FitPlan modifications: sampling, resizing, padding and WebP encoding. Adapted image assets remain CC BY-SA 4.0.

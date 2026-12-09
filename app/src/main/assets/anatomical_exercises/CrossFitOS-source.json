@@ -1,0 +1,192 @@
+[
+  {
+    "fitplan_name": "Przysiad do krzesła",
+    "id": "box-squat",
+    "file": "przysiad-do-krzesla__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/box-squat",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Przysiad",
+    "id": "bodyweight-squat",
+    "file": "przysiad__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/bodyweight-squat",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Pompki przy ścianie",
+    "id": "wall-push-ups",
+    "file": "pompki-przy-scianie__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/wall-push-ups",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Unoszenie bioder",
+    "id": "glute-bridge",
+    "file": "unoszenie-bioder__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/glute-bridge",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wspięcia na palce",
+    "id": "bodyweight-calf-raise",
+    "file": "wspiecia-na-palce__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/bodyweight-calf-raise",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Skłon biodrowy",
+    "id": "bodyweight-good-morning",
+    "file": "sklon-biodrowy__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/bodyweight-good-morning",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Spięcia brzucha",
+    "id": "crunches",
+    "file": "spiecia-brzucha__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/crunches",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Deska na przedramionach",
+    "id": "plank",
+    "file": "deska-na-przedramionach__bez-sprzetu.webp",
+    "source": "https://crossfitos.com/exercises/plank",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Goblet squat",
+    "id": "goblet-squat",
+    "file": "goblet-squat__hantle.webp",
+    "source": "https://crossfitos.com/exercises/goblet-squat",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Uginanie ramion",
+    "id": "bicep-curl",
+    "file": "uginanie-ramion__hantle.webp",
+    "source": "https://crossfitos.com/exercises/bicep-curl",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wiosłowanie hantlem z podparciem",
+    "id": "single-arm-db-row",
+    "file": "wioslowanie-hantlem-z-podparciem__hantle.webp",
+    "source": "https://crossfitos.com/exercises/single-arm-db-row",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wyciskanie nad głowę",
+    "id": "seated-db-press",
+    "file": "wyciskanie-nad-glowe__hantle.webp",
+    "source": "https://crossfitos.com/exercises/seated-db-press",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wyciskanie siedząc",
+    "id": "chest-press-machine",
+    "file": "wyciskanie-siedzac__maszyny.webp",
+    "source": "https://crossfitos.com/exercises/chest-press-machine",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Arnoldki",
+    "id": "arnold-press",
+    "file": "arnoldki__hantle.webp",
+    "source": "https://crossfitos.com/exercises/arnold-press",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Unoszenie hantli w przód",
+    "id": "dumbbell-front-raise",
+    "file": "unoszenie-hantli-w-przod__hantle.webp",
+    "source": "https://crossfitos.com/exercises/dumbbell-front-raise",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Wyciskanie francuskie hantlem siedząc",
+    "id": "seated-dumbbell-tricep-extension",
+    "file": "wyciskanie-francuskie-hantlem-siedzac__hantle.webp",
+    "source": "https://crossfitos.com/exercises/seated-dumbbell-tricep-extension",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Face pull",
+    "id": "face-pull",
+    "file": "face-pull__wyciag.webp",
+    "source": "https://crossfitos.com/exercises/face-pull",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Uginanie nadgarstków podchwytem",
+    "id": "wrist-curl",
+    "file": "uginanie-nadgarstkow-podchwytem__hantle.webp",
+    "source": "https://crossfitos.com/exercises/wrist-curl",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  },
+  {
+    "fitplan_name": "Prostowanie nadgarstków nachwytem",
+    "id": "db-reverse-wrist-curl",
+    "file": "prostowanie-nadgarstkow-nachwytem__hantle.webp",
+    "source": "https://crossfitos.com/exercises/db-reverse-wrist-curl",
+    "attribution": "3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0).",
+    "license": "CC-BY-SA-4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "modifications": "Resized and sampled to 16 frames; padded and encoded as WebP sprite sheet."
+  }
+]
