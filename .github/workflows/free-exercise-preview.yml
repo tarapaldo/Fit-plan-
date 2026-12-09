@@ -1,0 +1,36 @@
+name: Review free exercise videos
+on:
+  push:
+    branches: [anatomical-animation-atlas]
+    paths:
+      - '.github/workflows/free-exercise-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: namnq/workout-free-videos
+          ref: v2.0.0
+          path: upstream
+      - name: Review source files and make motion contact sheets
+        run: |
+          set -eu
+          mkdir -p preview
+          cp upstream/LICENSE preview/LICENSE.txt
+          for slug in standing-barbell-curl lat-pull-down dumbbell-shrug seated-leg-curl seated-calf-raise military-press bent-over-row wide-grip-pull-up; do
+            f="upstream/media/video/$slug.mp4"
+            test -s "$f"
+            cp "$f" preview/
+            ffmpeg -hide_banner -loglevel error -i "$f" -vf "fps=2,scale=320:180,tile=4x2" -frames:v 1 "preview/$slug.jpg"
+          done
+          sha256sum preview/*.mp4 > preview/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Free-exercise-review
+          path: preview/
+          if-no-files-found: error
