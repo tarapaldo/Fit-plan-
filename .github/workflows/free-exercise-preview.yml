@@ -17,6 +17,8 @@ jobs:
           repository: namnq/workout-free-videos
           ref: v2.0.0
           path: upstream
+      - name: Install video tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Review source files and make motion contact sheets
         run: |
           set -eu
