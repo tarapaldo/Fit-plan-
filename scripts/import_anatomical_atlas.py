@@ -30,6 +30,9 @@ def slug(text):
 
 def expected_files():
     pairs = re.findall(r'new E\("([^"]+)","([^"]+)"', LIBRARY.read_text(encoding="utf-8"))
+    expanded = LIBRARY.with_name("FreeExerciseExpansion.java")
+    if expanded.exists():
+        pairs += re.findall(r'new ExerciseLibrary\.E\("([^"]+)","([^"]+)"', expanded.read_text(encoding="utf-8"))
     names = {slug(name)+"__"+slug(gear)+".webp" for name, gear in pairs}
     if len(names) != len(pairs) or not names:
         raise ValueError("Duplicate or missing exercise identifiers")
@@ -82,6 +85,9 @@ def main():
             raise ValueError("No matching WebP sprite sheets in archive")
     elif not args.check:
         parser.error("Provide an archive or --check")
+    overlap = set(current) & set(incoming)
+    if overlap:
+        raise ValueError('Refusing to overwrite existing animations: '+', '.join(sorted(overlap)))
     merged = dict(current, **incoming)
     hashes = {}
     for name,data in sorted(merged.items()):
