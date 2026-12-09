@@ -95,7 +95,7 @@ def deform(target, grip=False):
         stretch=np.clip(np.linalg.norm(y)/max(np.linalg.norm(x),1e-8),.75,1.30)
         T=R@(np.eye(3)+(stretch-1)*np.outer(u,u))
         points=V
-        if grip and n.startswith('hand'):
+        if grip and n.startswith('hand') and (grip is True or n[-1] in grip):
             # Fold distal fingers back toward the palm around the knuckle line.
             forward=unit(b-a)
             along=(V-a)@forward
@@ -188,6 +188,21 @@ def two_link(root,end,l1,l2,pole):
 
 def constrained_back(target,k,t):
     result=target.copy()
+    if k=='rowbench':
+        side='R'
+        ul,ll,fo='upperleg'+side,'lowerleg'+side,'foot'+side
+        hip=result[ul][0]
+        l1,l2=map(joint_length,(ul,ll))
+        # The knee is on the pad and the shin lies along it.
+        knee=hip+unit(np.array([20,34,0]))*l1
+        ankle=knee+np.array([-l2,0,0])
+        result.update({ul:(hip,knee),ll:(knee,ankle),fo:(ankle,ankle+np.array([0,5,0]))})
+        # The other foot stays planted on the floor.
+        ul,ll,fo='upperlegL','lowerlegL','footL'
+        hip=result[ul][0]
+        l1,l2=map(joint_length,(ul,ll))
+        knee,ankle=two_link(hip,np.array([hip[0]+4,166,23]),l1,l2,[1,0,0])
+        result.update({ul:(hip,knee),ll:(knee,ankle),fo:(ankle,ankle+np.array([6,3,0]))})
     for side,sign in [('L',1),('R',-1)]:
         ua,la,ha='upperarm'+side,'lowerarm'+side,'hand'+side
         sh=target[ua][0]
@@ -197,23 +212,20 @@ def constrained_back(target,k,t):
                 angle=math.radians(5+100*t)
                 el=sh+l1*np.array([-math.sin(angle),math.cos(angle),0])
                 wrist=el+np.array([0,l2,0])
+                hand=wrist+np.array([0,lh,0])
             else:
-                el,wrist=two_link(sh,np.array([170,125,-12]),l1,l2,[0,-1,-1])
+                knee=result['upperlegR'][1]
+                # Plant the palm horizontally on the same pad as the knee.
+                wrist_goal=np.array([sh[0]+5,knee[1]+1,knee[2]])
+                el,wrist=two_link(sh,wrist_goal,l1,l2,[-1,0,0])
+                hand=wrist+np.array([lh,0,0])
         else:
-            # One bar and constant hand spacing. Elbows descend in the lateral plane.
-            desired=np.array([122,19+49*t,sign*34])
-            wrist_goal=desired-np.array([0,-lh*.75,0])
+            # Symmetric grip, with the wrists below the same straight bar.
+            desired=np.array([126,20+47*t,sign*34])
+            wrist_goal=desired+np.array([0,lh,0])
             el,wrist=two_link(sh,wrist_goal,l1,l2,[0,1,sign])
-        hand=wrist+unit(wrist-el)*lh
+            hand=wrist+np.array([0,-lh,0])
         result.update({ua:(sh,el),la:(el,wrist),ha:(wrist,hand)})
-    if k=='rowbench':
-        side='R'
-        ul,ll,fo='upperleg'+side,'lowerleg'+side,'foot'+side
-        hip=result[ul][0]
-        l1,l2=map(joint_length,(ul,ll))
-        knee=hip+unit(np.array([23,29,0]))*l1
-        ankle=knee+np.array([-l2,0,0])
-        result.update({ul:(hip,knee),ll:(knee,ankle),fo:(ankle,ankle+np.array([0,5,0]))})
     return result
 
 def colors(m,name,diagram=False):
@@ -275,7 +287,7 @@ void main(){
  if(athlete==1){
    color=mix(texture(sheet,UV.zw).rgb,texture(sheet,UV.xy).rgb,F);
    float lum=dot(color,vec3(.40,.45,.15));
-   color=vec3(lum);
+   color=vec3(mix(lum,.72,.28));
    color=mix(color,vec3(.92,.10,.08)*(.62+.7*lum),C.r*.90);
    pixel=vec4(clamp(color*(.86+.25*diffuse)+spec*.22,0.,1.),1.);
  } else pixel=vec4(clamp(C*(.53+diffuse*.59+rim)+spec,0.,1.),1.);
@@ -402,7 +414,7 @@ for idx,e in enumerate(ex):
         for i in range(16):
             t=(1-math.cos(2*math.pi*i/16))/2
             target=constrained_back(pose(a,k,t,name),k,t)
-            pic=render(deform(target,True),C,weights_for(target,gear,k,name))
+            pic=render(deform(target, 'L' if k=='rowbench' else True),C,weights_for(target,gear,k,name))
             assert pic.getbbox() is not None, (name,i)
             pic=pic.resize((448,392),Image.Resampling.LANCZOS)
             atlas.paste(pic,((i%4)*448,(i//4)*392),pic)
