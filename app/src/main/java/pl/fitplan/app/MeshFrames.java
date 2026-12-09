@@ -27,7 +27,7 @@ final class MeshFrames {
             }
         }
         if(posters==null)return;
-        int w=posters.getWidth()/8,h=posters.getHeight()/((ExerciseLibrary.ALL.length+7)/8);
+        int w=posters.getWidth()/8,h=posters.getHeight()/((ExerciseLibrary.BASE.length+7)/8);
         int x=index%8*w,y=index/8*h;
         canvas.drawBitmap(posters,new Rect(x,y,x+w,y+h),new RectF(0,-10,232,192),PAINT);
     }

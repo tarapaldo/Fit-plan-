@@ -1,0 +1,52 @@
+name: FitPlan anatomical back preview
+on:
+  push:
+    branches: [anatomical-animation-atlas]
+    paths:
+      - 'scripts/render_exercise_mesh.py'
+      - 'scripts/exercise_equipment.py'
+      - '.github/workflows/anatomical-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1-mesa-dri
+          pip install numpy pillow moderngl scipy
+          python -m py_compile scripts/render_exercise_mesh.py scripts/exercise_equipment.py
+      - name: Render two back exercises without changing the muscle map
+        env:
+          FITPLAN_BACK_PREVIEW: '1'
+          FITPLAN_EXERCISES: '13,20'
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: python scripts/render_exercise_mesh.py
+      - name: Verify the two distinct atlases
+        run: |
+          python - <<'PY'
+          from PIL import Image,ImageChops
+          from pathlib import Path
+          p=Path('app/src/main/assets/anatomical_exercises')
+          names=['wioslowanie-hantlem-z-podparciem__hantle.webp','sciaganie-drazka-gornego__wyciag.webp']
+          for name in names:
+              im=Image.open(p/name).convert('RGB')
+              assert im.size==(1792,1568), (name,im.size)
+              frames=[im.crop((x*448,y*392,(x+1)*448,(y+1)*392)) for y in range(4) for x in range(4)]
+              for f in frames:
+                  assert ImageChops.difference(f,Image.new('RGB',f.size,'white')).getbbox(), name
+              assert ImageChops.difference(frames[0],frames[8]).getbbox(), name
+              frames[0].save(p/(name+'.gif'),save_all=True,append_images=frames[1:],duration=190,loop=0)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitPlan-back-preview
+          path: app/src/main/assets/anatomical_exercises/
+          if-no-files-found: error

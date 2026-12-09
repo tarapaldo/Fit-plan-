@@ -49,6 +49,6 @@ final class ExerciseGuide {
  case "Uginanie nadgarstków podchwytem": return new String[]{"Początkujący","Usiądź, oprzyj przedramiona na udach, dłonie z lekkimi hantlami do góry.","Pozwól nadgarstkom lekko się wyprostować.|Zegnij nadgarstki bez unoszenia przedramion.|Powoli wróć.","Wydech przy zginaniu.","Ruch całym ramieniem; wymuszanie zakresu; ciężkie hantle.","2 × 12–15; 45–60 s.","Bez obciążenia.","Niewielki wzrost ciężaru."};
  case "Prostowanie nadgarstków nachwytem": return new String[]{"Początkujący","Oprzyj przedramiona na udach, dłonie skierowane w dół, użyj bardzo lekkich hantli.","Unieś grzbiety dłoni przez wyprost nadgarstków.|Nie unoś przedramion.|Opuść powoli.","Wydech przy unoszeniu.","Szarpanie; zbyt duży ciężar; ból nadgarstków.","2 × 12–15; 45–60 s.","Bez obciążenia.","Wolniejszy powrót."};
  case "Rower stacjonarny": return new String[]{"Początkujący","Ustaw siodełko tak, aby kolano było lekko ugięte przy dolnym położeniu pedału.","Rozpocznij z małym oporem.|Pedałuj płynnie, nie kołysz biodrami.|Zwolnij na końcu i zatrzymaj pedały przed zejściem.","Naturalny, równy oddech.","Za niskie siodełko; duży opór; pochylanie szyi.","5–15 minut na początek.","Krótszy czas i mniejszy opór.","Stopniowo wydłużaj czas."};
- default: throw new IllegalArgumentException(name);
+ default: return FreeExerciseExpansion.guide(name);
  }}
 }

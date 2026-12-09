@@ -40,7 +40,10 @@ def equipment(target, kind, name):
                     beam((54,68,z),(54,169,z),2,2)
                     tube((54,69,z),(61,69,z),2.2,bright)
                     beam((40,170,z),(75,170,z),2.5,2.5)
-        elif kind=='rowbench':bench(138,208,133,-12)
+        elif kind=='rowbench':
+            knee=target['upperlegR'][1]
+            palm=target['handR'][1]
+            bench(float(knee[0]-45),float(palm[0]+12),float(palm[1]+5.5),float(knee[2]),13)
         elif kind=='incline':
             bench(111,147,129)
             pad_between((46,62,0),(114,128,0),12)
@@ -50,7 +53,10 @@ def equipment(target, kind, name):
             bench(61,104,128);pad_between((61,91,0),(61,122,0),16)
         else:bench(70,139,116)
     if kind in ('legext','legcurl','seatedcalf','press','pecdeck','crunchmachine','cable','pulldown'):
-        if kind=='pulldown':bench(91,140,132)
+        if kind=='pulldown':
+            bench(91,140,132)
+            tube((143,121,-22),(143,121,22),4.8,rubber)
+            beam((151,130,-22),(151,121,-22),2,2)
         else:bench(71,137,119)
         if kind not in ('cable','pulldown','seatedcalf'):
             pad_between((68,56,0),(73,113,0),13)

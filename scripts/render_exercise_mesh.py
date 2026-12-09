@@ -95,7 +95,7 @@ def deform(target, grip=False):
         stretch=np.clip(np.linalg.norm(y)/max(np.linalg.norm(x),1e-8),.75,1.30)
         T=R@(np.eye(3)+(stretch-1)*np.outer(u,u))
         points=V
-        if grip and n.startswith('hand'):
+        if grip and n.startswith('hand') and (grip is True or n[-1] in grip):
             # Fold distal fingers back toward the palm around the knuckle line.
             forward=unit(b-a)
             along=(V-a)@forward
@@ -170,6 +170,64 @@ def pose(p,k,t,name):
           'hand'+side:(wrist,hand),'upperleg'+side:(hp,knee),
           'lowerleg'+side:(knee,ankle),'foot'+side:(ankle,ankle+toe_direction)})
     return target
+# Experimental explicit 3D joint constraints for the two back exercises.
+def joint_length(name):
+    a,b=rest[name]
+    return float(np.linalg.norm(b-a))
+
+def two_link(root,end,l1,l2,pole):
+    delta=np.asarray(end)-root
+    d=float(np.linalg.norm(delta))
+    axis=unit(delta)
+    d=np.clip(d,abs(l1-l2)+.05,l1+l2-.05)
+    end=root+axis*d
+    side=unit(np.asarray(pole)-axis*np.dot(pole,axis))
+    along=(l1*l1-l2*l2+d*d)/(2*d)
+    elbow=root+axis*along+side*math.sqrt(max(0,l1*l1-along*along))
+    return elbow,end
+
+def constrained_back(target,k,t):
+    result=target.copy()
+    if k=='rowbench':
+        side='R'
+        ul,ll,fo='upperleg'+side,'lowerleg'+side,'foot'+side
+        hip=result[ul][0]
+        l1,l2=map(joint_length,(ul,ll))
+        # The knee is on the pad and the shin lies along it.
+        knee=hip+unit(np.array([20,34,0]))*l1
+        ankle=knee+np.array([-l2,0,0])
+        result.update({ul:(hip,knee),ll:(knee,ankle),fo:(ankle,ankle+np.array([0,5,0]))})
+        # The other foot stays planted on the floor.
+        ul,ll,fo='upperlegL','lowerlegL','footL'
+        hip=result[ul][0]
+        l1,l2=map(joint_length,(ul,ll))
+        knee,ankle=two_link(hip,np.array([hip[0]+4,166,23]),l1,l2,[1,0,0])
+        result.update({ul:(hip,knee),ll:(knee,ankle),fo:(ankle,ankle+np.array([6,3,0]))})
+    for side,sign in [('L',1),('R',-1)]:
+        ua,la,ha='upperarm'+side,'lowerarm'+side,'hand'+side
+        sh=target[ua][0]
+        l1,l2,lh=map(joint_length,(ua,la,ha))
+        if k=='rowbench':
+            if side=='L':
+                angle=math.radians(5+100*t)
+                el=sh+l1*np.array([-math.sin(angle),math.cos(angle),0])
+                wrist=el+np.array([0,l2,0])
+                hand=wrist+np.array([0,lh,0])
+            else:
+                knee=result['upperlegR'][1]
+                # Plant the palm horizontally on the same pad as the knee.
+                wrist_goal=np.array([sh[0]+2,knee[1]+7,knee[2]])
+                el,wrist=two_link(sh,wrist_goal,l1,l2,[-1,0,0])
+                hand=wrist+np.array([lh,0,0])
+        else:
+            # Symmetric grip, with the wrists below the same straight bar.
+            desired=np.array([138,20+68*t,sign*32])
+            wrist_goal=desired+np.array([0,lh,0])
+            el,wrist=two_link(sh,wrist_goal,l1,l2,[0,1,sign])
+            hand=wrist+np.array([0,-lh,0])
+        result.update({ua:(sh,el),la:(el,wrist),ha:(wrist,hand)})
+    return result
+
 def colors(m,name,diagram=False):
     x,y,z=v.T
     pair=lambda key: W[:,names.index(key+'L')]+W[:,names.index(key+'R')]
@@ -202,7 +260,7 @@ def colors(m,name,diagram=False):
     return np.repeat(hot,3,axis=1).astype('f4')
 ctx=moderngl.create_standalone_context(backend='egl')
 ctx.enable(moderngl.DEPTH_TEST)
-width,height=576,504
+width,height=(1152,1008) if os.environ.get('FITPLAN_BACK_PREVIEW')=='1' else (576,504)
 # Preserve the canvas coordinate system (232 x 202, translated down 10).
 prog=ctx.program(vertex_shader='''
 #version 330
@@ -229,7 +287,8 @@ void main(){
  if(athlete==1){
    color=mix(texture(sheet,UV.zw).rgb,texture(sheet,UV.xy).rgb,F);
    float lum=dot(color,vec3(.40,.45,.15));
-   color=mix(color,vec3(1.,.55,.085)*(.62+.7*lum),C.r*.90);
+   color=vec3(mix(lum,.72,.28));
+   color=mix(color,vec3(.92,.10,.08)*(.62+.7*lum),C.r*.90);
    pixel=vec4(clamp(color*(.86+.25*diffuse)+spec*.22,0.,1.),1.);
  } else pixel=vec4(clamp(C*(.53+diffuse*.59+rim)+spec,0.,1.),1.);
 }
@@ -333,16 +392,43 @@ source=(ROOT/'app/src/main/java/pl/fitplan/app/ExerciseLibrary.java').read_text(
 pat=r'new E\("([^"]+)","([^"]+)","([^"]+)","(?:[^"\\]|\\.)*","([^"]+)",new float\[\]\{([^}]+)\},new float\[\]\{([^}]+)\}\)'
 ex=list(re.finditer(pat,source))
 assert len(ex)==source.count('new E("') and len(ex)>=48, len(ex)
+experimental=os.environ.get('FITPLAN_BACK_PREVIEW')=='1'
 for idx,e in enumerate(ex):
     name,gear,m,k,a,b=e.groups()
     only=os.environ.get('FITPLAN_EXERCISES')
     if only and str(idx) not in only.split(','): continue
     a=np.array([float(i.strip().rstrip('f')) for i in a.split(',')]);b=np.array([float(i.strip().rstrip('f')) for i in b.split(',')])
     C=colors(m,name)
-    muscle_map(colors(m,name,True)).save(OUT/f'map-{idx}.webp',lossless=True)
+    if not experimental: muscle_map(colors(m,name,True)).save(OUT/f'map-{idx}.webp',lossless=True)
     prog['camera'].value=(.48,-.877) if idx in (4,9,11,14,15,24,30,31,32,33,34,35,38,44,45,46) else (.93,-.368)
     if k=='wrist':
         prog['camera'].value=(.86,-.51)
+    if experimental:
+        assert k in ('rowbench','pulldown'), name
+        prog['camera'].value=(.88,.475) if k=='rowbench' else (.82,.572)
+        preview=ROOT/'app/src/main/assets/anatomical_exercises'
+        preview.mkdir(parents=True,exist_ok=True)
+        atlas=Image.new('RGB',(448*4,392*4),'white')
+        import unicodedata
+        slug=lambda s: re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',s.lower().replace('ł','l')).encode('ascii','ignore').decode()).strip('-')
+        frames=[]
+        for i in range(16):
+            t=(1-math.cos(2*math.pi*i/16))/2
+            target=constrained_back(pose(a,k,t,name),k,t)
+            pic=render(deform(target, 'L' if k=='rowbench' else True),C,weights_for(target,gear,k,name))
+            assert pic.getbbox() is not None, (name,i)
+            frames.append(pic)
+        # One shared crop/scale for all frames avoids apparent body size changes.
+        boxes=[f.getbbox() for f in frames]
+        bounds=(max(0,min(q[0] for q in boxes)-6),max(0,min(q[1] for q in boxes)-6),
+                min(width,max(q[2] for q in boxes)+6),min(height,max(q[3] for q in boxes)+6))
+        for i,pic in enumerate(frames):
+            pic=pic.crop(bounds)
+            pic.thumbnail((432,376),Image.Resampling.LANCZOS)
+            atlas.paste(pic,((i%4)*448+(448-pic.width)//2,(i//4)*392+(392-pic.height)//2),pic)
+        atlas.save(preview/(slug(name)+'__'+slug(gear)+'.webp'),quality=92,method=4)
+        print('Preview: '+name,flush=True)
+        continue
     atlas=Image.new('RGBA',(width*5,height*4))
     for i in range(20):
         t=i/19
@@ -354,6 +440,7 @@ for idx,e in enumerate(ex):
         atlas.paste(pic,((i%5)*width,(i//5)*height))
     atlas.save(OUT/f'{idx}.webp',quality=94,method=3)
     print(f'{idx+1}/{len(ex)} {name}',flush=True)
+if experimental: raise SystemExit(0)
 (OUT/'LICENSE.txt').write_text('MakeHuman base mesh, rig and skin weights: CC0 1.0. Source: '+URL+'\nGenerated anatomical surface artwork, exercise poses and highlighting: FitPlan. Not a medically validated atlas.\n')
 
 # One small sheet supplies an immediate first frame while full animations decode.
