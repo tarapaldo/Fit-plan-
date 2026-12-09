@@ -12,7 +12,7 @@ final class ExerciseLibrary {
  final String n,g,m,c,k; final float[] s,t;
  E(String n,String g,String m,String c,String k,float[] s,float[] t){this.n=n;this.g=g;this.m=m;this.c=c;this.k=k;this.s=s;this.t=t;}
  }
- static final E[] ALL={
+ static final E[] BASE={
  new E("Przysiad do krzesła","Bez sprzętu","Nogi • Pośladki","Cofnij biodra do stabilnego krzesła; kolana prowadź zgodnie ze stopami.","chair",new float[]{110,25,110,48,110,95,124,70,126,91,110,132,110,169},new float[]{124,48,117,69,87,117,143,80,164,85,131,129,110,169}),
 new E("Przysiad","Bez sprzętu","Nogi • Pośladki","Utrzymuj całe stopy na podłodze, schodź do wygodnej głębokości.","floor",new float[]{110,25,110,48,110,95,124,70,126,91,110,132,110,169},new float[]{124,48,117,69,87,117,143,80,164,85,131,129,110,169}),
 new E("Pompki przy ścianie","Bez sprzętu","Klatka • Triceps • Barki","Dłonie na wysokości klatki; utrzymuj ciało prosto i zginaj łokcie.","wall",new float[]{121,31,114,52,94,105,154,58,192,60,78,139,65,169},new float[]{163,41,151,61,111,111,158,92,192,60,85,142,65,169}),
@@ -62,8 +62,9 @@ new E("Uginanie nadgarstków podchwytem","Hantle","Przedramiona","Wydech przy zg
 new E("Prostowanie nadgarstków nachwytem","Hantle","Przedramiona","Wydech przy unoszeniu.","wrist",new float[]{82,30,83,53,83,108,130,100,169,112,141,112,144,169},new float[]{82,30,83,53,83,108,130,100,166,95,141,112,144,169}),
 new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech.","bike",new float[]{112,31,112,55,96,109,137,77,164,77,144,119,133,157},new float[]{112,31,112,55,96,109,137,77,164,77,114,142,91,119})
  };
- static final String[] PART={"Wszystkie partie","Brzuch","Pośladki","Plecy","Biceps","Triceps","Przedramiona","Klatka","Barki","Nogi","Łydki","Stabilizacja","Kondycja","Całe ciało"};
- static final String[] GEAR={"Każdy sprzęt","Bez sprzętu","Hantle","Sztanga","Maszyny","Wyciąg","Drążek","Cardio"};
+ static final E[] ALL=FreeExerciseExpansion.append(BASE);
+ static final String[] PART={"Wszystkie partie","Brzuch","Pośladki","Plecy","Biceps","Triceps","Przedramiona","Klatka","Barki","Nogi","Łydki","Stabilizacja","Kondycja","Całe ciało","Mobilność","Regeneracja"};
+ static final String[] GEAR={"Każdy sprzęt","Bez sprzętu","Hantle","Sztanga","Maszyny","Wyciąg","Drążek","Cardio","Akcesoria"};
  Spinner pick(LinearLayout l,String[] v){Spinner s=new Spinner(a);s.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,v));s.setMinimumHeight(a.dpSport(44));l.addView(s);return s;}
  void render(LinearLayout body){
  body.addView(a.compact("🏋 Biblioteka ćwiczeń",22,0xfff0f5f6,true));
@@ -90,7 +91,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  Motion m=new Motion(a,e);l.addView(m,new LinearLayout.LayoutParams(-1,a.dpSport(304)));Button toggle=new Button(a);toggle.setText("Pauza");l.addView(toggle);toggle.setOnClickListener(v->{m.play=!m.play;toggle.setText(m.play?"Pauza":"Odtwórz");m.invalidate();});
  String[] d=ExerciseGuide.get(e.n);
  section(l,"Zaangażowane mięśnie",e.m);
- MeshFrames.addMap(l,e);section(l,"Sprzęt",e.g);section(l,"Poziom trudności",d[0]);section(l,"Pozycja startowa",d[1]);
+ if(!e.k.equals("cc0"))MeshFrames.addMap(l,e);section(l,"Sprzęt",e.g);section(l,"Poziom trudności",d[0]);section(l,"Pozycja startowa",d[1]);
  StringBuilder steps=new StringBuilder();int n=1;for(String s:d[2].split("\\|")){if(steps.length()>0)steps.append("\n");steps.append(n++).append(". ").append(s);}section(l,"Wykonanie krok po kroku",steps.toString());
  section(l,"Oddychanie",d[3]);section(l,"Najczęstsze błędy",d[4]);section(l,"Wskazówka techniczna",e.c);
  a.button(l,"+ Zapisz serię tego ćwiczenia",()->a.fitness.logExercise(e));
@@ -130,7 +131,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  void circle(Canvas c,float x,float y,float r,int color){p.setColor(color);c.drawCircle(x,y,r,p);}
  void rect(Canvas c,float x,float y,float X,float Y,int color){p.setColor(color);c.drawRect(x,y,X,Y,p);}
  void seg(Canvas c,float[] v,int i,int j,int color,float w){line(c,v[i*2],v[i*2+1],v[j*2],v[j*2+1],color,w);}
- @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen()){last=0;}long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/3000f)%1f;last=now;if(AnatomicalExerciseFrames.draw(c,getContext(),e,phase,getWidth(),getHeight())){if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?50:900):33);return;}float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
+ @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen()){last=0;}long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/(float)FreeExerciseExpansion.durationMs(e.n))%1f;last=now;if(AnatomicalExerciseFrames.draw(c,getContext(),e,phase,getWidth(),getHeight())){if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?50:900):33);return;}if(e.k.equals("cc0")){c.drawColor(0xff10191f);p.setColor(0xfff0f5f6);p.setTextSize(13*getResources().getDisplayMetrics().scaledDensity);p.setTextAlign(Paint.Align.CENTER);c.drawText("Brak animacji",getWidth()/2f,getHeight()/2f,p);p.setTextAlign(Paint.Align.LEFT);return;}float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
  c.drawColor(0xff10191f);float scale=Math.min(getWidth()/232f,getHeight()/202f);c.save();c.translate((getWidth()-232*scale)/2,(getHeight()-202*scale)/2);c.scale(scale,scale);c.translate(0,10);
  int metal=0xff667c86,skin=0xffb9c3c6,shirt=0xffaab4b8,shorts=0xff9aa6ab;
  line(c,17,176,215,176,metal,2);
