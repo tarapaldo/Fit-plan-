@@ -13,24 +13,24 @@ final class FlyerDeals {
     long lastAttempt=0;
     static final String CACHE="flyerDealsCache";
     FlyerDeals(MainActivity a){this.a=a;}
-    JSONObject data(){try{return new JSONObject(a.prefs.getString(CACHE,"{}"));}catch(Exception e){return new JSONObject();}}
+    JSONObject data(){
+        JSONObject live=FlyerReader.cache(a);
+        if(live.optJSONArray("offers")!=null&&live.optJSONArray("offers").length()>0)return live;
+        try{return new JSONObject(a.prefs.getString(CACHE,"{}"));}catch(Exception e){return new JSONObject();}
+    }
     void refresh(boolean manual){
         long now=System.currentTimeMillis();
-        if(loading||(!manual&&now-lastAttempt<4*60*60*1000L))return;
+        if(loading||(!manual&&now-lastAttempt<6*60*60*1000L))return;
+        if(manual&&now-a.prefs.getLong(FlyerReader.LAST,0)<15*60*1000L){Toast.makeText(a,"Gazetki sprawdzono niedawno. Odświeżanie co najmniej co 15 min.",Toast.LENGTH_SHORT).show();return;}
         loading=true;lastAttempt=now;
-        if(manual)Toast.makeText(a,"Sprawdzam bazę gazetek",Toast.LENGTH_SHORT).show();
+        if(manual)Toast.makeText(a,"Sprawdzam aktualne gazetki obu sklepów",Toast.LENGTH_SHORT).show();
         new Thread(()->{
-            try{
-                JSONObject result=Pantry.fetch("https://raw.githubusercontent.com/tarapaldo/Fit-plan-/main/data/flyer-deals.json?ts="+System.currentTimeMillis());
-                if(result.optJSONArray("offers")==null)throw new java.io.IOException("bad feed");
-                java.time.LocalDate.parse(result.getString("updated"));
-                a.runOnUiThread(()->{
-                    loading=false;if(a.isDestroyed()||a.isFinishing())return;
-                    a.prefs.edit().putString(CACHE,result.toString()).apply();
-                    if("Zakupy".equals(a.tab))a.render();
-                    if(manual)Toast.makeText(a,"Zaktualizowano bazę promocji",Toast.LENGTH_SHORT).show();
-                });
-            }catch(Exception e){a.runOnUiThread(()->{loading=false;if(manual)Toast.makeText(a,"Brak połączenia. Zachowano ostatnie dane.",Toast.LENGTH_LONG).show();});}
+            boolean ok=FlyerReader.sync(a.getApplicationContext(),manual);
+            a.runOnUiThread(()->{
+                loading=false;if(a.isDestroyed()||a.isFinishing())return;
+                if("Zakupy".equals(a.tab))a.render();
+                if(manual)Toast.makeText(a,ok?"Odczyt gazetek zakończony":"Niepełny odczyt gazetek. Zachowano poprzednie dane.",Toast.LENGTH_LONG).show();
+            });
         }).start();
     }
     static String normalize(String s){return " "+java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").replace('ł','l').replaceAll("[^a-z0-9]+"," ").trim()+" ";}
@@ -56,7 +56,7 @@ final class FlyerDeals {
     void attach(LinearLayout parent,JSONObject product){
         ArrayList<JSONObject> matches=offers(product.optString("name"));if(matches.isEmpty())return;
         SmartShopping u=a.smartShopping;JSONObject first=matches.get(0);
-        TextView deal=u.text("Gazetka • "+first.optString("store")+" • "+first.optString("priceText"),12,SmartShopping.GREEN,true);
+        TextView deal=u.text("Gazetka • "+first.optString("store")+" • "+first.optString("priceText")+(java.time.LocalDate.parse(first.optString("from")).isAfter(java.time.LocalDate.now())?" (od "+first.optString("from")+")":""),12,SmartShopping.GREEN,true);
         deal.setPadding(0,u.dp(6),0,u.dp(6));parent.addView(deal);
         TextView note=u.text("Możliwy pasujący produkt — sprawdź wariant i warunki"+(matches.size()>1?" ("+matches.size()+" ofert)":""),11,SmartShopping.MUTED,false);parent.addView(note);
         deal.setOnClickListener(v->show(product.optString("name")));note.setOnClickListener(v->show(product.optString("name")));
@@ -67,9 +67,11 @@ final class FlyerDeals {
         l.setBackgroundColor(0xff172220);
         l.addView(u.text("Oferty z gazetek • "+(data().has("updated")?"aktualizacja "+data().optString("updated"):"brak pobranej bazy"),13,SmartShopping.MUTED,false));
         l.addView(u.text("Promocje dotyczą określonych wariantów i sklepów. Nie są automatycznie doliczane do kosztu zakupów.",12,SmartShopping.MUTED,false));
+        JSONObject status=FlyerReader.cache(a).optJSONObject("status");if(status!=null)for(String chain:new String[]{"Biedronka","Kaufland"})if(status.has(chain))l.addView(u.text(chain+": "+status.optString(chain),12,SmartShopping.MUTED,false));
         ArrayList<JSONObject> found=offers(name);
         if(found.isEmpty())l.addView(u.text("Brak potwierdzonych pasujących ofert w pobranej bazie. To nie oznacza braku promocji.",15,SmartShopping.TEXT,false));
-        for(JSONObject o:found){
+        if(found.size()>80&&name.isEmpty())l.addView(u.text("Pokazano 80 ofert. Przy konkretnym produkcie na liście zakupów zobaczysz pasujące oferty.",12,SmartShopping.MUTED,false));
+        int displayed=0;for(JSONObject o:found){if(displayed++>=80)break;
             u.gap(l,10);LinearLayout card=u.column();card.setPadding(u.dp(12),u.dp(10),u.dp(12),u.dp(10));card.setBackground(u.bg(SmartShopping.PAPER,16));l.addView(card);
             card.addView(u.text(o.optString("store")+"  •  "+o.optString("name"),16,SmartShopping.TEXT,true));
             card.addView(u.text(o.optString("priceText"),19,SmartShopping.GREEN,true));
