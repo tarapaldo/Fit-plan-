@@ -47,15 +47,29 @@ final class MealGallery {
     GradientDrawable rounded(int fill,int radius){
         GradientDrawable d=new GradientDrawable();d.setColor(fill);d.setCornerRadius(dp(radius));return d;
     }
+    final android.util.LruCache<Integer,Bitmap> smallPhotos=new android.util.LruCache<Integer,Bitmap>(32);
+    final Set<Integer> missingPhotos=new HashSet<>();
+    JSONObject photoCredits;
     Bitmap sharpPhoto(int id,int min){
         if(id<0)return null;
-        try(java.io.InputStream in=a.getAssets().open("meal_photos/photo"+id+".webp")){
+        boolean small=min<=320;
+        if(small){Bitmap cached=smallPhotos.get(id);if(cached!=null)return cached;if(missingPhotos.contains(id))return null;}
+        try(java.io.InputStream in=a.getAssets().open("meal_photos/"+(small?"thumb":"photo")+id+".webp")){
             Bitmap b=BitmapFactory.decodeStream(in);
-            if(b!=null && Math.min(b.getWidth(),b.getHeight())>=min)return b;
+            if(b!=null && Math.min(b.getWidth(),b.getHeight())>=min){if(small)smallPhotos.put(id,b);return b;}
             if(b!=null)b.recycle();
         }catch(Exception ignored){}
-        Bitmap b=photo(id);
-        return b!=null&&Math.min(b.getWidth(),b.getHeight())>=min?b:null;
+        if(small)missingPhotos.add(id);
+        return null;
+    }
+    JSONObject credit(int id){
+        if(photoCredits==null){
+            try(java.io.InputStream in=a.getAssets().open("meal_photos/credits.json");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+                byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
+                photoCredits=new JSONObject(out.toString("UTF-8"));
+            }catch(Exception ignored){photoCredits=new JSONObject();}
+        }
+        return photoCredits.optJSONObject(String.valueOf(id));
     }
     String mealSymbol(JSONObject t){
         String n=t.optString("name").toLowerCase(Locale.ROOT);
@@ -99,6 +113,8 @@ final class MealGallery {
         int explicit=t.optInt("photo",-1);if(explicit>=0)return explicit;
         String n=t.optString("name").toLowerCase(Locale.ROOT);
         if(n.contains("go active")||n.contains("joyfood"))return -1;
+        if(n.contains("pudding"))return 27;
+        if(n.contains("skyr")&&n.contains("banan")&&!n.contains("tortellini"))return 10;
         if(n.contains("tortellini")){
             if(n.contains("szynk"))return 21;
             if(n.contains("mozzarella")||n.contains("mozzarell"))return 17;
@@ -117,7 +133,7 @@ final class MealGallery {
             if(n.contains("jaj"))return 11;
             if(n.contains("mozzarell"))return n.contains("szynk")?7:26;
         }
-        if(n.contains("wrap")||n.contains("tortill"))return 12;
+        if(n.contains("wrap")||n.contains("tortill"))return n.contains("sałatk")?5:12;
         if(n.contains("sałatk")){
             if(n.contains("tuńczyk")&&n.contains("fasol"))return n.contains("awokado")?18:13;
             if(n.contains("tuńczyk")&&n.contains("jaj"))return 4;
@@ -173,7 +189,7 @@ final class MealGallery {
             double[] totals=a.templateTotals(foods);
             LinearLayout card=new LinearLayout(a);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(12),dp(12),dp(12),dp(12));card.setBackground(rounded(Color.WHITE,18));card.setElevation(0);
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(9);host.addView(card,lp);
-            View image=thumb(t,64,64);card.addView(image);
+            View image=thumb(t,92,82);card.addView(image);
             LinearLayout col=new LinearLayout(a);col.setOrientation(1);col.setPadding(dp(12),0,0,0);card.addView(col,new LinearLayout.LayoutParams(0,-2,1));
             col.addView(txt(name,15,INK,true));TextView d=txt(desc.toString(),12,MUTED,false);d.setMaxLines(2);d.setEllipsize(android.text.TextUtils.TruncateAt.END);col.addView(d);
             col.addView(txt(String.format(Locale.US,"%.0f kcal • %.0f g białka",totals[0],totals[1]),12,GREEN,true));
@@ -236,7 +252,7 @@ final class MealGallery {
         if(b!=null){
             ImageView image=new ImageView(a);image.setImageBitmap(b);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
             image.setBackground(rounded(PAPER,16));image.setClipToOutline(true);image.setContentDescription("Zdjęcie ilustracyjne potrawy");
-            content.addView(image,new LinearLayout.LayoutParams(-1,dp(180)));space(content,12);
+            content.addView(image,new LinearLayout.LayoutParams(-1,dp(220)));space(content,12);
         }
         LinearLayout calories=new LinearLayout(a);calories.setGravity(Gravity.CENTER_VERTICAL);calories.setPadding(dp(14),dp(12),dp(14),dp(12));calories.setBackground(rounded(0xffe3eedb,16));
         calories.addView(txt(String.format(Locale.US,"%.0f kcal",v[0]),26,GREEN,true),new LinearLayout.LayoutParams(0,-2,1));
@@ -255,6 +271,17 @@ final class MealGallery {
         String prep=t.optString("prep").trim();
         if(!prep.isEmpty()){space(content,22);content.addView(txt("Przygotowanie",19,INK,true));space(content,8);TextView instructions=txt(prep,15,INK,false);instructions.setLineSpacing(dp(4),1f);content.addView(instructions);}
         space(content,18);content.addView(txt(b!=null?"Zdjęcie ilustracyjne. Wartości odżywcze orientacyjne.":"Wartości odżywcze orientacyjne.",12,MUTED,false));
+        if(b!=null){
+            JSONObject c=credit(photoId(t));
+            if(c!=null){
+                TextView attribution=txt(c.optString("title")+" • "+c.optString("artist")+" • "+c.optString("license")+" • kadrowanie i zmiana rozmiaru",11,MUTED,false);
+                attribution.setPadding(0,dp(8),0,dp(4));content.addView(attribution);
+                TextView source=txt("Źródło zdjęcia i licencja",12,GREEN,true);content.addView(source);
+                source.setOnClickListener(w->{try{a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(c.optString("source"))));}catch(Exception ignored){}});
+                String licenseUrl=c.optString("licenseUrl");
+                if(!licenseUrl.isEmpty()){TextView license=txt(licenseUrl,11,MUTED,false);content.addView(license);}
+            }
+        }
         LinearLayout footer=new LinearLayout(a);footer.setOrientation(1);footer.setPadding(dp(18),dp(10),dp(18),dp(16));rule(shell);
         TextView swap=txt("⇄  Zamień posiłek",16,Color.WHITE,true);swap.setGravity(Gravity.CENTER);swap.setBackground(rounded(GREEN,16));
         footer.addView(swap,new LinearLayout.LayoutParams(-1,dp(52)));swap.setOnClickListener(w->{dialog.dismiss();choose(t);});shell.addView(footer);

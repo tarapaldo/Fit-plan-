@@ -40,6 +40,11 @@ jobs:
         run: |
           python3 -m pip install duckdb==1.4.3
           python3 scripts/expand_food_catalog.py
+      - name: Bundle high-resolution meal photographs
+        timeout-minutes: 12
+        run: |
+          python3 -m pip install Pillow
+          python3 scripts/bundle_meal_photos.py
       - name: Kompilacja APK
         run: gradle :app:assembleDebug --stacktrace
       - name: Check APK signing certificate against previous release
