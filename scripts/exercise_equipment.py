@@ -43,7 +43,7 @@ def equipment(target, kind, name):
         elif kind=='rowbench':
             knee=target['upperlegR'][1]
             palm=target['handR'][1]
-            bench(float(knee[0]-45),float(palm[0]+12),float(knee[1]+6),float(knee[2]),13)
+            bench(float(knee[0]-45),float(palm[0]+12),float(palm[1]+5.5),float(knee[2]),13)
         elif kind=='incline':
             bench(111,147,129)
             pad_between((46,62,0),(114,128,0),12)
