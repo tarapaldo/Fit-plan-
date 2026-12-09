@@ -30,9 +30,10 @@ final class Pantry {
     }
     void receive(JSONObject f,JSONArray rows){
         if(!SmartShopping.measured(f)){Toast.makeText(a,"Najpierw wpisz ilość i jednostkę.",Toast.LENGTH_SHORT).show();return;}
-        EditText quantity=ui().input("Faktycznie kupiona ilość",SmartShopping.num(Math.max(0,SmartShopping.amount(f)-available(f))),true);
-        new AlertDialog.Builder(a).setTitle("Przyjmij zakup do magazynu").setMessage(f.optString("name")+" • "+SmartShopping.unit(f)+"\nWpisz ilość, którą rzeczywiście kupiłeś.").setView(quantity).setNegativeButton("Anuluj",null).setPositiveButton("Przyjmij",(d,w)->{
-            try{double q=ui().parse(quantity,0);if(q<=0)throw new IllegalArgumentException();set(f,available(f)+q,null,f.optString("shop","Do wyboru"),null);f.put("done",true);ui().save(rows);Toast.makeText(a,"Dodano do magazynu",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(a,"Niepoprawna ilość",Toast.LENGTH_SHORT).show();}
+        double weight=SmartShopping.pieceWeight(f),need=Math.max(0,SmartShopping.amount(f)-available(f));
+        EditText quantity=ui().input("Faktycznie kupiona ilość",SmartShopping.num(weight>0?Math.ceil(need/weight-1e-9):need),true);
+        new AlertDialog.Builder(a).setTitle("Przyjmij zakup do magazynu").setMessage(f.optString("name")+" • "+(weight>0?"szt.":SmartShopping.unit(f))+"\nWpisz ilość, którą rzeczywiście kupiłeś.").setView(quantity).setNegativeButton("Anuluj",null).setPositiveButton("Przyjmij",(d,w)->{
+            try{double q=ui().parse(quantity,0);if(weight>0)q*=weight;if(q<=0)throw new IllegalArgumentException();set(f,available(f)+q,null,f.optString("shop","Do wyboru"),null);f.put("done",true);ui().save(rows);Toast.makeText(a,"Dodano do magazynu",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(a,"Niepoprawna ilość",Toast.LENGTH_SHORT).show();}
         }).show();
     }
     void open(){a.tab="Magazyn";a.render();}
