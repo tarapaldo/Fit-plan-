@@ -103,7 +103,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
   LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(a.dpSport(16),a.dpSport(8),a.dpSport(16),a.dpSport(12));ScrollView sc=new ScrollView(a);sc.addView(l);
   section(l,"CrossFitOS","3D exercise animation by CrossFitOS (crossfitos.com), CC BY-SA 4.0. 3D anatomy: Z-Anatomy (CC BY-SA 4.0), based on BodyParts3D (CC BY 4.0); body: MakeHuman (CC0). Adaptacja FitPlan: 16 klatek, zmiana rozdzielczości, kadrowanie i zapis WebP. Adaptowane animacje: CC BY-SA 4.0.");
   try(java.io.InputStream in=a.getAssets().open("anatomical_exercises/CrossFitOS-source.json")){
-   org.json.JSONArray items=new org.json.JSONArray(new String(in.readAllBytes(),java.nio.charset.StandardCharsets.UTF_8));
+   java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(in,java.nio.charset.StandardCharsets.UTF_8));StringBuilder json=new StringBuilder();String line;while((line=reader.readLine())!=null)json.append(line);org.json.JSONArray items=new org.json.JSONArray(json.toString());
    for(int i=0;i<items.length();i++){org.json.JSONObject item=items.getJSONObject(i);TextView link=a.compact(item.getString("fitplan_name"),14,0xffa3e86b,false);link.setPadding(0,a.dpSport(6),0,a.dpSport(6));l.addView(link);String url=item.getString("source");link.setOnClickListener(v->openLicenseLink(url));}
   }catch(Exception ignored){}
   a.button(l,"Licencja CC BY-SA 4.0",()->openLicenseLink("https://creativecommons.org/licenses/by-sa/4.0/"));
