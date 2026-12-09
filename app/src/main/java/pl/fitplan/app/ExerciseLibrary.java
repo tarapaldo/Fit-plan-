@@ -104,6 +104,17 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  Motion(Context c,E e){this(c,e,false);}
  Motion(Context c,E e,boolean mini){super(c);this.e=e;this.mini=mini;setContentDescription("Animacja poglądowa: "+e.n);}
  boolean onScreen(){return isShown()&&getLocalVisibleRect(visible)&&!visible.isEmpty();}
+ final android.view.ViewTreeObserver.OnScrollChangedListener scrollListener=()->{
+     if(onScreen()) postInvalidateOnAnimation();
+ };
+ @Override protected void onAttachedToWindow(){
+     super.onAttachedToWindow();
+     if(mini)getViewTreeObserver().addOnScrollChangedListener(scrollListener);
+ }
+ @Override protected void onDetachedFromWindow(){
+     if(mini && getViewTreeObserver().isAlive())getViewTreeObserver().removeOnScrollChangedListener(scrollListener);
+     super.onDetachedFromWindow();
+ }
  @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();}
  void muscle(Canvas c,float x,float y,float X,float Y,float w,boolean hot){
  float dx=X-x,dy=Y-y,len=(float)Math.hypot(dx,dy);if(len<0.1f)return;
@@ -119,7 +130,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  void circle(Canvas c,float x,float y,float r,int color){p.setColor(color);c.drawCircle(x,y,r,p);}
  void rect(Canvas c,float x,float y,float X,float Y,int color){p.setColor(color);c.drawRect(x,y,X,Y,p);}
  void seg(Canvas c,float[] v,int i,int j,int color,float w){line(c,v[i*2],v[i*2+1],v[j*2],v[j*2+1],color,w);}
- @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen())return;long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/3000f)%1f;last=now;float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
+ @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen()){last=0;return;}long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/3000f)%1f;last=now;float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
  c.drawColor(0xff10191f);float scale=Math.min(getWidth()/232f,getHeight()/202f);c.save();c.translate((getWidth()-232*scale)/2,(getHeight()-202*scale)/2);c.scale(scale,scale);c.translate(0,10);
  int metal=0xff667c86,skin=0xffb9c3c6,shirt=0xffaab4b8,shorts=0xff9aa6ab;
  line(c,17,176,215,176,metal,2);

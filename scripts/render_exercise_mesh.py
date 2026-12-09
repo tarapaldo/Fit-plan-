@@ -107,12 +107,15 @@ def pose(p,k,t,name):
     p=np.asarray(p,dtype=float).reshape(7,2)
     def P(i,z=0): return np.array([*p[i],z])
     H,N,A=P(2),P(1),P(0)
+    if k=='wrist':
+        N=np.array([112,71,0])
+        A=np.array([120,50,0])
     torso=unit(N-H)
     target={'torso':(H,N),'head':(N,A)}
     for side,sign in [('L',1),('R',-1)]:
         sh=N-torso*7+np.array([0,0,sign*17])
         el=P(3,sign*19); hand=P(4,sign*19)
-        if name in ("Uginanie ramion","Uginanie ramion młotkowe"):
+        if name in ("Uginanie ramion","Uginanie ramion młotkowe","Uginanie ramion ze sztangą"):
             el=sh+np.array([3,27,sign*1.5])
             angle=.10+2.10*t
             hand=el+np.array([25*math.sin(angle),25*math.cos(angle),sign*2])
@@ -153,6 +156,11 @@ def pose(p,k,t,name):
             knee[:2]=hp[:2]+(along*delta+lift*np.array([delta[1],-delta[0]]))/length
         # Hand coordinates in the original illustration are grip centres.
         wrist=hand-unit(hand-el)*6
+        if k=='wrist':
+            el=np.array([107,100,sign*10])
+            wrist=np.array([143,105,sign*10])
+            angle=math.radians(42-85*t)
+            hand=wrist+7*np.array([math.cos(angle),math.sin(angle),0])
         ankle=ft-np.array([0,4,0])
         if k=='calf' or k=='seatedcalf':
             toe_direction=np.array([5-3*t,3+6*t,0])
@@ -308,7 +316,8 @@ def weights_for(target,gear,k,name):
         weight((hands[0]+hands[1])/2,np.array([0,0,1]),35,10)
     elif gear=='Hantle':
         for hand in hands[:1 if k=='rowbench' else 2]:
-            weight(hand,np.array([0,0,1]),6,4.3)
+            axis=unit(target['lowerarmL'][1]-target['lowerarmL'][0]) if name=='Uginanie ramion młotkowe' else np.array([0,0,1])
+            weight(hand,axis,7,4.3)
     return props
 def muscle_map(C):
     result=Image.new('RGBA',(384,440))
@@ -332,6 +341,8 @@ for idx,e in enumerate(ex):
     C=colors(m,name)
     muscle_map(colors(m,name,True)).save(OUT/f'map-{idx}.webp',lossless=True)
     prog['camera'].value=(.48,-.877) if idx in (4,9,11,14,15,24,30,31,32,33,34,35,38,44,45,46) else (.93,-.368)
+    if k=='wrist':
+        prog['camera'].value=(.86,-.51)
     atlas=Image.new('RGBA',(width*5,height*4))
     for i in range(20):
         t=i/19
@@ -344,3 +355,12 @@ for idx,e in enumerate(ex):
     atlas.save(OUT/f'{idx}.webp',quality=94,method=3)
     print(f'{idx+1}/{len(ex)} {name}',flush=True)
 (OUT/'LICENSE.txt').write_text('MakeHuman base mesh, rig and skin weights: CC0 1.0. Source: '+URL+'\nGenerated anatomical surface artwork, exercise poses and highlighting: FitPlan. Not a medically validated atlas.\n')
+
+# One small sheet supplies an immediate first frame while full animations decode.
+posters=Image.new('RGBA',(8*144,((len(ex)+7)//8)*126))
+for index in range(len(ex)):
+    with Image.open(OUT/f'{index}.webp') as sheet:
+        frame=sheet.crop((0,0,sheet.width//5,sheet.height//4))
+        frame=frame.resize((144,126),Image.Resampling.LANCZOS)
+        posters.paste(frame,(index%8*144,index//8*126))
+posters.save(OUT/'posters.webp',quality=90)
