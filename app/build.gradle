@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android { namespace 'pl.fitplan.app'; compileSdk 35
  signingConfigs { debug { storeFile file(System.getProperty('user.home') + '/.android/debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
- defaultConfig { applicationId 'pl.fitplan.app.stable'; minSdk 26; targetSdk 35; versionCode 93; versionName '0.93' } }
+ defaultConfig { applicationId 'pl.fitplan.app.stable'; minSdk 26; targetSdk 35; versionCode 94; versionName '0.94' } }
 
 dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0'; implementation 'com.google.android.gms:play-services-code-scanner:16.1.0' }
 
