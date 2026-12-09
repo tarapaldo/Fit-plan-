@@ -216,12 +216,12 @@ def constrained_back(target,k,t):
             else:
                 knee=result['upperlegR'][1]
                 # Plant the palm horizontally on the same pad as the knee.
-                wrist_goal=np.array([sh[0]+5,knee[1]+1,knee[2]])
+                wrist_goal=np.array([sh[0]+2,knee[1]+7,knee[2]])
                 el,wrist=two_link(sh,wrist_goal,l1,l2,[-1,0,0])
                 hand=wrist+np.array([lh,0,0])
         else:
             # Symmetric grip, with the wrists below the same straight bar.
-            desired=np.array([126,20+47*t,sign*34])
+            desired=np.array([138,20+68*t,sign*32])
             wrist_goal=desired+np.array([0,lh,0])
             el,wrist=two_link(sh,wrist_goal,l1,l2,[0,1,sign])
             hand=wrist+np.array([0,-lh,0])
@@ -405,7 +405,7 @@ for idx,e in enumerate(ex):
         prog['camera'].value=(.86,-.51)
     if experimental:
         assert k in ('rowbench','pulldown'), name
-        prog['camera'].value=(.88,.475) if k=='rowbench' else (.52,.854)
+        prog['camera'].value=(.88,.475) if k=='rowbench' else (.82,.572)
         preview=ROOT/'app/src/main/assets/anatomical_exercises'
         preview.mkdir(parents=True,exist_ok=True)
         atlas=Image.new('RGB',(448*4,392*4),'white')
