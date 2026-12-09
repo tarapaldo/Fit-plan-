@@ -40,7 +40,7 @@ def equipment(target, kind, name):
                     beam((54,68,z),(54,169,z),2,2)
                     tube((54,69,z),(61,69,z),2.2,bright)
                     beam((40,170,z),(75,170,z),2.5,2.5)
-        elif kind=='rowbench':bench(138,208,133,-12)
+        elif kind=='rowbench':bench(75,190,133,-12)
         elif kind=='incline':
             bench(111,147,129)
             pad_between((46,62,0),(114,128,0),12)
