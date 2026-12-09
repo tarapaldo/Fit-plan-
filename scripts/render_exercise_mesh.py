@@ -3,7 +3,7 @@ No Internet access is required by the Android app. Run in CI with Mesa/EGL.
 Pose data is illustrative, not motion capture or a validated technique atlas.
 """
 from pathlib import Path
-import urllib.request, json, re, math
+import urllib.request, json, re, math, os
 import numpy as np
 from PIL import Image
 import moderngl
@@ -13,6 +13,8 @@ OUT=ROOT/'app/src/main/assets/exercise_mesh'
 OUT.mkdir(parents=True,exist_ok=True)
 URL='https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/'
 def load(path):
+    cached=Path(os.environ.get('FITPLAN_MODEL_CACHE', OUT/'.sources'))/Path(path).name
+    if cached.exists(): return cached.read_text()
     with urllib.request.urlopen(URL+path,timeout=60) as f:
         return f.read().decode('utf-8')
 obj=load('makehuman/data/3dobjs/base.obj')
@@ -29,6 +31,12 @@ for line in obj.splitlines():
         faces.extend((f[0],f[i],f[i+1]) for i in range(1,len(f)-1))
 v=np.array(v,dtype=np.float32); faces=np.array(faces,dtype=np.int32)
 assert len(faces)>10000
+# Shape the neutral topology before deriving joint centres and skinning it.
+for shape in ('caucasian-male-young', 'universal-male-young-maxmuscle-averageweight'):
+    for row in load('makehuman/data/targets/macrodetails/'+shape+'.target').splitlines():
+        if row and row[0].isdigit():
+            index, *delta = row.split()
+            v[int(index)] += np.asarray(delta, dtype=np.float32)
 # MakeHuman axes -> exercise illustration axes: forward, down, lateral.
 def world(a):
     a=np.asarray(a)
@@ -37,7 +45,7 @@ V=world(v)
 def joint(bone,edge='head'):
     return world(v[rig['joints'][rig['bones'][bone][edge]]].mean(axis=0))
 def unit(a):
-    return a/max(float(np.linalg.norm(a)),1e-8)
+    return np.asarray(a)/max(float(np.linalg.norm(a)),1e-8)
 # Coarsen the original skin weights to the illustrated joints, preserving smooth
 # weighted transitions instead of cutting the body into disconnected pieces.
 names=['torso','head']
@@ -78,16 +86,23 @@ def rotation(a,b):
         return 2*np.outer(axis,axis)-np.eye(3)
     K=np.array([[0,-q[2],q[1]],[q[2],0,-q[0]],[-q[1],q[0],0]])
     return np.eye(3)+K+K@K/(1+d)
-def deform(target):
+def deform(target, grip=False):
     result=np.zeros_like(V)
     for i,n in enumerate(names):
         a,b=rest[n]; c,d=target[n]; x=b-a; y=d-c
         u=unit(x); R=rotation(x,y)
         stretch=np.clip(np.linalg.norm(y)/max(np.linalg.norm(x),1e-8),.75,1.30)
         T=R@(np.eye(3)+(stretch-1)*np.outer(u,u))
-        result+=((V-a)@T.T+c)*W[:,i:i+1]
+        points=V
+        if grip and n.startswith('hand'):
+            # Fold distal fingers back toward the palm around the knuckle line.
+            forward=unit(b-a)
+            along=(V-a)@forward
+            bend=np.maximum(along-4,0)
+            points=V-1.45*bend[:,None]*forward
+        result+=((points-a)@T.T+c)*W[:,i:i+1]
     return result
-def pose(p,k,t):
+def pose(p,k,t,name):
     p=np.asarray(p,dtype=float).reshape(7,2)
     def P(i,z=0): return np.array([*p[i],z])
     H,N,A=P(2),P(1),P(0)
@@ -96,6 +111,10 @@ def pose(p,k,t):
     for side,sign in [('L',1),('R',-1)]:
         sh=N-torso*5+np.array([0,0,sign*14.5])
         el=P(3,sign*14.5); hand=P(4,sign*14.5)
+        if name=='Goblet squat':
+            hand[2]=sign*4
+        if k=='pecdeck':
+            el[2]=sign*(37-19*t); hand[2]=sign*(40-33*t)
         if k=='lateral':
             el=sh+np.array([0,28*(1-t),sign*26*t])
             hand=el+np.array([0,29*(1-t),sign*29*t])
@@ -105,52 +124,85 @@ def pose(p,k,t):
         if side=='R' and k=='lunge':
             knee=(1-t)*knee+t*np.array([83,145,-10])
             ft=(1-t)*ft+t*np.array([56,169,-10])
-        if side=='R' and k in ('bike','treadmill','elliptical'):
-            knee[0]=220-knee[0];ft[0]=220-ft[0]
+        # Opposite pedals/strides are half a revolution apart.
+        if k in ('bike','elliptical','treadmill'):
+            theta=2*math.pi*t+(math.pi if side=='R' else 0)
+            if k=='bike':
+                ft[:2]=[117+19*math.cos(theta),141+19*math.sin(theta)]
+            else:
+                travel=26 if k=='treadmill' else 33
+                ft[:2]=[110+travel*math.cos(theta),
+                        169-(10 if k=='treadmill' else 14)*max(0,math.sin(theta))]
+                el[0]=sh[0]+7-16*math.cos(theta)
+                hand[0]=sh[0]+20-22*math.cos(theta)
+            delta=ft[:2]-hp[:2]
+            length=np.linalg.norm(delta)
+            upper,lower=40,38
+            along=(upper**2-lower**2+length**2)/(2*length)
+            lift=math.sqrt(max(0,upper**2-along**2))
+            knee[:2]=hp[:2]+(along*delta+lift*np.array([delta[1],-delta[0]]))/length
         # Hand coordinates in the original illustration are grip centres.
-        wrist=hand-unit(hand-el)*4
+        wrist=hand-unit(hand-el)*6
         ankle=ft-np.array([0,4,0])
+        if k=='calf' or k=='seatedcalf':
+            toe_direction=np.array([5-3*t,3+6*t,0])
+        else:
+            toe_direction=np.array([5,3,0])
         target.update({'upperarm'+side:(sh,el),'lowerarm'+side:(el,wrist),
           'hand'+side:(wrist,hand),'upperleg'+side:(hp,knee),
-          'lowerleg'+side:(knee,ankle),'foot'+side:(ankle,ankle+np.array([5,3,0]))})
+          'lowerleg'+side:(knee,ankle),'foot'+side:(ankle,ankle+toe_direction)})
     return target
-def colors(m):
-    # Approximate surface region highlighting; not individual anatomical muscles.
+def colors(m,name,diagram=False):
     x,y,z=v.T
-    weights_by=lambda n: W[:,names.index(n+'L')]+W[:,names.index(n+'R')]
-    arm=weights_by('upperarm'); fore=weights_by('lowerarm'); thigh=weights_by('upperleg')
-    calf=weights_by('lowerleg'); torso=W[:,0]
-    hot=np.zeros(len(v),dtype=np.float32)
-    def add(name,a):
+    pair=lambda key: W[:,names.index(key+'L')]+W[:,names.index(key+'R')]
+    arm,fore,thigh,calf=[pair(n) for n in ('upperarm','lowerarm','upperleg','lowerleg')]
+    torso=W[:,0]
+    # Surface masks are defined in bind space and follow the same skin weights as the mesh.
+    smooth=lambda a: np.clip(a,0,1)
+    band=lambda y,lo,hi: smooth((y-lo)*5)*smooth((hi-y)*5)
+    front=smooth((z-.05)*2.5)
+    back=smooth((.15-z)*3)
+    hot=np.zeros(len(v))
+    def mark(mask):
         nonlocal hot
-        if name in m: hot=np.maximum(hot,a.astype(np.float32))
-    add('Biceps',arm*(z>0.1));add('Triceps',arm*(z<=0.1))
-    add('Przedramiona',fore);add('Nogi',thigh*.95+calf*.45)
-    add('Łydki',calf);add('Pośladki',((y>-1.2)&(y<1.3)&(z<0.25))*(thigh+torso))
-    add('Klatka',torso*((y>3.1)&(y<5.4)&(z>0.45)))
-    add('Plecy',torso*((y>1.3)&(y<5.7)&(z<0.15)))
-    add('Brzuch',torso*((y>0.8)&(y<3.6)&(z>0.3)))
-    add('Stabilizacja',torso*((y>0.8)&(y<3.6)&(z>0.3)))
-    add('Barki',((y>4.5)&(y<5.8)&(abs(x)>1.25))*(arm+torso))
-    hot=np.clip(hot*1.35,0,1)[:,None]
-    col=np.array([.69,.75,.78])*(1-hot)+np.array([.92,.17,.13])*hot
-    # Training shorts cover the groin; body is a non-photorealistic mannequin.
-    shorts=(y<.85)&(y>-1.35)&(abs(x)<1.9)
-    col[shorts]=np.array([.20,.26,.30])*(1-hot[shorts]*.65)+np.array([.92,.17,.13])*hot[shorts]*.65
-    return col.astype(np.float32)
+        hot=np.maximum(hot,mask)
+    if 'Nogi' in m and 'Łydki' not in m:
+        if name in ('Unoszenie bioder','Skłon biodrowy','Martwy ciąg rumuński','Uginanie nóg siedząc na maszynie'):
+            mark(thigh*back*band(y,-4.0,-.8)*(.45 if name=='Unoszenie bioder' else 1))
+        else:
+            mark(thigh*front*band(y,-4.1,-.55))
+    if 'Pośladki' in m: mark((thigh+torso)*smooth((.68-z)*2.5)*band(y,-1.45,1.05))
+    if 'Łydki' in m: mark(calf*band(y,-6.8,-3.9))
+    if 'Brzuch' in m: mark(torso*band(y,1.0,3.8)*smooth((z+.12)*2))
+    if 'Klatka' in m: mark(torso*front*band(y,3.4,5.55))
+    if 'Plecy' in m: mark(torso*back*band(y,1.75,5.75))
+    if 'Barki' in m: mark((arm+torso)*band(y,4.1,5.7)*smooth((abs(x)-1.0)*2))
+    if 'Biceps' in m: mark(arm*band(y,2.4,4.8)*smooth((z+.1)*2))
+    if 'Triceps' in m: mark(arm*band(y,2.35,4.75)*smooth((.68-z)*2))
+    if 'Przedramiona' in m: mark(fore)
+    hot=smooth(hot*1.6)[:,None]
+    col=np.tile([.82,.59,.46],(len(v),1))
+    shirt=((torso>.22)&(y>.45)&(y<5.96))|((arm>.2)&(y>4.35))
+    shorts=(y<1.10)&(y>-2.25)&((thigh+torso)>.3)
+    col[shirt]=[.16,.40,.44]; col[shorts]=[.17,.20,.245]
+    col[(y<-7.05)&(calf+pair('foot')>.35)]=[.17,.20,.23]
+    col[(W[:,1]>.6)&(y>7.72+.38*z)]=[.18,.13,.105]
+    if diagram: col[:]=[.52,.62,.65]
+    return (col*(1-hot)+np.array([1.0,.48,.06])*hot).astype('f4')
 ctx=moderngl.create_standalone_context(backend='egl')
 ctx.enable(moderngl.DEPTH_TEST)
-width,height=348,303
+width,height=464,404
 # Preserve the canvas coordinate system (232 x 202, translated down 10).
 prog=ctx.program(vertex_shader='''
 #version 330
 in vec3 pos; in vec3 norm; in vec3 col;
 out vec3 N; out vec3 C;
+uniform vec2 camera;
 void main(){
- float cs=0.9358968, sn=0.3522742;
+ float cs=camera.x, sn=camera.y;
  float x=116.0+(pos.x-116.0)*cs+pos.z*sn;
  float depth=pos.z*cs-(pos.x-116.0)*sn;
- gl_Position=vec4(x/116.0-1.0,1.0-pos.y/101.0,-depth/180.0,1.0);
+ gl_Position=vec4(x/116.0-1.0,1.0-(pos.y+10.0)/101.0,-depth/180.0,1.0);
  N=vec3(norm.x*cs+norm.z*sn,-norm.y,norm.z*cs-norm.x*sn); C=col;
 }
 ''',fragment_shader='''
@@ -161,14 +213,15 @@ void main(){
  float diffuse=max(dot(n,l),0.0);
  float rim=pow(1.0-max(n.z,0.0),2.0)*0.12;
  float spec=pow(max(dot(n,normalize(l+vec3(0,0,1))),0.0),25.0)*0.22;
- pixel=vec4(clamp(C*(0.39+diffuse*0.68+rim)+spec,0.0,1.0),1.0);
+ pixel=vec4(clamp(C*(0.53+diffuse*0.59+rim)+spec*.55,0.0,1.0),1.0);
 }
 ''')
+prog['camera'].value=(.91,-.415)
 fbo=ctx.simple_framebuffer((width,height),components=4)
 ibo=ctx.buffer(faces.astype('i4').tobytes())
 buf=ctx.buffer(reserve=len(v)*9*4)
 vao=ctx.vertex_array(prog,[(buf,'3f 3f 3f','pos','norm','col')],index_buffer=ibo)
-def render(P,C):
+def render(P,C,props=()):
     # Averaged triangle normals give continuous lighting across the skin mesh.
     cross=np.cross(P[faces[:,1]]-P[faces[:,0]],P[faces[:,2]]-P[faces[:,0]])
     normal=np.zeros_like(P)
@@ -176,21 +229,86 @@ def render(P,C):
     normal/=np.maximum(np.linalg.norm(normal,axis=1,keepdims=True),1e-8)
     buf.write(np.concatenate((P,normal,C),axis=1).astype('f4').tobytes())
     fbo.use();fbo.clear(0,0,0,0,depth=1);vao.render()
+    for first,last,radius,colour in props:
+        draw_bar(first,last,radius,colour)
     return Image.frombytes('RGBA',(width,height),fbo.read(components=4)).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+# Capped cylinders share the athlete's projection and depth buffer.
+angles=np.arange(16)*2*np.pi/16
+ring=np.stack((np.cos(angles),np.sin(angles),np.zeros(16)),axis=1)
+tri=[]
+for j in range(16):
+    k=(j+1)%16
+    tri.extend((j,k,16+j,k,16+k,16+j,32,j,k,33,16+k,16+j))
+gearbuf=ctx.buffer(reserve=34*9*4)
+gearidx=ctx.buffer(np.asarray(tri,'i4').tobytes())
+gearvao=ctx.vertex_array(prog,[(gearbuf,'3f 3f 3f','pos','norm','col')],index_buffer=gearidx)
+def draw_bar(first,last,radius,colour):
+    first,last=np.array(first),np.array(last)
+    axis=unit(last-first)
+    if np.linalg.norm(axis)<.1: return
+    mat=rotation([0,0,1],axis)
+    n=ring@mat.T
+    points=np.vstack((first+n*radius,last+n*radius,first,last))
+    normals=np.vstack((n,n,-axis,axis))
+    gearbuf.write(np.column_stack((points,normals,np.tile(colour,(34,1)))).astype('f4').tobytes())
+    gearvao.render()
+def weights_for(target,gear,k,name):
+    metal=(.42,.51,.55); black=(.17,.21,.23)
+    props=[]
+    def bar(a,b,r,c): props.append((a,b,r,c))
+    def weight(center,axis,half,r):
+        bar(center-axis*half,center+axis*half,1.35,metal)
+        for sign in (-1,1):
+            end=center+sign*half*axis
+            bar(end-sign*2.7*axis,end+sign*2.7*axis,r,black)
+    hands=[target['hand'+side][1] for side in ('L','R')]
+    if name=='Wyciskanie francuskie hantlem siedząc':
+        bar([99,107,-13],[130,107,-13],3,metal)
+        bar([99,107,13],[130,107,13],3,metal)
+    if k=='wall':
+        for side in (-1,1):
+            bar([196,12,side*27],[196,175,side*27],1.6,metal)
+        for y in range(18,176,12):
+            bar([196,y,-27],[196,y,27],1.3,metal)
+    if name=='Goblet squat':
+        weight((hands[0]+hands[1])/2+[0,4,0],np.array([0,1,0]),6,5)
+    elif gear=='Sztanga':
+        weight((hands[0]+hands[1])/2,np.array([0,0,1]),35,10)
+    elif gear=='Hantle':
+        for hand in hands[:1 if k=='rowbench' else 2]:
+            weight(hand,np.array([0,0,1]),6,4.3)
+    return props
+def muscle_map(C):
+    result=Image.new('RGBA',(168,192))
+    for j,direction in enumerate((-1,1)):
+        prog['camera'].value=(0,direction)
+        P=V.copy()
+        P[:,0]+=116; P[:,1]+=93
+        im=render(P,C)
+        im=im.crop(im.getbbox()); im.thumbnail((81,184),Image.Resampling.LANCZOS)
+        result.paste(im,(j*84+(84-im.width)//2,(192-im.height)//2))
+    return result
 source=(ROOT/'app/src/main/java/pl/fitplan/app/ExerciseLibrary.java').read_text()
 pat=r'new E\("([^"]+)","([^"]+)","([^"]+)","(?:[^"\\]|\\.)*","([^"]+)",new float\[\]\{([^}]+)\},new float\[\]\{([^}]+)\}\)'
 ex=list(re.finditer(pat,source))
 assert len(ex)==source.count('new E("') and len(ex)>=48, len(ex)
 for idx,e in enumerate(ex):
     name,gear,m,k,a,b=e.groups()
+    only=os.environ.get('FITPLAN_EXERCISES')
+    if only and str(idx) not in only.split(','): continue
     a=np.array([float(i.strip().rstrip('f')) for i in a.split(',')]);b=np.array([float(i.strip().rstrip('f')) for i in b.split(',')])
-    C=colors(m)
+    C=colors(m,name)
+    muscle_map(colors(m,name,True)).save(OUT/f'map-{idx}.webp',lossless=True)
+    prog['camera'].value=(.91,-.415)
     atlas=Image.new('RGBA',(width*5,height*4))
     for i in range(20):
         t=i/19
-        pic=render(deform(pose(a+(b-a)*t,k,t)),C)
+        cyclic=k in ('bike','elliptical','treadmill')
+        blend=(1-math.cos(2*math.pi*t))/2 if cyclic else t
+        target=pose(a+(b-a)*blend,k,t,name)
+        pic=render(deform(target,gear in ("Hantle","Sztanga","Wyciąg","Drążek")),C,weights_for(target,gear,k,name))
         assert pic.getbbox() is not None, (name,i)
         atlas.paste(pic,((i%5)*width,(i//5)*height))
-    atlas.save(OUT/f'{idx}.webp',lossless=True,method=2)
+    atlas.save(OUT/f'{idx}.webp',quality=89,method=3)
     print(f'{idx+1}/{len(ex)} {name}',flush=True)
 (OUT/'LICENSE.txt').write_text('MakeHuman base mesh, rig and skin weights: CC0 1.0. Source: '+URL+'\nIllustrative exercise poses and highlighting: FitPlan. Not a medically validated atlas.\n')

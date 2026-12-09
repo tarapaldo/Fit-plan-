@@ -51,7 +51,7 @@ new E("Szrugsy z hantlami","Hantle","Plecy • Barki","Wydech przy unoszeniu.","
 new E("Wyciskanie żołnierskie","Sztanga","Barki • Triceps","Wydech w górę.","barbell",new float[]{110,25,110,48,110,95,137,68,137,38,110,132,110,169},new float[]{110,25,110,48,110,95,117,21,119,3,110,132,110,169}),
 new E("Rozpiętki na maszynie","Maszyny","Klatka • Barki","Wydech przy zbliżaniu.","pecdeck",new float[]{82,30,83,53,83,108,103,79,128,65,141,112,144,169},new float[]{82,30,83,53,83,108,119,64,160,64,141,112,144,169}),
 new E("Wyciskanie hantli na ławce skośnej","Hantle","Klatka • Triceps • Barki","Wdech w dół, wydech w górę.","incline",new float[]{63,57,79,75,119,119,98,97,106,68,151,134,160,169},new float[]{63,57,79,75,119,119,90,45,105,13,151,134,160,169}),
-new E("Wyciskanie francuskie hantlem siedząc","Hantle","Triceps","Wdech przy opuszczaniu, wydech przy prostowaniu.","dumbbell",new float[]{110,25,110,48,110,95,112,18,88,49,110,132,110,169},new float[]{110,25,110,48,110,95,112,18,113,0,110,132,110,169}),
+new E("Wyciskanie francuskie hantlem siedząc","Hantle","Triceps","Wdech przy opuszczaniu, wydech przy prostowaniu.","dumbbell",new float[]{108,32,108,53,108,104,111,25,90,54,145,109,145,169},new float[]{108,32,108,53,108,104,111,25,113,2,145,109,145,169}),
 new E("Wiosłowanie sztangą w opadzie","Sztanga","Plecy • Biceps","Wydech przy przyciąganiu.","barbell",new float[]{150,60,130,73,83,95,130,105,132,137,110,132,110,169},new float[]{150,60,130,73,83,95,99,69,115,103,110,132,110,169}),
 new E("Face pull","Wyciąg","Barki • Plecy","Wydech przy przyciąganiu.","facepull",new float[]{100,25,100,48,100,95,135,49,174,49,100,132,100,169},new float[]{100,25,100,48,100,95,129,62,132,30,100,132,100,169}),
 new E("Wykroki w tył","Bez sprzętu","Nogi • Pośladki","Wdech w dół, wydech w górę.","lunge",new float[]{110,25,110,48,110,95,115,78,115,108,110,132,110,169},new float[]{116,47,116,70,116,112,126,91,129,115,150,133,150,169}),
@@ -88,19 +88,20 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  void detail(E e){LinearLayout l=new LinearLayout(a);l.setOrientation(1);l.setPadding(a.dpSport(12),a.dpSport(8),a.dpSport(12),a.dpSport(8));ScrollView sc=new ScrollView(a);sc.addView(l);
  Motion m=new Motion(a,e);l.addView(m,new LinearLayout.LayoutParams(-1,a.dpSport(230)));Button toggle=new Button(a);toggle.setText("Pauza");l.addView(toggle);toggle.setOnClickListener(v->{m.play=!m.play;toggle.setText(m.play?"Pauza":"Odtwórz");m.invalidate();});
  String[] d=ExerciseGuide.get(e.n);
- section(l,"Partie mięśni",e.m);section(l,"Sprzęt",e.g);section(l,"Poziom trudności",d[0]);section(l,"Pozycja startowa",d[1]);
+ section(l,"Zaangażowane mięśnie",e.m);
+ MeshFrames.addMap(l,e);section(l,"Sprzęt",e.g);section(l,"Poziom trudności",d[0]);section(l,"Pozycja startowa",d[1]);
  StringBuilder steps=new StringBuilder();int n=1;for(String s:d[2].split("\\|")){if(steps.length()>0)steps.append("\n");steps.append(n++).append(". ").append(s);}section(l,"Wykonanie krok po kroku",steps.toString());
  section(l,"Oddychanie",d[3]);section(l,"Najczęstsze błędy",d[4]);section(l,"Wskazówka techniczna",e.c);
  a.button(l,"+ Zapisz serię tego ćwiczenia",()->a.fitness.logExercise(e));
  section(l,"Propozycja na początek",d[5]);section(l,"Łatwiejszy wariant",d[6]);section(l,"Trudniejszy wariant",d[7]);
- l.addView(a.label("Przestrzenny model poglądowy. Czerwone mięśnie wskazują przybliżone zaangażowanie; nie jest to medycznie zweryfikowany atlas anatomii. Zacznij lekko; przerwij przy bólu, zawrotach głowy lub nietypowej duszności. Na siłowni ustaw sprzęt z instruktorem.",12));
+ l.addView(a.label("Przestrzenny model poglądowy. Pomarańczowe obszary wskazują przybliżone zaangażowanie; nie jest to medycznie zweryfikowany atlas anatomii. Zacznij lekko; przerwij przy bólu, zawrotach głowy lub nietypowej duszności. Na siłowni ustaw sprzęt z instruktorem.",12));
  new AlertDialog.Builder(a).setTitle(e.n).setView(sc).setNegativeButton("Zamknij",null).show();}
  void section(LinearLayout l,String title,String content){TextView h=a.compact(title,15,0xffa3e86b,true);h.setPadding(0,a.dpSport(10),0,0);l.addView(h);l.addView(a.label(content,15));}
  static class Motion extends View{
  final E e;final Paint p=new Paint(3);boolean play=true;long last=0;float phase=0;
- final boolean mini;final android.graphics.Rect visible=new android.graphics.Rect();final AnatomyModel model=new AnatomyModel();
+ final boolean mini;final android.graphics.Rect visible=new android.graphics.Rect();
  Motion(Context c,E e){this(c,e,false);}
- Motion(Context c,E e,boolean mini){super(c);AthleteFigure.load(c);this.e=e;this.mini=mini;setContentDescription("Animacja poglądowa: "+e.n);}
+ Motion(Context c,E e,boolean mini){super(c);this.e=e;this.mini=mini;setContentDescription("Animacja poglądowa: "+e.n);}
  boolean onScreen(){return isShown()&&getLocalVisibleRect(visible)&&!visible.isEmpty();}
  @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();}
  void muscle(Canvas c,float x,float y,float X,float Y,float w,boolean hot){
@@ -117,11 +118,7 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  void circle(Canvas c,float x,float y,float r,int color){p.setColor(color);c.drawCircle(x,y,r,p);}
  void rect(Canvas c,float x,float y,float X,float Y,int color){p.setColor(color);c.drawRect(x,y,X,Y,p);}
  void seg(Canvas c,float[] v,int i,int j,int color,float w){line(c,v[i*2],v[i*2+1],v[j*2],v[j*2+1],color,w);}
- @Override protected void onDraw(Canvas c){super.onDraw(c);long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/3000f)%1f;last=now;float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
- if(ApprovedExerciseFrames.draw(c,getContext(),e,phase,getWidth(),getHeight())){
- if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?90:900):40);
- return;
- }
+ @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen())return;long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/3000f)%1f;last=now;float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
  c.drawColor(0xff10191f);float scale=Math.min(getWidth()/232f,getHeight()/202f);c.save();c.translate((getWidth()-232*scale)/2,(getHeight()-202*scale)/2);c.scale(scale,scale);c.translate(0,10);
  int metal=0xff667c86,skin=0xffb9c3c6,shirt=0xffaab4b8,shorts=0xff9aa6ab;
  line(c,17,176,215,176,metal,2);
@@ -134,7 +131,6 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  if(k.equals("bike")){circle(c,117,145,23,metal);line(c,96,109,117,145,metal,4);line(c,117,145,164,77,metal,4);line(c,148,77,177,77,metal,4);line(c,83,109,106,109,metal,5);}
  if(k.equals("pecdeck")||k.equals("crunchmachine")){line(c,65,48,65,175,metal,4);line(c,65,48,v[8],v[9],metal,2);}
  if(k.equals("legcurl")||k.equals("seatedcalf")){line(c,141,112,v[12],v[13],metal,3);circle(c,v[12],v[13]-7,6,metal);}
- if(k.equals("wall"))rect(c,195,15,201,176,metal);
  if(k.equals("chair")){rect(c,52,123,100,128,metal);line(c,55,128,55,174,metal,4);line(c,96,128,96,174,metal,4);line(c,54,85,54,125,metal,4);}
  if(k.equals("bench")||k.equals("barbench")){rect(c,27,112,137,120,metal);line(c,43,120,43,174,metal,4);line(c,122,120,122,174,metal,4);}
  if(k.equals("rowbench")){rect(c,135,129,203,136,metal);line(c,145,136,145,174,metal,4);line(c,192,136,192,174,metal,4);}
@@ -143,7 +139,8 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  if(k.equals("press")||k.equals("cable")||k.equals("pulldown")||k.equals("pushdown")){line(c,203,8,203,175,metal,5);float y=k.equals("cable")?83:k.equals("press")?55:8;line(c,203,y,v[8],v[9],metal,2);}
  if(k.equals("treadmill")){rect(c,30,174,200,181,metal);line(c,193,174,193,83,metal,4);}
  if(k.equals("elliptical")){rect(c,38,174,197,181,metal);circle(c,188,153,16,metal);line(c,188,153,v[12],v[13],metal,3);line(c,188,153,v[8],v[9],metal,3);}
- AthleteFigure.draw(c,e,v,t,phase,model);
- if(!mini){p.setColor(0xffa6e86a);p.setTextSize(8);c.drawText(java.util.Arrays.equals(e.s,e.t)?"UTRZYMAJ POZYCJĘ":(t<0.5?"POZYCJA WYJŚCIOWA":"FAZA RUCHU"),18,190,p);}c.restore();if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?90:900):40);}
+ boolean cyclic=k.equals("bike")||k.equals("elliptical")||k.equals("treadmill");
+ MeshFrames.draw(c,getContext(),e,cyclic?phase:t,this,mini);
+ if(!mini){p.setColor(0xffa6e86a);p.setTextSize(8);c.drawText(cyclic?"RUCH CIĄGŁY":java.util.Arrays.equals(e.s,e.t)?"UTRZYMAJ POZYCJĘ":(t<0.5?"POZYCJA WYJŚCIOWA":"FAZA RUCHU"),18,190,p);}c.restore();if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?90:900):40);}
  }
 }
