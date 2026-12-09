@@ -1,0 +1,23 @@
+name: CrossFitOS missing animation audit
+on:
+  push:
+    branches: [remaining-exercise-atlas]
+    paths: ['.github/workflows/crossfitos-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Search 27 missing exercise variants
+        env:
+          CROSSFITOS_API_KEY: ${{ secrets.CROSSFITOS_API_KEY }}
+        run: python3 scripts/audit_crossfitos.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrossFitOS-27-review
+          path: crossfitos-review/
+          if-no-files-found: error
