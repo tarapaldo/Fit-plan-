@@ -1,0 +1,24 @@
+name: Review selected CrossFitOS animations
+on:
+  push:
+    branches: [remaining-exercise-atlas]
+    paths: ['.github/workflows/crossfitos-selected-review.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Review selected candidates
+        env:
+          CROSSFITOS_API_KEY: ${{ secrets.CROSSFITOS_API_KEY }}
+        run: python3 scripts/review_crossfitos_selected.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrossFitOS-selected-20-review
+          path: crossfitos-selected-review/
+          if-no-files-found: error
