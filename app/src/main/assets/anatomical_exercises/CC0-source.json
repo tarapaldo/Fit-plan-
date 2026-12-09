@@ -1,0 +1,85 @@
+{
+  "repository": "https://github.com/namnq/workout-free-videos",
+  "revision": "c47c87fb7e0ddd273ecf3065bd591e2614c72afa",
+  "license": "CC0-1.0",
+  "imported": [
+    {
+      "asset": "wyciskanie-hantli-lezac__hantle.webp",
+      "source": "dumbbell-bench-press",
+      "source_sha256": "4a672966883d6720d51e95463ea0d2ea3f21aa4446ce3577dfd51e223f176dc9",
+      "duration": 7.5
+    },
+    {
+      "asset": "przysiad-ze-sztanga__sztanga.webp",
+      "source": "barbell-back-squat",
+      "source_sha256": "efeb07ad150adda0c4fb9c54ef8935d6ba72b20cbb9eb44fe83048b0725163f6",
+      "duration": 8.0
+    },
+    {
+      "asset": "wioslowanie-siedzac__wyciag.webp",
+      "source": "seated-cable-row",
+      "source_sha256": "855c11d0f0d9ed68ee342208832d94c93e40f9ed9f799fcc86812cef38ad28ef",
+      "duration": 7.333333
+    },
+    {
+      "asset": "sciaganie-drazka-gornego__wyciag.webp",
+      "source": "lat-pull-down",
+      "source_sha256": "6e036970d11a21751ff82f0f510210aadd735fed2028dfd048d75ae19d35942f",
+      "duration": 8.0
+    },
+    {
+      "asset": "podciaganie-na-drazku-nachwytem__drazek.webp",
+      "source": "wide-grip-pull-up",
+      "source_sha256": "36cd4dd2c16527e1fc191e5f771a72dd28e4c4e66f8ad29b4af003c2f6ff4e93",
+      "duration": 5.833333
+    },
+    {
+      "asset": "uginanie-ramion-ze-sztanga__sztanga.webp",
+      "source": "standing-barbell-curl",
+      "source_sha256": "f4b18a0452de7b5fc10fe7fc8dd73ccda67204bd0bab788aef3bfcafe5f2b182",
+      "duration": 8.0
+    },
+    {
+      "asset": "unoszenie-hantli-bokiem__hantle.webp",
+      "source": "dumbbell-lateral-raise",
+      "source_sha256": "a9add5a9e8d0aaa4b5667bc11e3422c802a3a35942011de18cfd04b37d1f3e18",
+      "duration": 6.833333
+    },
+    {
+      "asset": "szrugsy-z-hantlami__hantle.webp",
+      "source": "dumbbell-shrug",
+      "source_sha256": "10a75b59e6f8a6fabe17a3d6541da6e252c22edfe266ccaf6765f5e40215d8fb",
+      "duration": 8.0
+    },
+    {
+      "asset": "wyciskanie-zolnierskie__sztanga.webp",
+      "source": "military-press",
+      "source_sha256": "58ea0205a5fa98cd3d5ecb9dc5f1d8ec198a7b5336b505918a0ae4f7df3d1320",
+      "duration": 8.0
+    },
+    {
+      "asset": "wioslowanie-sztanga-w-opadzie__sztanga.webp",
+      "source": "bent-over-row",
+      "source_sha256": "bc4a8c75c6a3896f7206dcc12b9c31059f3a5c697d135a6b917bdd78636a0157",
+      "duration": 8.0
+    },
+    {
+      "asset": "wypychanie-nog-na-suwnicy__maszyny.webp",
+      "source": "leg-press",
+      "source_sha256": "8c176158b027eef44a33513b04cf83559605ce1b5237b48eeaf1fb9d03fcca76",
+      "duration": 8.0
+    },
+    {
+      "asset": "uginanie-nog-siedzac-na-maszynie__maszyny.webp",
+      "source": "seated-leg-curl",
+      "source_sha256": "f88603a2d40de9d742dccdccd88e44a7abb7d2504aa6dabb8b0c4098b829f2b0",
+      "duration": 6.833333
+    },
+    {
+      "asset": "wspiecia-na-palce-siedzac__maszyny.webp",
+      "source": "seated-calf-raise",
+      "source_sha256": "85c92922dd116ca5011688c9862b4bedad61095535dec1dd22dcd262a17682cd",
+      "duration": 5.5
+    }
+  ]
+}
