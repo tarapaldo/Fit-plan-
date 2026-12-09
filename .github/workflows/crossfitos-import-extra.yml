@@ -1,0 +1,32 @@
+name: Import ten additional CrossFitOS assets
+on:
+  push:
+    branches: [crossfitos-import-082]
+    paths: ['.github/workflows/crossfitos-import-extra.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pip install Pillow
+      - name: Fetch and validate ten exact matches
+        env:
+          CROSSFITOS_API_KEY: ${{ secrets.CROSSFITOS_API_KEY }}
+        run: python3 scripts/import_crossfitos_extra.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CrossFitOS-extra-visual-review
+          path: crossfitos-extra-review/
+          if-no-files-found: error
+      - name: Commit validated assets to review branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/anatomical_exercises/
+          git commit -m "Import ten additional CrossFitOS assets for visual review"
+          git push origin HEAD:crossfitos-import-082
