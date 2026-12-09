@@ -37,7 +37,7 @@ final class SmartShopping {
         if(days!=null){Iterator<String> it=days.keys();while(it.hasNext())q+=Math.max(0,days.optDouble(it.next(),0));}
         return q;
     }
-    static double needed(JSONObject f){return measured(f)?Math.max(0,amount(f)-Math.max(0,f.optDouble("have",0))):1;}
+    double needed(JSONObject f){return measured(f)?Math.max(0,amount(f)-a.pantry.available(f)):1;}
     double price(JSONObject f){return f.optDouble("price",prices().optDouble(key(f),-1));}
     static double cost(double quantity,String u,double rate){return rate*quantity/(u.equals("g")||u.equals("ml")?1000:1);}
     double lineCost(JSONObject f){double rate=price(f);return rate>=0?cost(needed(f),measured(f)?unit(f):"szt.",rate):-1;}
@@ -69,7 +69,7 @@ final class SmartShopping {
         if(!shop.equalsIgnoreCase("Biedronka")&&!shop.equalsIgnoreCase("Kaufland"))shop="Do wyboru";
         row=new JSONObject().put("name",f.optString("name")).put("unit",unit(f)).put("g",0).put("have",0).put("done",false).put("shop",shop);
         double rate=prices().optDouble(key(row),-1);if(rate>=0)row.put("price",rate);
-        rows.put(row);return row;
+        if(f.has("barcode"))row.put("barcode",f.optString("barcode"));rows.put(row);return row;
     }
     JSONArray plan(String day){try{return new JSONArray(a.prefs.getString("food"+day,"[]"));}catch(Exception ex){return new JSONArray();}}
     void importPlan(int count){
@@ -108,7 +108,7 @@ final class SmartShopping {
         EditText quantity=input("Ilość dodatkowa",has?num(item.optDouble("g",fresh?1:0)):"",true);
         Spinner units=new Spinner(a);String[] unitList={"g","ml","szt."};units.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,unitList));units.setSelection(unit(item).equals("ml")?1:unit(item).equals("szt.")||fresh?2:0);units.setEnabled(fresh);
         if(has){l.addView(text(planned?"Dodatkowa ilość (poza jadłospisem)":"Potrzebna ilość",13,TEXT,false));l.addView(quantity);l.addView(units);}
-        EditText have=input("Mam już",num(item.optDouble("have",0)),true);
+        EditText have=input("Mam już",num(a.pantry.available(item)),true);
         if(has){l.addView(text("Mam w domu (w tej samej jednostce)",13,TEXT,false));l.addView(have);}
         Spinner shops=new Spinner(a);shops.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,STORES));int si=Arrays.asList(STORES).indexOf(item.optString("shop","Do wyboru"));shops.setSelection(Math.max(0,si));l.addView(shops);
         double old=price(item);EditText rate=input("Cena (opcjonalna)",old>=0?num(old):"",true);l.addView(text("Cena za 1 kg / 1 l / 1 szt. (zł)",13,TEXT,false));l.addView(rate);
@@ -118,7 +118,7 @@ final class SmartShopping {
             String n=name.getText().toString().trim();if(n.isEmpty())throw new IllegalArgumentException();
             double q=has?parse(quantity,0):0,stock=has?parse(have,0):0,p=parse(rate,-1);
             if(fresh){item.put("name",n).put("unit",units.getSelectedItem().toString()).put("done",false);JSONObject existing=find(rows,item);if(existing!=null){quantity.setError("Produkt już istnieje na liście");return;}}
-            if(has)item.put("g",q).put("have",stock);
+            if(has){item.put("g",q).put("have",stock);a.pantry.set(item,stock,null,shops.getSelectedItem().toString(),null);}
             item.put("shop",shops.getSelectedItem().toString());
             if(p>=0)item.put("price",p);else item.remove("price");
             JSONObject prices=prices();if(p>=0)prices.put(key(item),p);else prices.remove(key(item));a.prefs.edit().putString("shoppingPrices",prices.toString()).apply();
@@ -141,6 +141,7 @@ final class SmartShopping {
         if(unknown>0)summary.addView(text(unknown+" pozycji bez ceny",12,MUTED,false));
         summary.addView(text("Koszt potrzebnej ilości, nie całych opakowań.",12,MUTED,false));
         gap(host,8);
+        action(host,"Magazyn produktów i ceny sklepowe",()->a.pantry.open());
         action(host,"+ Dodaj produkt",()->edit(rows,new JSONObject(),true));
         action(host,"Z jadłospisu • "+a.day,()->importPlan(1));
         action(host,"Z jadłospisu • następne 7 dni",()->importPlan(7));
@@ -156,11 +157,11 @@ final class SmartShopping {
                 LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(5),dp(7),dp(8),dp(7));section.addView(row,new LinearLayout.LayoutParams(-1,-2));
                 CheckBox cb=new CheckBox(a);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));cb.setChecked(f.optBoolean("done"));cb.setContentDescription("Kupione: "+f.optString("name"));row.addView(cb,new LinearLayout.LayoutParams(dp(42),dp(48)));
                 LinearLayout col=column();row.addView(col,new LinearLayout.LayoutParams(0,-2,1));TextView n=text(f.optString("name"),15,TEXT,true);if(f.optBoolean("done"))n.setPaintFlags(n.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);col.addView(n);
-                String desc=measured(f)?"Kup "+num(needed(f))+" "+unit(f)+"  •  mam "+num(f.optDouble("have",0))+" "+unit(f):"Pozycja ręczna";
+                String desc=measured(f)?"Kup "+num(needed(f))+" "+unit(f)+"  •  mam "+num(a.pantry.available(f))+" "+unit(f):"Pozycja ręczna";
                 double c=lineCost(f);col.addView(text(desc,12,MUTED,false));col.addView(text(shop+(c>=0?"  •  "+money(c):"  •  brak ceny"),12,GREEN,false));
                 TextView edit=text("⋮",22,TEXT,true);edit.setGravity(Gravity.CENTER);edit.setContentDescription("Opcje produktu");row.addView(edit,new LinearLayout.LayoutParams(dp(42),dp(48)));
                 cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save(rows);}catch(Exception ignored){}});
-                col.setOnClickListener(v->edit(rows,f,false));edit.setOnClickListener(v->new AlertDialog.Builder(a).setItems(new String[]{"Edytuj ilość / zapas / cenę","Usuń z listy"},(dialog,which)->{if(which==0)edit(rows,f,false);else new AlertDialog.Builder(a).setMessage("Usunąć "+f.optString("name")+"?").setNegativeButton("Anuluj",null).setPositiveButton("Usuń",(dd,ww)->{rows.remove(index);save(rows);}).show();}).show());
+                col.setOnClickListener(v->edit(rows,f,false));edit.setOnClickListener(v->new AlertDialog.Builder(a).setItems(new String[]{"Edytuj ilość / zapas / cenę","Przyjmij zakup do magazynu","Usuń z listy"},(dialog,which)->{if(which==0)edit(rows,f,false);else if(which==1)a.pantry.receive(f,rows);else new AlertDialog.Builder(a).setMessage("Usunąć "+f.optString("name")+"?").setNegativeButton("Anuluj",null).setPositiveButton("Usuń",(dd,ww)->{rows.remove(index);save(rows);}).show();}).show());
             }
         }
         if(shown==0)host.addView(text("Nie ma pozycji w tym widoku.",15,MUTED,false));
