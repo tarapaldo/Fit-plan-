@@ -100,44 +100,20 @@ new E("Rower stacjonarny","Cardio","Kondycja • Nogi","Naturalny, równy oddech
  new AlertDialog.Builder(a).setTitle(e.n).setView(sc).setNegativeButton("Zamknij",null).show();}
  void section(LinearLayout l,String title,String content){TextView h=a.compact(title,15,0xffa3e86b,true);h.setPadding(0,a.dpSport(10),0,0);l.addView(h);l.addView(a.label(content,15));}
  static class Motion extends View{
- final E e;final Paint p=new Paint(3);boolean play=true;long last=0;float phase=0;
- final boolean mini;final android.graphics.Rect visible=new android.graphics.Rect();
+ final E e;final boolean mini;final Paint p=new Paint(3);
+ boolean play=true;long last=0;float phase=0;Bitmap sheet;boolean loaded=false;
+ java.util.concurrent.Future<?> pending;int generation=0;
  Motion(Context c,E e){this(c,e,false);}
- Motion(Context c,E e,boolean mini){super(c);this.e=e;this.mini=mini;setContentDescription("Animacja poglądowa: "+e.n);}
- boolean onScreen(){return isShown()&&getLocalVisibleRect(visible)&&!visible.isEmpty();}
- final android.view.ViewTreeObserver.OnScrollChangedListener scrollListener=()->{
-     if(onScreen()) postInvalidateOnAnimation();
- };
- @Override protected void onAttachedToWindow(){
-     super.onAttachedToWindow();
-     if(mini)getViewTreeObserver().addOnScrollChangedListener(scrollListener);
+ Motion(Context c,E e,boolean mini){super(c);this.e=e;this.mini=mini;setContentDescription("Podgląd ćwiczenia: "+e.n);}
+ @Override protected void onAttachedToWindow(){super.onAttachedToWindow();if(!loaded){final int token=++generation;pending=AnatomicalExerciseFrames.request(getContext(),e,mini,b->{if(token!=generation||!isAttachedToWindow())return;sheet=b;loaded=true;last=0;invalidate();});}}
+ @Override protected void onDetachedFromWindow(){generation++;if(pending!=null)pending.cancel(true);pending=null;sheet=null;loaded=false;last=0;super.onDetachedFromWindow();}
+ @Override protected void onWindowVisibilityChanged(int v){super.onWindowVisibilityChanged(v);last=0;if(v==VISIBLE&&!mini)invalidate();}
+ @Override protected void onDraw(Canvas c){super.onDraw(c);
+  if(sheet==null){c.drawColor(0xff172229);p.setColor(0xffbed2d3);p.setTextSize(12*getResources().getDisplayMetrics().scaledDensity);p.setTextAlign(Paint.Align.CENTER);c.drawText(loaded?"Brak animacji":"Ładowanie…",getWidth()/2f,getHeight()/2f,p);return;}
+  boolean moving=!mini&&play&&!e.n.equals("Deska na przedramionach")&&!e.n.equals("Deska przy ścianie");
+  long now=SystemClock.uptimeMillis();if(moving&&last!=0)phase=(phase+Math.min(now-last,100)/(float)FreeExerciseExpansion.durationMs(e.n))%1f;last=now;
+  AnatomicalExerciseFrames.draw(c,sheet,mini,phase,getWidth(),getHeight());
+  if(moving&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(50);
  }
- @Override protected void onDetachedFromWindow(){
-     if(mini && getViewTreeObserver().isAlive())getViewTreeObserver().removeOnScrollChangedListener(scrollListener);
-     super.onDetachedFromWindow();
- }
- @Override protected void onWindowVisibilityChanged(int visibility){super.onWindowVisibilityChanged(visibility);if(visibility==VISIBLE)invalidate();}
- void muscle(Canvas c,float x,float y,float X,float Y,float w,boolean hot){
- float dx=X-x,dy=Y-y,len=(float)Math.hypot(dx,dy);if(len<0.1f)return;
- c.save();c.translate(x,y);c.rotate((float)Math.toDegrees(Math.atan2(dy,dx)));
- int dark=hot?0xff822b22:0xff566268,light=hot?0xffffa06c:0xffdfe3e4,mid=hot?0xffdd4937:0xffaab4b8;
- p.setShader(new LinearGradient(0,-w/2,0,w/2,new int[]{dark,light,mid,dark},new float[]{0f,0.28f,0.65f,1f},Shader.TileMode.CLAMP));p.setStyle(Paint.Style.FILL);
- c.drawOval(-w*0.18f,-w/2,len+w*0.18f,w/2,p);p.setShader(null);
- p.setColor(hot?0x60ffe1c1:0x50ffffff);p.setStrokeWidth(0.7f);c.drawLine(len*0.13f,-w*0.14f,len*0.83f,-w*0.14f,p);c.restore();
- }
- void limb(Canvas c,float[] v,int i,int j,float w,boolean hot){muscle(c,v[2*i],v[2*i+1],v[2*j],v[2*j+1],w,hot);}
- boolean has(String name){return e.m.contains(name);}
- void line(Canvas c,float x,float y,float X,float Y,int color,float w){p.setColor(color);p.setStrokeWidth(w);p.setStrokeCap(Paint.Cap.ROUND);c.drawLine(x,y,X,Y,p);}
- void circle(Canvas c,float x,float y,float r,int color){p.setColor(color);c.drawCircle(x,y,r,p);}
- void rect(Canvas c,float x,float y,float X,float Y,int color){p.setColor(color);c.drawRect(x,y,X,Y,p);}
- void seg(Canvas c,float[] v,int i,int j,int color,float w){line(c,v[i*2],v[i*2+1],v[j*2],v[j*2+1],color,w);}
- @Override protected void onDraw(Canvas c){super.onDraw(c);if(mini&&!onScreen()){last=0;}long now=SystemClock.uptimeMillis();if(last!=0&&play)phase=(phase+Math.min(now-last,80)/(float)FreeExerciseExpansion.durationMs(e.n))%1f;last=now;if(AnatomicalExerciseFrames.draw(c,getContext(),e,phase,getWidth(),getHeight())){if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?50:900):33);return;}if(e.k.equals("cc0")){c.drawColor(0xff10191f);p.setColor(0xfff0f5f6);p.setTextSize(13*getResources().getDisplayMetrics().scaledDensity);p.setTextAlign(Paint.Align.CENTER);c.drawText("Brak animacji",getWidth()/2f,getHeight()/2f,p);p.setTextAlign(Paint.Align.LEFT);return;}float t=(float)((1-Math.cos(phase*2*Math.PI))/2);float[] v=new float[14];for(int i=0;i<14;i++)v[i]=e.s[i]+(e.t[i]-e.s[i])*t;
- c.drawColor(0xff10191f);float scale=Math.min(getWidth()/232f,getHeight()/202f);c.save();c.translate((getWidth()-232*scale)/2,(getHeight()-202*scale)/2);c.scale(scale,scale);c.translate(0,10);
- int metal=0xff667c86,skin=0xffb9c3c6,shirt=0xffaab4b8,shorts=0xff9aa6ab;
- line(c,17,176,215,176,metal,2);
- String k=e.k;
- boolean cyclic=k.equals("bike")||k.equals("elliptical")||k.equals("treadmill");
- ExerciseMotion2D.draw(c,e,t,phase);
- if(!mini){p.setColor(0xffa6e86a);p.setTextSize(8);c.drawText(cyclic?"RUCH CIĄGŁY":java.util.Arrays.equals(e.s,e.t)?"UTRZYMAJ POZYCJĘ":(t<0.5?"POZYCJA WYJŚCIOWA":"FAZA RUCHU"),18,190,p);}c.restore();if(play&&isAttachedToWindow()&&getWindowVisibility()==VISIBLE)postInvalidateDelayed(mini?(onScreen()?50:900):33);}
  }
 }
