@@ -170,6 +170,52 @@ def pose(p,k,t,name):
           'hand'+side:(wrist,hand),'upperleg'+side:(hp,knee),
           'lowerleg'+side:(knee,ankle),'foot'+side:(ankle,ankle+toe_direction)})
     return target
+# Experimental explicit 3D joint constraints for the two back exercises.
+def joint_length(name):
+    a,b=rest[name]
+    return float(np.linalg.norm(b-a))
+
+def two_link(root,end,l1,l2,pole):
+    delta=np.asarray(end)-root
+    d=float(np.linalg.norm(delta))
+    axis=unit(delta)
+    d=np.clip(d,abs(l1-l2)+.05,l1+l2-.05)
+    end=root+axis*d
+    side=unit(np.asarray(pole)-axis*np.dot(pole,axis))
+    along=(l1*l1-l2*l2+d*d)/(2*d)
+    elbow=root+axis*along+side*math.sqrt(max(0,l1*l1-along*along))
+    return elbow,end
+
+def constrained_back(target,k,t):
+    result=target.copy()
+    for side,sign in [('L',1),('R',-1)]:
+        ua,la,ha='upperarm'+side,'lowerarm'+side,'hand'+side
+        sh=target[ua][0]
+        l1,l2,lh=map(joint_length,(ua,la,ha))
+        if k=='rowbench':
+            if side=='L':
+                angle=math.radians(5+100*t)
+                el=sh+l1*np.array([-math.sin(angle),math.cos(angle),0])
+                wrist=el+np.array([0,l2,0])
+            else:
+                el,wrist=two_link(sh,np.array([170,125,-12]),l1,l2,[0,-1,-1])
+        else:
+            # One bar and constant hand spacing. Elbows descend in the lateral plane.
+            desired=np.array([122,19+49*t,sign*34])
+            wrist_goal=desired-np.array([0,-lh*.75,0])
+            el,wrist=two_link(sh,wrist_goal,l1,l2,[0,1,sign])
+        hand=wrist+unit(wrist-el)*lh
+        result.update({ua:(sh,el),la:(el,wrist),ha:(wrist,hand)})
+    if k=='rowbench':
+        side='R'
+        ul,ll,fo='upperleg'+side,'lowerleg'+side,'foot'+side
+        hip=result[ul][0]
+        l1,l2=map(joint_length,(ul,ll))
+        knee=hip+unit(np.array([23,29,0]))*l1
+        ankle=knee+np.array([-l2,0,0])
+        result.update({ul:(hip,knee),ll:(knee,ankle),fo:(ankle,ankle+np.array([0,5,0]))})
+    return result
+
 def colors(m,name,diagram=False):
     x,y,z=v.T
     pair=lambda key: W[:,names.index(key+'L')]+W[:,names.index(key+'R')]
@@ -229,7 +275,8 @@ void main(){
  if(athlete==1){
    color=mix(texture(sheet,UV.zw).rgb,texture(sheet,UV.xy).rgb,F);
    float lum=dot(color,vec3(.40,.45,.15));
-   color=mix(color,vec3(1.,.55,.085)*(.62+.7*lum),C.r*.90);
+   color=vec3(lum);
+   color=mix(color,vec3(.92,.10,.08)*(.62+.7*lum),C.r*.90);
    pixel=vec4(clamp(color*(.86+.25*diffuse)+spec*.22,0.,1.),1.);
  } else pixel=vec4(clamp(C*(.53+diffuse*.59+rim)+spec,0.,1.),1.);
 }
@@ -333,16 +380,35 @@ source=(ROOT/'app/src/main/java/pl/fitplan/app/ExerciseLibrary.java').read_text(
 pat=r'new E\("([^"]+)","([^"]+)","([^"]+)","(?:[^"\\]|\\.)*","([^"]+)",new float\[\]\{([^}]+)\},new float\[\]\{([^}]+)\}\)'
 ex=list(re.finditer(pat,source))
 assert len(ex)==source.count('new E("') and len(ex)>=48, len(ex)
+experimental=os.environ.get('FITPLAN_BACK_PREVIEW')=='1'
 for idx,e in enumerate(ex):
     name,gear,m,k,a,b=e.groups()
     only=os.environ.get('FITPLAN_EXERCISES')
     if only and str(idx) not in only.split(','): continue
     a=np.array([float(i.strip().rstrip('f')) for i in a.split(',')]);b=np.array([float(i.strip().rstrip('f')) for i in b.split(',')])
     C=colors(m,name)
-    muscle_map(colors(m,name,True)).save(OUT/f'map-{idx}.webp',lossless=True)
+    if not experimental: muscle_map(colors(m,name,True)).save(OUT/f'map-{idx}.webp',lossless=True)
     prog['camera'].value=(.48,-.877) if idx in (4,9,11,14,15,24,30,31,32,33,34,35,38,44,45,46) else (.93,-.368)
     if k=='wrist':
         prog['camera'].value=(.86,-.51)
+    if experimental:
+        assert k in ('rowbench','pulldown'), name
+        prog['camera'].value=(.88,.475) if k=='rowbench' else (.52,.854)
+        preview=ROOT/'app/src/main/assets/anatomical_exercises'
+        preview.mkdir(parents=True,exist_ok=True)
+        atlas=Image.new('RGB',(448*4,392*4),'white')
+        import unicodedata
+        slug=lambda s: re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',s.lower().replace('ł','l')).encode('ascii','ignore').decode()).strip('-')
+        for i in range(16):
+            t=(1-math.cos(2*math.pi*i/16))/2
+            target=constrained_back(pose(a,k,t,name),k,t)
+            pic=render(deform(target,True),C,weights_for(target,gear,k,name))
+            assert pic.getbbox() is not None, (name,i)
+            pic=pic.resize((448,392),Image.Resampling.LANCZOS)
+            atlas.paste(pic,((i%4)*448,(i//4)*392),pic)
+        atlas.save(preview/(slug(name)+'__'+slug(gear)+'.webp'),quality=92,method=4)
+        print('Preview: '+name,flush=True)
+        continue
     atlas=Image.new('RGBA',(width*5,height*4))
     for i in range(20):
         t=i/19
@@ -354,6 +420,7 @@ for idx,e in enumerate(ex):
         atlas.paste(pic,((i%5)*width,(i//5)*height))
     atlas.save(OUT/f'{idx}.webp',quality=94,method=3)
     print(f'{idx+1}/{len(ex)} {name}',flush=True)
+if experimental: raise SystemExit(0)
 (OUT/'LICENSE.txt').write_text('MakeHuman base mesh, rig and skin weights: CC0 1.0. Source: '+URL+'\nGenerated anatomical surface artwork, exercise poses and highlighting: FitPlan. Not a medically validated atlas.\n')
 
 # One small sheet supplies an immediate first frame while full animations decode.
