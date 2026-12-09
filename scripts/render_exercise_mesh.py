@@ -260,7 +260,7 @@ def colors(m,name,diagram=False):
     return np.repeat(hot,3,axis=1).astype('f4')
 ctx=moderngl.create_standalone_context(backend='egl')
 ctx.enable(moderngl.DEPTH_TEST)
-width,height=576,504
+width,height=1152,1008
 # Preserve the canvas coordinate system (232 x 202, translated down 10).
 prog=ctx.program(vertex_shader='''
 #version 330
@@ -411,13 +411,21 @@ for idx,e in enumerate(ex):
         atlas=Image.new('RGB',(448*4,392*4),'white')
         import unicodedata
         slug=lambda s: re.sub(r'[^a-z0-9]+','-',unicodedata.normalize('NFKD',s.lower().replace('ł','l')).encode('ascii','ignore').decode()).strip('-')
+        frames=[]
         for i in range(16):
             t=(1-math.cos(2*math.pi*i/16))/2
             target=constrained_back(pose(a,k,t,name),k,t)
             pic=render(deform(target, 'L' if k=='rowbench' else True),C,weights_for(target,gear,k,name))
             assert pic.getbbox() is not None, (name,i)
-            pic=pic.resize((448,392),Image.Resampling.LANCZOS)
-            atlas.paste(pic,((i%4)*448,(i//4)*392),pic)
+            frames.append(pic)
+        # One shared crop/scale for all frames avoids apparent body size changes.
+        boxes=[f.getbbox() for f in frames]
+        bounds=(max(0,min(q[0] for q in boxes)-6),max(0,min(q[1] for q in boxes)-6),
+                min(width,max(q[2] for q in boxes)+6),min(height,max(q[3] for q in boxes)+6))
+        for i,pic in enumerate(frames):
+            pic=pic.crop(bounds)
+            pic.thumbnail((432,376),Image.Resampling.LANCZOS)
+            atlas.paste(pic,((i%4)*448+(448-pic.width)//2,(i//4)*392+(392-pic.height)//2),pic)
         atlas.save(preview/(slug(name)+'__'+slug(gear)+'.webp'),quality=92,method=4)
         print('Preview: '+name,flush=True)
         continue
