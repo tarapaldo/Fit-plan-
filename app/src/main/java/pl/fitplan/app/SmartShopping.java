@@ -1,0 +1,169 @@
+package pl.fitplan.app;
+
+import android.app.*;
+import android.content.*;
+import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
+import android.view.*;
+import android.widget.*;
+import org.json.*;
+import java.util.*;
+
+final class SmartShopping {
+    final MainActivity a;
+    static final int PAPER=0xff1d292b, TEXT=0xffedf5ef, MUTED=0xffb8c9c0, GREEN=0xffa4ef83;
+    static final String[] STORES={"Do wyboru","Biedronka","Kaufland","Inny sklep"};
+    String filter="Wszystkie";
+    boolean hideDone=false;
+    SmartShopping(MainActivity a){this.a=a;}
+    int dp(int n){return a.dpSport(n);}
+    TextView text(String s,int size,int color,boolean bold){return a.compact(s,size,color,bold);}
+    GradientDrawable bg(int color,int radius){GradientDrawable b=new GradientDrawable();b.setColor(color);b.setCornerRadius(dp(radius));return b;}
+    LinearLayout column(){LinearLayout l=new LinearLayout(a);l.setOrientation(1);return l;}
+    void gap(LinearLayout l,int n){l.addView(new View(a),new LinearLayout.LayoutParams(1,dp(n)));}
+    void action(LinearLayout l,String title,Runnable run){TextView b=text(title,14,GREEN,true);b.setGravity(Gravity.CENTER);b.setBackground(bg(0xff30473a,12));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,dp(48));p.setMargins(0,dp(4),0,dp(4));l.addView(b,p);b.setOnClickListener(v->run.run());}
+    JSONArray read(){try{return new JSONArray(a.prefs.getString("shopping","[]"));}catch(Exception e){return new JSONArray();}}
+    JSONObject prices(){try{return new JSONObject(a.prefs.getString("shoppingPrices","{}"));}catch(Exception e){return new JSONObject();}}
+    void persist(JSONArray rows){a.prefs.edit().putString("shopping",rows.toString()).apply();}
+    void save(JSONArray rows){persist(rows);a.render();}
+    static String key(JSONObject f){return f.optString("name").trim().toLowerCase(Locale.ROOT)+"|"+f.optString("unit","g").toLowerCase(Locale.ROOT);}
+    static String num(double n){return java.math.BigDecimal.valueOf(Double.isFinite(n)?n:0).setScale(2,java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();}
+    static String money(double n){return String.format(new Locale("pl","PL"),"%.2f zł",n);}
+    static String unit(JSONObject f){return f.optString("unit","g");}
+    static boolean measured(JSONObject f){return f.has("g")||f.has("sources");}
+    static double amount(JSONObject f){
+        double q=Math.max(0,f.optDouble("g",0));JSONObject days=f.optJSONObject("sources");
+        if(days!=null){Iterator<String> it=days.keys();while(it.hasNext())q+=Math.max(0,days.optDouble(it.next(),0));}
+        return q;
+    }
+    static double needed(JSONObject f){return measured(f)?Math.max(0,amount(f)-Math.max(0,f.optDouble("have",0))):1;}
+    double price(JSONObject f){return f.optDouble("price",prices().optDouble(key(f),-1));}
+    static double cost(double quantity,String u,double rate){return rate*quantity/(u.equals("g")||u.equals("ml")?1000:1);}
+    double lineCost(JSONObject f){double rate=price(f);return rate>=0?cost(needed(f),measured(f)?unit(f):"szt.",rate):-1;}
+    double recipeCost(JSONArray foods,int portions){
+        JSONObject prices=prices();double sum=0;
+        for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f==null)continue;double rate=prices.optDouble(key(f),-1);if(rate<0)return -1;sum+=cost(f.optDouble("g",0)*portions,unit(f),rate);}
+        return sum;
+    }
+    static String category(String name){
+        String n=name.toLowerCase(Locale.ROOT);
+        if(n.contains("joy")||n.contains("lasagne")||n.contains("spaghetti bolognese")||n.contains("gotowe danie")||n.contains("tortellini"))return "Dania gotowe";
+        if(n.contains("ogórek konserw")||n.contains("oliwk")||n.contains("passat")||n.contains("pesto")||n.contains("odsączon")&&n.contains("fasol"))return "Spiżarnia";
+        if(n.contains("tuńczyk")||n.contains("makrel")||n.contains("łoso")||n.contains("kurczak")||n.contains("szynk")||n.contains("indyk")||n.contains("mięso")||n.contains("wędl"))return "Mięso i ryby";
+        if(n.contains("skyr")||n.contains("jogurt")||n.contains("serek")||n.contains("twaróg")||n.contains("mozzarell")||n.contains("mlek")||n.contains("jaj")||n.contains("pudding")||n.contains("burrat"))return "Nabiał i jajka";
+        if(n.contains("graham")||n.contains("bułk")||n.contains("chleb")||n.contains("tortilla"))return "Pieczywo";
+        if(n.contains("pomidor")||n.contains("papryk")||n.contains("banan")||n.contains("jabł")||n.contains("awokado")||n.contains("sałat")||n.contains("rukol")||n.contains("broku")||n.contains("ziemniak")||n.contains("warzyw")||n.contains("cebul")||n.contains("szpinak")||n.contains("ogórek")||n.contains("owoc"))return "Warzywa i owoce";
+        if(n.contains("ryż")||n.contains("makaron")||n.contains("kasz")||n.contains("płatk")||n.contains("oliw")||n.contains("orzech")||n.contains("fasol"))return "Spiżarnia";
+        if(n.contains("kawa")||n.contains("piwo")||n.contains("woda")||n.contains("energy"))return "Napoje";
+        return "Pozostałe";
+    }
+    JSONObject find(JSONArray rows,JSONObject f){
+        String k=key(f);
+        for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row!=null&&measured(row)&&key(row).equals(k))return row;}
+        return null;
+    }
+    JSONObject ensure(JSONArray rows,JSONObject f)throws JSONException{
+        JSONObject row=find(rows,f);if(row!=null)return row;
+        String shop=f.optString("store","").trim();
+        if(!shop.equalsIgnoreCase("Biedronka")&&!shop.equalsIgnoreCase("Kaufland"))shop="Do wyboru";
+        row=new JSONObject().put("name",f.optString("name")).put("unit",unit(f)).put("g",0).put("have",0).put("done",false).put("shop",shop);
+        double rate=prices().optDouble(key(row),-1);if(rate>=0)row.put("price",rate);
+        rows.put(row);return row;
+    }
+    JSONArray plan(String day){try{return new JSONArray(a.prefs.getString("food"+day,"[]"));}catch(Exception ex){return new JSONArray();}}
+    void importPlan(int count){
+        JSONArray rows=read();int found=0;
+        try{
+            java.time.LocalDate start=java.time.LocalDate.parse(a.day);
+            for(int offset=0;offset<count;offset++){
+                String date=start.plusDays(offset).toString();JSONArray foods=plan(date);
+                if(foods.length()==0)continue;found++;
+                Map<String,Double> before=new HashMap<>();
+                for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row==null)continue;JSONObject days=row.optJSONObject("sources");if(days!=null&&days.has(date)){before.put(key(row),days.optDouble(date,0));days.remove(date);}}
+                Map<String,Double> added=new HashMap<>();
+                for(int i=0;i<foods.length();i++){
+                    JSONObject f=foods.optJSONObject(i);if(f==null||f.optBoolean("done")||f.optString("meal").startsWith("Rezerwa")||f.optDouble("g",0)<=0)continue;
+                    JSONObject row=ensure(rows,f);JSONObject days=row.optJSONObject("sources");if(days==null){days=new JSONObject();row.put("sources",days);}
+                    double q=days.optDouble(date,0)+f.optDouble("g",0);days.put(date,q);added.put(key(row),q);
+                }
+                for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row==null||!measured(row))continue;String k=key(row);if(before.containsKey(k)||added.containsKey(k)){double old=before.getOrDefault(k,0.0),now=added.getOrDefault(k,0.0);if(now>old+0.001)row.put("done",false);}}
+            }
+            for(int i=rows.length()-1;i>=0;i--){JSONObject row=rows.optJSONObject(i);if(row!=null&&measured(row)&&amount(row)<=0&&!row.optBoolean("done")&&row.optDouble("have",0)<=0)rows.remove(i);}
+            if(found==0){Toast.makeText(a,"Brak zapisanych jadłospisów w wybranym okresie",Toast.LENGTH_LONG).show();return;}
+            save(rows);Toast.makeText(a,"Uwzględniono "+found+" z "+count+" dni z zapisanym planem",Toast.LENGTH_LONG).show();
+        }catch(Exception e){Toast.makeText(a,"Nie udało się odczytać jadłospisów",Toast.LENGTH_SHORT).show();}
+    }
+    void addRecipe(JSONArray foods,int portions){
+        JSONArray rows=read();
+        try{for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f==null||f.optDouble("g",0)<=0)continue;JSONObject row=ensure(rows,f);row.put("g",row.optDouble("g",0)+f.optDouble("g",0)*portions).put("done",false);}persist(rows);Toast.makeText(a,"Dodano składniki: "+portions+" porcji",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(a,"Nie udało się dodać składników",Toast.LENGTH_SHORT).show();}
+    }
+    EditText input(String hint,String value,boolean numeric){EditText e=new EditText(a);e.setHint(hint);e.setText(value);e.setSingleLine(true);if(numeric)e.setInputType(android.text.InputType.TYPE_CLASS_NUMBER|android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);return e;}
+    double parse(EditText e,double fallback){String s=e.getText().toString().trim();if(s.isEmpty())return fallback;double n=Double.parseDouble(s.replace(',','.'));if(!Double.isFinite(n)||n<0)throw new IllegalArgumentException();return n;}
+    void edit(JSONArray rows,JSONObject item,boolean fresh){
+        LinearLayout l=column();l.setPadding(dp(18),dp(8),dp(18),dp(8));
+        EditText name=input("Nazwa produktu",item.optString("name"),false);l.addView(name);
+        if(!fresh)name.setEnabled(false);
+        boolean has=measured(item)||fresh;boolean planned=item.optJSONObject("sources")!=null&&item.optJSONObject("sources").length()>0;
+        EditText quantity=input("Ilość dodatkowa",has?num(item.optDouble("g",fresh?1:0)):"",true);
+        Spinner units=new Spinner(a);String[] unitList={"g","ml","szt."};units.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,unitList));units.setSelection(unit(item).equals("ml")?1:unit(item).equals("szt.")||fresh?2:0);units.setEnabled(fresh);
+        if(has){l.addView(text(planned?"Dodatkowa ilość (poza jadłospisem)":"Potrzebna ilość",13,TEXT,false));l.addView(quantity);l.addView(units);}
+        EditText have=input("Mam już",num(item.optDouble("have",0)),true);
+        if(has){l.addView(text("Mam w domu (w tej samej jednostce)",13,TEXT,false));l.addView(have);}
+        Spinner shops=new Spinner(a);shops.setAdapter(new ArrayAdapter<String>(a,android.R.layout.simple_spinner_dropdown_item,STORES));int si=Arrays.asList(STORES).indexOf(item.optString("shop","Do wyboru"));shops.setSelection(Math.max(0,si));l.addView(shops);
+        double old=price(item);EditText rate=input("Cena (opcjonalna)",old>=0?num(old):"",true);l.addView(text("Cena za 1 kg / 1 l / 1 szt. (zł)",13,TEXT,false));l.addView(rate);
+        ScrollView scroll=new ScrollView(a);scroll.addView(l);
+        AlertDialog dialog=new AlertDialog.Builder(a).setTitle(fresh?"Dodaj produkt":"Edytuj zakup").setView(scroll).setNegativeButton("Anuluj",null).setPositiveButton("Zapisz",null).create();dialog.show();
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v->{try{
+            String n=name.getText().toString().trim();if(n.isEmpty())throw new IllegalArgumentException();
+            double q=has?parse(quantity,0):0,stock=has?parse(have,0):0,p=parse(rate,-1);
+            if(fresh){item.put("name",n).put("unit",units.getSelectedItem().toString()).put("done",false);JSONObject existing=find(rows,item);if(existing!=null){quantity.setError("Produkt już istnieje na liście");return;}}
+            if(has)item.put("g",q).put("have",stock);
+            item.put("shop",shops.getSelectedItem().toString());
+            if(p>=0)item.put("price",p);else item.remove("price");
+            JSONObject prices=prices();if(p>=0)prices.put(key(item),p);else prices.remove(key(item));a.prefs.edit().putString("shoppingPrices",prices.toString()).apply();
+            if(fresh)rows.put(item);dialog.dismiss();save(rows);
+        }catch(Exception ex){quantity.setError("Sprawdź ilość i cenę");Toast.makeText(a,"Wpisz poprawną nazwę i liczby",Toast.LENGTH_SHORT).show();}});
+    }
+    void share(JSONArray rows){
+        StringBuilder s=new StringBuilder("Lista zakupów FitPlan\n");
+        for(String store:STORES){boolean heading=false;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null||f.optBoolean("done")||needed(f)<=0||!store.equals(f.optString("shop","Do wyboru")))continue;if(!heading){s.append("\n").append(store).append("\n");heading=true;}s.append("• ").append(f.optString("name"));if(measured(f))s.append(" — ").append(num(needed(f))).append(" ").append(unit(f));s.append("\n");}}
+        Intent intent=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s.toString());a.startActivity(Intent.createChooser(intent,"Udostępnij listę zakupów"));
+    }
+    void render(LinearLayout host){
+        JSONArray rows=read();host.setPadding(dp(6),dp(8),dp(6),dp(10));
+        host.addView(text("Lista zakupów",25,TEXT,true));
+        double known=0;int left=0,done=0,unknown=0;
+        for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null)continue;if(f.optBoolean("done")||needed(f)<=0){done++;continue;}left++;double c=lineCost(f);if(c<0)unknown++;else known+=c;}
+        LinearLayout summary=column();summary.setPadding(dp(14),dp(12),dp(14),dp(12));summary.setBackground(bg(0xff294536,18));host.addView(summary);
+        summary.addView(text(left+" do kupienia  •  "+done+" kupione / mam",17,TEXT,true));
+        summary.addView(text(unknown==left&&left>0?"Uzupełnij ceny, aby policzyć koszt":(unknown>0?"Znany koszt: ":"Szacowany koszt: ")+money(known),21,GREEN,true));
+        if(unknown>0)summary.addView(text(unknown+" pozycji bez ceny",12,MUTED,false));
+        summary.addView(text("Koszt potrzebnej ilości, nie całych opakowań.",12,MUTED,false));
+        gap(host,8);
+        action(host,"+ Dodaj produkt",()->edit(rows,new JSONObject(),true));
+        action(host,"Z jadłospisu • "+a.day,()->importPlan(1));
+        action(host,"Z jadłospisu • następne 7 dni",()->importPlan(7));
+        action(host,"Udostępnij listę",()->share(rows));
+        gap(host,6);
+        HorizontalScrollView hs=new HorizontalScrollView(a);hs.setHorizontalScrollBarEnabled(false);LinearLayout tabs=new LinearLayout(a);hs.addView(tabs);host.addView(hs);
+        for(String shop:new String[]{"Wszystkie","Biedronka","Kaufland","Do wyboru","Inny sklep"}){TextView chip=text(shop,13,shop.equals(filter)?Color.BLACK:TEXT,true);chip.setPadding(dp(12),dp(12),dp(12),dp(12));chip.setBackground(bg(shop.equals(filter)?GREEN:PAPER,14));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(4);tabs.addView(chip,p);chip.setOnClickListener(v->{filter=shop;a.render();});}
+        CheckBox hide=new CheckBox(a);hide.setText("Ukryj kupione i posiadane");hide.setTextColor(TEXT);hide.setChecked(hideDone);host.addView(hide);hide.setOnCheckedChangeListener((v,on)->{hideDone=on;a.render();});
+        String[] cats={"Warzywa i owoce","Pieczywo","Nabiał i jajka","Mięso i ryby","Spiżarnia","Dania gotowe","Napoje","Pozostałe"};int shown=0;
+        for(String cat:cats){LinearLayout section=null;
+            for(int i=0;i<rows.length();i++){final int index=i;JSONObject f=rows.optJSONObject(i);if(f==null||!cat.equals(category(f.optString("name"))))continue;String shop=f.optString("shop","Do wyboru");if(!filter.equals("Wszystkie")&&!shop.equals(filter))continue;if(hideDone&&(f.optBoolean("done")||needed(f)<=0))continue;
+                if(section==null){gap(host,10);host.addView(text(cat,17,GREEN,true));section=column();section.setBackground(bg(PAPER,14));host.addView(section);}shown++;
+                LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(dp(5),dp(7),dp(8),dp(7));section.addView(row,new LinearLayout.LayoutParams(-1,-2));
+                CheckBox cb=new CheckBox(a);cb.setButtonTintList(android.content.res.ColorStateList.valueOf(GREEN));cb.setChecked(f.optBoolean("done"));cb.setContentDescription("Kupione: "+f.optString("name"));row.addView(cb,new LinearLayout.LayoutParams(dp(42),dp(48)));
+                LinearLayout col=column();row.addView(col,new LinearLayout.LayoutParams(0,-2,1));TextView n=text(f.optString("name"),15,TEXT,true);if(f.optBoolean("done"))n.setPaintFlags(n.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);col.addView(n);
+                String desc=measured(f)?"Kup "+num(needed(f))+" "+unit(f)+"  •  mam "+num(f.optDouble("have",0))+" "+unit(f):"Pozycja ręczna";
+                double c=lineCost(f);col.addView(text(desc,12,MUTED,false));col.addView(text(shop+(c>=0?"  •  "+money(c):"  •  brak ceny"),12,GREEN,false));
+                TextView edit=text("⋮",22,TEXT,true);edit.setGravity(Gravity.CENTER);edit.setContentDescription("Opcje produktu");row.addView(edit,new LinearLayout.LayoutParams(dp(42),dp(48)));
+                cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save(rows);}catch(Exception ignored){}});
+                col.setOnClickListener(v->edit(rows,f,false));edit.setOnClickListener(v->new AlertDialog.Builder(a).setItems(new String[]{"Edytuj ilość / zapas / cenę","Usuń z listy"},(dialog,which)->{if(which==0)edit(rows,f,false);else new AlertDialog.Builder(a).setMessage("Usunąć "+f.optString("name")+"?").setNegativeButton("Anuluj",null).setPositiveButton("Usuń",(dd,ww)->{rows.remove(index);save(rows);}).show();}).show());
+            }
+        }
+        if(shown==0)host.addView(text("Nie ma pozycji w tym widoku.",15,MUTED,false));
+        action(host,"Usuń kupione",()->new AlertDialog.Builder(a).setMessage("Usunąć oznaczone jako kupione produkty?").setNegativeButton("Anuluj",null).setPositiveButton("Usuń",(d,w)->{for(int i=rows.length()-1;i>=0;i--){JSONObject f=rows.optJSONObject(i);if(f!=null&&f.optBoolean("done"))rows.remove(i);}save(rows);}).show());
+    }
+}

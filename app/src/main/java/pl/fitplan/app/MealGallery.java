@@ -105,7 +105,7 @@ final class MealGallery {
         bg.setCornerRadius(dp(20));header.setBackground(bg);
         header.addView(txt("FitPlan",14,0xffd9f5c2,true));
         header.addView(txt("Cześć Łukasz",25,Color.WHITE,true));
-        header.addView(txt("Baza posiłków",18,Color.WHITE,true));
+        header.addView(txt("Książka kucharska",18,Color.WHITE,true));
         header.addView(txt("Wysokobiałkowe • Redukcja",12,0xffe7f2db,false));
         return header;
     }
@@ -232,9 +232,10 @@ final class MealGallery {
         TextView amount=txt(value,16,INK,true);amount.setGravity(Gravity.CENTER);tile.addView(amount);
         TextView label=txt(name,11,MUTED,false);label.setGravity(Gravity.CENTER);tile.addView(label);
     }
-    void details(JSONObject t){
+    void details(JSONObject t){details(t,1);}
+    void details(JSONObject t,int portions){
         JSONArray foods=t.optJSONArray("foods");if(foods==null||foods.length()==0)return;
-        double[] v=a.templateTotals(foods);
+        double[] v=a.templateTotals(foods);for(int i=0;i<v.length;i++)v[i]*=portions;
         Dialog dialog=new Dialog(a);dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         LinearLayout shell=new LinearLayout(a);shell.setOrientation(1);shell.setBackground(rounded(Color.WHITE,24));shell.setClipToOutline(true);
         LinearLayout top=new LinearLayout(a);top.setGravity(Gravity.CENTER_VERTICAL);top.setPadding(dp(18),dp(12),dp(12),dp(8));
@@ -248,6 +249,8 @@ final class MealGallery {
         space(content,8);
         String category=t.optString("category");if(t.optBoolean("work"))category="Do pracy";
         if(!category.isEmpty()){TextView subtitle=txt(category,13,MUTED,false);content.addView(subtitle);space(content,12);}
+        int minutes=t.optInt("minutes",0);String difficulty=t.optString("difficulty");
+        if(minutes>0){content.addView(txt("◷  około "+minutes+" min  •  "+difficulty,14,GREEN,true));space(content,12);}
         Bitmap b=sharpPhoto(photoId(t),640);
         if(b!=null){
             ImageView image=new ImageView(a);image.setImageBitmap(b);image.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -256,20 +259,35 @@ final class MealGallery {
         }
         LinearLayout calories=new LinearLayout(a);calories.setGravity(Gravity.CENTER_VERTICAL);calories.setPadding(dp(14),dp(12),dp(14),dp(12));calories.setBackground(rounded(0xffe3eedb,16));
         calories.addView(txt(String.format(Locale.US,"%.0f kcal",v[0]),26,GREEN,true),new LinearLayout.LayoutParams(0,-2,1));
-        calories.addView(txt("Cała porcja",13,MUTED,false));content.addView(calories);
+        calories.addView(txt(portions==1?"1 porcja":portions+" porcje",13,MUTED,false));content.addView(calories);
         space(content,8);
         LinearLayout macros=new LinearLayout(a);content.addView(macros,new LinearLayout.LayoutParams(-1,-2));
         macro(macros,"Białko",String.format(Locale.US,"%.1f g",v[1]));macro(macros,"Węglowodany",String.format(Locale.US,"%.1f g",v[2]));macro(macros,"Tłuszcze",String.format(Locale.US,"%.1f g",v[3]));
-        space(content,22);content.addView(txt("Składniki",19,INK,true));space(content,6);
+        space(content,16);
+        LinearLayout portionRow=new LinearLayout(a);portionRow.setGravity(Gravity.CENTER_VERTICAL);
+        portionRow.addView(txt("Liczba porcji",16,INK,true),new LinearLayout.LayoutParams(0,-2,1));
+        TextView minus=chip("−",false),plus=chip("+",true);minus.setContentDescription("Mniej porcji");plus.setContentDescription("Więcej porcji");
+        portionRow.addView(minus,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        TextView count=txt(String.valueOf(portions),19,INK,true);count.setGravity(Gravity.CENTER);portionRow.addView(count,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        portionRow.addView(plus,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        minus.setEnabled(portions>1);minus.setAlpha(portions>1?1f:.4f);plus.setEnabled(portions<8);plus.setAlpha(portions<8?1f:.4f);
+        minus.setOnClickListener(w->{if(portions>1){dialog.dismiss();details(t,portions-1);}});plus.setOnClickListener(w->{if(portions<8){dialog.dismiss();details(t,portions+1);}});content.addView(portionRow);
+        double cost=a.smartShopping.recipeCost(foods,portions);
+        content.addView(txt(cost>=0?"Szacunkowy koszt składników: "+SmartShopping.money(cost):"Koszt: uzupełnij ceny składników w zakupach",13,MUTED,false));
+        space(content,8);content.addView(txt("Składniki",19,INK,true));space(content,6);
         for(int i=0;i<foods.length();i++){
             JSONObject f=foods.optJSONObject(i);if(f==null)continue;
             LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.CENTER_VERTICAL);row.setPadding(0,dp(11),0,dp(11));
             TextView name=txt(f.optString("name"),15,INK,false);row.addView(name,new LinearLayout.LayoutParams(0,-2,1));
-            TextView amount=txt(a.amountLabel(f),14,GREEN,true);amount.setPadding(dp(10),0,0,0);row.addView(amount,new LinearLayout.LayoutParams(-2,-2));
+            TextView amount=txt(SmartShopping.num(f.optDouble("g",0)*portions)+" "+f.optString("unit","g"),14,GREEN,true);amount.setPadding(dp(10),0,0,0);row.addView(amount,new LinearLayout.LayoutParams(-2,-2));
             content.addView(row);rule(content);
         }
         String prep=t.optString("prep").trim();
-        if(!prep.isEmpty()){space(content,22);content.addView(txt("Przygotowanie",19,INK,true));space(content,8);TextView instructions=txt(prep,15,INK,false);instructions.setLineSpacing(dp(4),1f);content.addView(instructions);}
+        JSONArray steps=t.optJSONArray("steps");
+        if(steps!=null&&steps.length()>0){
+            space(content,22);content.addView(txt("Przygotowanie krok po kroku",19,INK,true));space(content,8);
+            for(int i=0;i<steps.length();i++){LinearLayout row=new LinearLayout(a);row.setGravity(Gravity.TOP);TextView number=txt(String.valueOf(i+1),15,Color.WHITE,true);number.setGravity(Gravity.CENTER);number.setBackground(rounded(GREEN,12));row.addView(number,new LinearLayout.LayoutParams(dp(32),dp(32)));TextView instructions=txt(steps.optString(i),15,INK,false);instructions.setPadding(dp(10),0,0,dp(12));instructions.setLineSpacing(dp(3),1f);row.addView(instructions,new LinearLayout.LayoutParams(0,-2,1));content.addView(row);}
+        }else if(!prep.isEmpty()){space(content,22);content.addView(txt("Przygotowanie",19,INK,true));space(content,8);TextView instructions=txt(prep,15,INK,false);instructions.setLineSpacing(dp(4),1f);content.addView(instructions);}
         space(content,18);content.addView(txt(b!=null?"Zdjęcie ilustracyjne. Wartości odżywcze orientacyjne.":"Wartości odżywcze orientacyjne.",12,MUTED,false));
         if(b!=null){
             JSONObject c=credit(photoId(t));
@@ -284,7 +302,8 @@ final class MealGallery {
         }
         LinearLayout footer=new LinearLayout(a);footer.setOrientation(1);footer.setPadding(dp(18),dp(10),dp(18),dp(16));rule(shell);
         TextView swap=txt("⇄  Zamień posiłek",16,Color.WHITE,true);swap.setGravity(Gravity.CENTER);swap.setBackground(rounded(GREEN,16));
-        footer.addView(swap,new LinearLayout.LayoutParams(-1,dp(52)));swap.setOnClickListener(w->{dialog.dismiss();choose(t);});shell.addView(footer);
+        TextView shop=txt("+  Dodaj składniki do zakupów",15,GREEN,true);shop.setGravity(Gravity.CENTER);shop.setBackground(rounded(0xffe6eee0,14));footer.addView(shop,new LinearLayout.LayoutParams(-1,dp(48)));shop.setOnClickListener(w->a.smartShopping.addRecipe(foods,portions));space(footer,6);
+        footer.addView(swap,new LinearLayout.LayoutParams(-1,dp(52)));swap.setText("⇄  Zamień posiłek (1 porcja)");swap.setOnClickListener(w->{dialog.dismiss();choose(t);});shell.addView(footer);
         dialog.setContentView(shell);dialog.show();
         Window window=dialog.getWindow();
         if(window!=null){
