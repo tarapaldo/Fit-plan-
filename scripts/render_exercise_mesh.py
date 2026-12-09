@@ -260,7 +260,7 @@ def colors(m,name,diagram=False):
     return np.repeat(hot,3,axis=1).astype('f4')
 ctx=moderngl.create_standalone_context(backend='egl')
 ctx.enable(moderngl.DEPTH_TEST)
-width,height=1152,1008
+width,height=(1152,1008) if os.environ.get('FITPLAN_BACK_PREVIEW')=='1' else (576,504)
 # Preserve the canvas coordinate system (232 x 202, translated down 10).
 prog=ctx.program(vertex_shader='''
 #version 330
