@@ -1,0 +1,69 @@
+name: Import CC0 exercise atlas
+on:
+  push:
+    branches: [anatomical-animation-atlas]
+    paths: ['.github/workflows/import-free-exercises.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.ref == 'refs/heads/anatomical-animation-atlas'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: anatomical-animation-atlas
+      - uses: actions/checkout@v4
+        with:
+          repository: namnq/workout-free-videos
+          ref: c47c87fb7e0ddd273ecf3065bd591e2614c72afa
+          path: cc0-source
+          persist-credentials: false
+      - name: Install video tools
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Validate source and convert clips to offline sprite sheets
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess
+          source=pathlib.Path('cc0-source')
+          out=pathlib.Path('app/src/main/assets/anatomical_exercises')
+          out.mkdir(parents=True,exist_ok=True)
+          rows=json.loads((source/'data/exercises.json').read_text())
+          records={x['slug']:x for x in rows}
+          mapping={"wyciskanie-hantli-lezac__hantle":"dumbbell-bench-press","przysiad-ze-sztanga__sztanga":"barbell-back-squat","wioslowanie-siedzac__wyciag":"seated-cable-row","sciaganie-drazka-gornego__wyciag":"lat-pull-down","podciaganie-na-drazku-nachwytem__drazek":"wide-grip-pull-up","uginanie-ramion-ze-sztanga__sztanga":"standing-barbell-curl","unoszenie-hantli-bokiem__hantle":"dumbbell-lateral-raise","szrugsy-z-hantlami__hantle":"dumbbell-shrug","wyciskanie-zolnierskie__sztanga":"military-press","wioslowanie-sztanga-w-opadzie__sztanga":"bent-over-row","wypychanie-nog-na-suwnicy__maszyny":"leg-press","uginanie-nog-siedzac-na-maszynie__maszyny":"seated-leg-curl","wspiecia-na-palce-siedzac__maszyny":"seated-calf-raise"}
+          manifest=[]
+          for target, slug in mapping.items():
+              record=records[slug]
+              video=source/record['video']['path']
+              digest=hashlib.sha256(video.read_bytes()).hexdigest()
+              assert digest==record['video']['sha256'], slug
+              dst=out/(target+'.webp')
+              if dst.exists():
+                  print('Preserving existing asset',dst)
+                  continue
+              duration=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',str(video)]))
+              assert duration>0
+              vf=f'fps={16/duration:.9f},scale=384:216:force_original_aspect_ratio=decrease,pad=384:216:(ow-iw)/2:(oh-ih)/2:white,setsar=1,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=16,tile=4x4'
+              subprocess.run(['ffmpeg','-v','error','-y','-i',str(video),'-vf',vf,'-frames:v','1','-c:v','libwebp','-quality','88',str(dst)],check=True)
+              size=subprocess.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=width,height','-of','csv=p=0',str(dst)]).decode().strip()
+              assert size=='1536,864', (dst,size)
+              manifest.append({'asset':dst.name,'source':slug,'source_sha256':digest,'duration':duration})
+              print('Converted',dst)
+          (out/'CC0-source.json').write_text(json.dumps({'repository':'https://github.com/namnq/workout-free-videos','revision':'c47c87fb7e0ddd273ecf3065bd591e2614c72afa','license':'CC0-1.0','imported':manifest},indent=2))
+          (out/'CC0-LICENSE.txt').write_bytes((source/'LICENSE').read_bytes())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FitPlan-CC0-offline-atlas
+          path: app/src/main/assets/anatomical_exercises/
+          if-no-files-found: error
+      - name: Commit only atlas assets on isolated branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app/src/main/assets/anatomical_exercises/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Import verified-source CC0 exercise frame sheets"
+          git push origin HEAD:anatomical-animation-atlas
