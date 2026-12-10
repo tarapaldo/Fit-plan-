@@ -353,6 +353,8 @@ final class SmartShopping {
     JSONArray plan(String day){try{return new JSONArray(a.prefs.getString("food"+day,"[]"));}catch(Exception ex){return new JSONArray();}}
     void importPlan(int count){
         JSONArray rows=read();int found=0;
+        final String destination=filter.equals("Wszystkie")?null:filter;
+        final Set<String> imported=new HashSet<>();
         try{
             java.time.LocalDate start=java.time.LocalDate.parse(a.day);
             for(int offset=0;offset<count;offset++){
@@ -364,13 +366,25 @@ final class SmartShopping {
                 for(int i=0;i<foods.length();i++){
                     JSONObject f=foods.optJSONObject(i);if(f==null||f.optBoolean("done")||f.optString("meal").startsWith("Rezerwa")||f.optDouble("g",0)<=0)continue;
                     JSONObject row=ensure(rows,f);JSONObject days=row.optJSONObject("sources");if(days==null){days=new JSONObject();row.put("sources",days);}
-                    double q=days.optDouble(date,0)+f.optDouble("g",0);days.put(date,q);added.put(key(row),q);
+                    double q=days.optDouble(date,0)+f.optDouble("g",0);days.put(date,q);added.put(key(row),q);imported.add(key(row));
                 }
                 for(int i=0;i<rows.length();i++){JSONObject row=rows.optJSONObject(i);if(row==null||!measured(row))continue;String k=key(row);if(before.containsKey(k)||added.containsKey(k)){double old=before.getOrDefault(k,0.0),now=added.getOrDefault(k,0.0);if(now>old+0.001)row.put("done",false);}}
             }
             for(int i=rows.length()-1;i>=0;i--){JSONObject row=rows.optJSONObject(i);if(row!=null&&measured(row)&&amount(row)<=0&&!row.optBoolean("done")&&row.optDouble("have",0)<=0)rows.remove(i);}
             if(found==0){Toast.makeText(a,"Brak zapisanych jadłospisów w wybranym okresie",Toast.LENGTH_LONG).show();return;}
-            save(rows);Toast.makeText(a,"Uwzględniono "+found+" z "+count+" dni z zapisanym planem",Toast.LENGTH_LONG).show();
+            int visible=0,neededCount=0;
+            for(int i=0;i<rows.length();i++){
+                JSONObject row=rows.optJSONObject(i);
+                if(row==null||!imported.contains(key(row))||row.optBoolean("done"))continue;
+                if(destination!=null)row.put("shop",destination);
+                if(needed(row)>0)neededCount++;
+                if(!hideDone||needed(row)>0)visible++;
+            }
+            save(rows);
+            String message="Uwzględniono "+found+" z "+count+" dni • "+neededCount+" produktów do kupienia";
+            if(destination!=null)message+=" • "+destination;
+            if(visible==0)message+=". Brak nowych widocznych pozycji (kupione, w magazynie lub brak niezjedzonych składników).";
+            Toast.makeText(a,message,Toast.LENGTH_LONG).show();
         }catch(Exception e){Toast.makeText(a,"Nie udało się odczytać jadłospisów",Toast.LENGTH_SHORT).show();}
     }
     void addRecipe(JSONArray foods,int portions){
@@ -439,8 +453,9 @@ final class SmartShopping {
         if(pricesLoading)host.addView(text("Pobieranie cen według nazw, kategorii i kodów EAN…",12,MUTED,false));
         action(host,"Magazyn produktów i ceny sklepowe",()->a.pantry.open());
         action(host,"+ Dodaj produkt",()->edit(rows,new JSONObject(),true));
-        action(host,"Z jadłospisu • "+a.day,()->importPlan(1));
-        action(host,"Z jadłospisu • następne 7 dni",()->importPlan(7));
+        String importDestination=filter.equals("Wszystkie")?"":" → "+filter;
+        action(host,"Z jadłospisu • "+a.day+importDestination,()->importPlan(1));
+        action(host,"Z jadłospisu • następne 7 dni"+importDestination,()->importPlan(7));
         action(host,"Udostępnij listę",()->share(rows));
         gap(host,6);
         HorizontalScrollView hs=new HorizontalScrollView(a);hs.setHorizontalScrollBarEnabled(false);LinearLayout tabs=new LinearLayout(a);hs.addView(tabs);host.addView(hs);
