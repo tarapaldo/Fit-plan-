@@ -53,18 +53,95 @@ final class SmartShopping {
             if(n.contains(" mleko "))return 4.0;
             if(n.contains(" oliwa "))return 40.0;
             if(n.contains(" woda "))return 1.5;
+            if(n.contains(" sok "))return 6.0;
+            if(n.contains(" energy ")||n.contains(" napoj "))return 8.0;
+            if(n.contains(" piwo "))return 7.0;
+            if(n.contains(" kefir ")||n.contains(" maslank"))return 5.0;
             return -1;
         }
-        if(u.equals("szt.")){
-            if(n.contains(" jajko ")||n.contains(" jajka ")||n.contains(" jaja "))return 1.0;
-            if(n.contains(" awokado "))return 5.0;
-            if(n.contains(" bulka "))return 1.0;
-            return -1;
-        }
-        if(!u.equals("g"))return -1;
-        String[] terms={"pomidor","papryk","ogorek konserw","ogorek","banan","jabl","awokado","ziemniak","cebul","brokul","rukol","salat","szpinak","mozzarell","burrat","skyr","serek wiejski","twarog","jogurt","mleko","tortellini","hummus","pesto","piers z kurczaka","filet z kurczaka","szynk","losos","tunczyk","makrel","ryz","makaron","kasz","platki","oliwki","orzech","passat","chleb","bulka","tortilla"};
-        double[] rates={12,15,12,10,7,5,24,3,4,12,55,18,30,30,65,20,16,24,12,4,40,25,65,25,25,40,65,45,30,9,10,10,9,35,55,8,12,13,20};
-        for(int i=0;i<terms.length;i++)if(n.contains(" "+terms[i]))return rates[i];
+        if(u.equals("szt.")&&(n.contains(" jajko ")||n.contains(" jajka ")||n.contains(" jaja ")))return 1.0;
+        if(n.contains(" awokado "))return u.equals("g")?24.0:u.equals("szt.")?5.0:-1;
+        // Offline reference estimates only; pieces mean a typical unit or retail package.
+        if(n.contains(" ser zolty"))return u.equals("g")?30.0:u.equals("szt.")?7.5: -1;
+        if(n.contains(" sera zoltego"))return u.equals("g")?30.0:u.equals("szt.")?7.5: -1;
+        if(n.contains(" ser w plastrach"))return u.equals("g")?30.0:u.equals("szt.")?7.5: -1;
+        if(n.contains(" goud"))return u.equals("g")?30.0:u.equals("szt.")?7.5: -1;
+        if(n.contains(" edam"))return u.equals("g")?30.0:u.equals("szt.")?7.5: -1;
+        if(n.contains(" cheddar"))return u.equals("g")?45.0:u.equals("szt.")?9: -1;
+        if(n.contains(" maasdamer"))return u.equals("g")?35.0:u.equals("szt.")?8: -1;
+        if(n.contains(" ser feta"))return u.equals("g")?40.0:u.equals("szt.")?8: -1;
+        if(n.contains(" ser topion"))return u.equals("g")?40.0:u.equals("szt.")?4: -1;
+        if(n.contains(" maslo"))return u.equals("g")?40.0:u.equals("szt.")?8: -1;
+        if(n.contains(" smietan"))return u.equals("g")?20.0:u.equals("szt.")?4: -1;
+        if(n.contains(" kefir"))return u.equals("g")?7.0:u.equals("szt.")?4: -1;
+        if(n.contains(" maslank"))return u.equals("g")?6.0:u.equals("szt.")?4: -1;
+        if(n.contains(" serek wiejski"))return u.equals("g")?16.0:u.equals("szt.")?3.5: -1;
+        if(n.contains(" mozzarell"))return u.equals("g")?30.0:u.equals("szt.")?4.5: -1;
+        if(n.contains(" burrat"))return u.equals("g")?65.0:u.equals("szt.")?8: -1;
+        if(n.contains(" skyr"))return u.equals("g")?20.0:u.equals("szt.")?3.5: -1;
+        if(n.contains(" jogurt"))return u.equals("g")?16.0:u.equals("szt.")?3: -1;
+        if(n.contains(" twarog"))return u.equals("g")?24.0:u.equals("szt.")?5: -1;
+        if(n.contains(" mleko"))return u.equals("g")?4.0:u.equals("szt.")?4: -1;
+        if(n.contains(" tortellini"))return u.equals("g")?40.0:u.equals("szt.")?12: -1;
+        if(n.contains(" hummus"))return u.equals("g")?25.0:u.equals("szt.")?5: -1;
+        if(n.contains(" pesto"))return u.equals("g")?65.0:u.equals("szt.")?7: -1;
+        if(n.contains(" ogorek konserw"))return u.equals("g")?12.0:u.equals("szt.")?9: -1;
+        if(n.contains(" pomidor"))return u.equals("g")?12.0:u.equals("szt.")?2: -1;
+        if(n.contains(" papryk"))return u.equals("g")?15.0:u.equals("szt.")?3: -1;
+        if(n.contains(" ogorek"))return u.equals("g")?10.0:u.equals("szt.")?3: -1;
+        if(n.contains(" banan"))return u.equals("g")?7.0:u.equals("szt.")?1.5: -1;
+        if(n.contains(" jabl"))return u.equals("g")?5.0:u.equals("szt.")?1.5: -1;
+        if(n.contains(" ziemniak"))return u.equals("g")?3.0:u.equals("szt.")?1: -1;
+        if(n.contains(" cebul"))return u.equals("g")?4.0:u.equals("szt.")?1: -1;
+        if(n.contains(" brokul"))return u.equals("g")?12.0:u.equals("szt.")?6: -1;
+        if(n.contains(" rukol"))return u.equals("g")?55.0:u.equals("szt.")?5: -1;
+        if(n.contains(" salat"))return u.equals("g")?18.0:u.equals("szt.")?5: -1;
+        if(n.contains(" szpinak"))return u.equals("g")?30.0:u.equals("szt.")?6: -1;
+        if(n.contains(" piers z kurczaka"))return u.equals("g")?25.0:u.equals("szt.")?12: -1;
+        if(n.contains(" filet z kurczaka"))return u.equals("g")?25.0:u.equals("szt.")?12: -1;
+        if(n.contains(" szynk"))return u.equals("g")?40.0:u.equals("szt.")?6: -1;
+        if(n.contains(" losos"))return u.equals("g")?65.0:u.equals("szt.")?14: -1;
+        if(n.contains(" tunczyk"))return u.equals("g")?45.0:u.equals("szt.")?7: -1;
+        if(n.contains(" makrel"))return u.equals("g")?30.0:u.equals("szt.")?8: -1;
+        if(n.contains(" ryz"))return u.equals("g")?9.0:u.equals("szt.")?5: -1;
+        if(n.contains(" makaron"))return u.equals("g")?10.0:u.equals("szt.")?5: -1;
+        if(n.contains(" kasz"))return u.equals("g")?10.0:u.equals("szt.")?6: -1;
+        if(n.contains(" platki"))return u.equals("g")?9.0:u.equals("szt.")?6: -1;
+        if(n.contains(" oliwki"))return u.equals("g")?35.0:u.equals("szt.")?8: -1;
+        if(n.contains(" orzech"))return u.equals("g")?55.0:u.equals("szt.")?7: -1;
+        if(n.contains(" passat"))return u.equals("g")?8.0:u.equals("szt.")?5: -1;
+        if(n.contains(" chleb"))return u.equals("g")?12.0:u.equals("szt.")?6: -1;
+        if(n.contains(" bulka"))return u.equals("g")?13.0:u.equals("szt.")?1: -1;
+        if(n.contains(" tortilla"))return u.equals("g")?20.0:u.equals("szt.")?6: -1;
+        if(n.contains(" oliwa"))return u.equals("g")?45.0:u.equals("szt.")?25: -1;
+        if(n.contains(" kawa"))return u.equals("g")?80.0:u.equals("szt.")?25: -1;
+        if(n.contains(" herbat"))return u.equals("g")?100.0:u.equals("szt.")?8: -1;
+        if(n.contains(" woda"))return u.equals("g")?-1.0:u.equals("szt.")?2: -1;
+        if(n.contains(" sok"))return u.equals("g")?-1.0:u.equals("szt.")?6: -1;
+        if(n.contains(" piwo"))return u.equals("g")?-1.0:u.equals("szt.")?4: -1;
+        if(n.contains(" energy"))return u.equals("g")?-1.0:u.equals("szt.")?4: -1;
+        if(n.contains(" black"))return u.equals("g")?-1.0:u.equals("szt.")?4: -1;
+        if(n.contains(" joy"))return u.equals("g")?32.0:u.equals("szt.")?13: -1;
+        if(n.contains(" lasagn"))return u.equals("g")?28.0:u.equals("szt.")?12: -1;
+        if(n.contains(" czekolad"))return u.equals("g")?60.0:u.equals("szt.")?6: -1;
+        if(n.contains(" fasol"))return u.equals("g")?12.0:u.equals("szt.")?5: -1;
+        if(n.contains(" kukurydz"))return u.equals("g")?12.0:u.equals("szt.")?4: -1;
+        if(n.contains(" cukier"))return u.equals("g")?4.0:u.equals("szt.")?4: -1;
+        if(n.contains(" maka"))return u.equals("g")?4.0:u.equals("szt.")?4: -1;
+        if(n.contains(" sol"))return u.equals("g")?3.0:u.equals("szt.")?3: -1;
+        if(n.contains(" marchew"))return u.equals("g")?4.0:u.equals("szt.")?1: -1;
+        if(n.contains(" gruszk"))return u.equals("g")?8.0:u.equals("szt.")?2: -1;
+        if(n.contains(" cytryn"))return u.equals("g")?12.0:u.equals("szt.")?2: -1;
+        if(n.contains(" pomarancz"))return u.equals("g")?9.0:u.equals("szt.")?2: -1;
+        if(n.contains(" mandaryn"))return u.equals("g")?10.0:u.equals("szt.")?1.5: -1;
+        if(n.contains(" winogron"))return u.equals("g")?15.0:u.equals("szt.")?9: -1;
+        if(n.contains(" truskawk"))return u.equals("g")?20.0:u.equals("szt.")?10: -1;
+        if(n.contains(" borowk"))return u.equals("g")?40.0:u.equals("szt.")?9: -1;
+        if(n.contains(" miod"))return u.equals("g")?36.0:u.equals("szt.")?18: -1;
+        if(n.contains(" dzem"))return u.equals("g")?22.0:u.equals("szt.")?8: -1;
+        if(n.contains(" musztard"))return u.equals("g")?18.0:u.equals("szt.")?4: -1;
+        if(n.contains(" ketchup"))return u.equals("g")?15.0:u.equals("szt.")?7: -1;
+        if(n.contains(" majonez"))return u.equals("g")?28.0:u.equals("szt.")?9: -1;
         return -1;
     }
     String displayUnit(JSONObject f){return pieceWeight(f)>0||!measured(f)?"szt.":unit(f).equals("g")?"kg":unit(f).equals("ml")?"l":unit(f);}
@@ -95,6 +172,9 @@ final class SmartShopping {
         Set<String> q=priceTokens(query);
         // Every variant token (including percentages, package size and brand) must match.
         // Never substitute a different flavour or strength. Only exact name or name + metadata.
+        // Generic cheese is a category query; actual candidate identity is shown separately.
+        String generic=FlyerDeals.normalize(query).trim(), candidate=FlyerDeals.normalize(name);
+        if(generic.equals("ser zolty")&&(candidate.contains(" ser zolty ")||candidate.contains(" gouda ")||candidate.contains(" edam ")||candidate.contains(" cheddar ")||candidate.contains(" maasdamer ")))return true;
         return q.equals(priceTokens(name))||q.equals(priceTokens(name+" "+brand))||
             q.equals(priceTokens(name+" "+quantity))||q.equals(priceTokens(name+" "+brand+" "+quantity));
     }
@@ -134,11 +214,11 @@ final class SmartShopping {
         if(per.equalsIgnoreCase("UNIT")||per.equalsIgnoreCase("PIECE"))return "/szt.";
         return " (jednostka niepotwierdzona)";
     }
-    boolean attachObserved(LinearLayout col,JSONObject f){
+    ArrayList<JSONObject> validObserved(JSONObject f){
         String k=observationKey(f);
         JSONObject cached=a.pantry.data(Pantry.OFFERS).optJSONObject(k);JSONArray ar=cached==null?null:cached.optJSONArray("records");
-        if(ar==null)return false;
         ArrayList<JSONObject> valid=new ArrayList<>();
+        if(ar==null)return valid;
         for(int i=0;i<ar.length();i++){
             JSONObject p=ar.optJSONObject(i);if(p==null)continue;
             String store=p.optString("store"),date=p.optString("date");
@@ -147,7 +227,29 @@ final class SmartShopping {
             valid.add(p);
         }
         String preferred=f.optString("shop","Do wyboru");
-        valid.sort((x,y)->{int cmp=Boolean.compare(!preferred.equals(x.optString("store")),!preferred.equals(y.optString("store")));return cmp!=0?cmp:y.optString("date").compareTo(x.optString("date"));});
+        valid.sort((x,y)->{
+            int cmp=Boolean.compare(x.optBoolean("discount")&&!x.has("regular"),y.optBoolean("discount")&&!y.has("regular"));
+            if(cmp!=0)return cmp;
+            String first=preferred.equals("Do wyboru")?"Biedronka":preferred;
+            cmp=Boolean.compare(!first.equals(x.optString("store")),!first.equals(y.optString("store")));
+            return cmp!=0?cmp:y.optString("date").compareTo(x.optString("date"));
+        });
+        return valid;
+    }
+    double observedRegularRate(JSONObject f){
+        String wanted=measured(f)?unit(f):"szt.", preferred=f.optString("shop","Do wyboru");
+        if(preferred.equals("Inny sklep"))return -1;
+        for(JSONObject p:validObserved(f)){
+            if(!preferred.equals("Do wyboru")&&!preferred.equals(p.optString("store")))continue;
+            String suffix=observedSuffix(p.optString("per"));
+            if(!suffix.equals(wanted.equals("g")?"/kg":wanted.equals("ml")?"/l":"/szt."))continue;
+            double r=p.optBoolean("discount")?p.optDouble("regular",-1):p.optDouble("price",-1);
+            if(Double.isFinite(r)&&r>0&&(!p.optBoolean("discount")||r>=p.optDouble("price")))return r;
+        }
+        return -1;
+    }
+    boolean attachObserved(LinearLayout col,JSONObject f){
+        ArrayList<JSONObject> valid=validObserved(f);
         HashSet<String> seen=new HashSet<>();int shown=0;
         for(JSONObject p:valid){
             String store=p.optString("store"),variant=p.optString("variant"),date=p.optString("date"),per=p.optString("per");
@@ -168,12 +270,13 @@ final class SmartShopping {
     boolean pricesLoading=false;
     final HashSet<String> attemptedPrices=new HashSet<>();
     long lastNameSearch=0;
+    String attemptedDay="";
     void refreshObserved(JSONArray rows,boolean manual){
         if(pricesLoading)return;
         JSONObject cache=a.pantry.data(Pantry.OFFERS);
         LinkedHashMap<String,String> requests=new LinkedHashMap<>();
         String today=java.time.LocalDate.now().toString();
-        if(manual)attemptedPrices.clear();
+        if(manual||!today.equals(attemptedDay)){attemptedPrices.clear();attemptedDay=today;}
         for(int i=0;i<rows.length()&&requests.size()<8;i++){
             JSONObject f=rows.optJSONObject(i);if(f==null||f.optBoolean("done")||needed(f)<=0)continue;
             String k=observationKey(f),name=f.optString("name").trim();
@@ -206,7 +309,8 @@ final class SmartShopping {
         }).start();
     }
     static double cost(double quantity,String u,double rate){return rate*quantity/(u.equals("g")||u.equals("ml")?1000:1);}
-    double lineCost(JSONObject f){double rate=price(f);double q=needed(f),w=pieceWeight(f);if(w>0)q=Math.ceil(q/w-1e-9)*w;return rate>=0?cost(q,measured(f)?unit(f):"szt.",rate):-1;}
+    double automaticRate(JSONObject f){double observed=observedRegularRate(f);return observed>0?observed:budgetRate(f);}
+    double lineCost(JSONObject f){double rate=price(f);if(rate<0)rate=automaticRate(f);double q=needed(f),w=pieceWeight(f);if(w>0)q=Math.ceil(q/w-1e-9)*w;return rate>=0?cost(q,measured(f)?unit(f):"szt.",rate):-1;}
     double recipeCost(JSONArray foods,int portions){
         JSONObject prices=prices();double sum=0;
         for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f==null)continue;double rate=prices.optDouble(key(f),-1);if(rate<0)return -1;sum+=cost(f.optDouble("g",0)*portions,unit(f),rate);}
@@ -217,7 +321,7 @@ final class SmartShopping {
         if(n.contains("joy")||n.contains("lasagne")||n.contains("spaghetti bolognese")||n.contains("gotowe danie")||n.contains("tortellini"))return "Dania gotowe";
         if(n.contains("ogórek konserw")||n.contains("oliwk")||n.contains("passat")||n.contains("pesto")||n.contains("odsączon")&&n.contains("fasol"))return "Spiżarnia";
         if(n.contains("tuńczyk")||n.contains("makrel")||n.contains("łoso")||n.contains("kurczak")||n.contains("szynk")||n.contains("indyk")||n.contains("mięso")||n.contains("wędl"))return "Mięso i ryby";
-        if(n.contains("skyr")||n.contains("jogurt")||n.contains("serek")||n.contains("twaróg")||n.contains("mozzarell")||n.contains("mlek")||n.contains("jaj")||n.contains("pudding")||n.contains("burrat"))return "Nabiał i jajka";
+        if(n.contains("ser żółt")||n.contains("gouda")||n.contains("edam")||n.contains("cheddar")||n.contains("masło")||n.contains("skyr")||n.contains("jogurt")||n.contains("serek")||n.contains("twaróg")||n.contains("mozzarell")||n.contains("mlek")||n.contains("jaj")||n.contains("pudding")||n.contains("burrat"))return "Nabiał i jajka";
         if(n.contains("graham")||n.contains("bułk")||n.contains("chleb")||n.contains("tortilla"))return "Pieczywo";
         if(n.contains("pomidor")||n.contains("papryk")||n.contains("banan")||n.contains("jabł")||n.contains("awokado")||n.contains("sałat")||n.contains("rukol")||n.contains("broku")||n.contains("ziemniak")||n.contains("warzyw")||n.contains("cebul")||n.contains("szpinak")||n.contains("ogórek")||n.contains("owoc"))return "Warzywa i owoce";
         if(n.contains("ryż")||n.contains("makaron")||n.contains("kasz")||n.contains("płatk")||n.contains("oliw")||n.contains("orzech")||n.contains("fasol"))return "Spiżarnia";
@@ -308,9 +412,9 @@ final class SmartShopping {
         for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null)continue;if(f.optBoolean("done")||needed(f)<=0){done++;continue;}left++;double c=lineCost(f);if(c<0)unknown++;else known+=c;}
         LinearLayout summary=column();summary.setPadding(dp(14),dp(12),dp(14),dp(12));summary.setBackground(bg(0xff294536,18));host.addView(summary);
         summary.addView(text(left+" do kupienia  •  "+done+" kupione / mam",17,TEXT,true));
-        summary.addView(text(unknown==left&&left>0?"Uzupełnij ceny, aby policzyć koszt":(unknown>0?"Znany koszt: ":"Szacowany koszt: ")+money(known),21,GREEN,true));
+        summary.addView(text(unknown==left&&left>0?"Brak danych do oszacowania kosztu":(unknown>0?"Szacowany koszt części listy: ":"Szacowany koszt: ")+money(known),21,GREEN,true));
         if(unknown>0)summary.addView(text(unknown+" pozycji bez ceny",12,MUTED,false));
-        summary.addView(text("Koszt potrzebnej ilości; grahamki zaokrąglone do pełnych sztuk.",12,MUTED,false));
+        summary.addView(text("Ceny zapisane, obserwacje bez rabatu lub szacunki. Koszt potrzebnej ilości; grahamki w pełnych sztukach.",12,MUTED,false));
         gap(host,8);
         action(host,"Gazetki i promocje Biedronka / Kaufland",()->a.flyerDeals.show(""));
         action(host,"Odśwież ceny sklepowe",()->{a.flyerDeals.refresh(true);refreshObserved(rows,true);});
@@ -335,17 +439,24 @@ final class SmartShopping {
                 String desc=measured(f)?"Kup "+buyLabel(f,needed(f))+"  •  mam "+stockLabel(f,a.pantry.available(f)):"Pozycja ręczna";
                 double c=lineCost(f);
                 double rate=price(f);
-                boolean hasPrice=a.flyerDeals.attach(col,f);
-                boolean observed=attachObserved(col,f);
+                double observedRate=rate<0?observedRegularRate(f):-1;
                 if(rate>=0){
                     double piece=pieceWeight(f);String unitPrice=piece>0||!measured(f)?"szt.":unit(f).equals("g")?"kg":unit(f).equals("ml")?"l":unit(f);
                     TextView regular=text(money(piece>0?rate*piece/1000:rate)+"/"+unitPrice,17,TEXT,true);col.addView(regular);
                     col.addView(text("Cena zapisana • "+shop+(c>=0?" • koszt ilości: "+money(c):""),11,MUTED,false));
-                }else if(!observed){
+                }else if(observedRate>0){
+                    col.addView(text(money(displayRate(f,observedRate))+"/"+displayUnit(f),17,TEXT,true));
+                    col.addView(text("Odnotowana cena bez rabatu"+(c>=0?" • koszt ilości: "+money(c):""),11,MUTED,false));
+                }else{
                     double estimate=budgetRate(f);
-                    if(estimate>=0){col.addView(text("ok. "+money(displayRate(f,estimate))+"/"+displayUnit(f),17,TEXT,true));col.addView(text("Szacunek budżetowy • brak potwierdzonej ceny regularnej",11,MUTED,false));}
-                    else {TextView missing=text("Cena nieznana · dodaj cenę",13,MUTED,false);col.addView(missing);missing.setOnClickListener(v->edit(rows,f,false));}
+                    if(estimate>=0){
+                        col.addView(text("ok. "+money(displayRate(f,estimate))+"/"+displayUnit(f),17,TEXT,true));
+                        String basis=displayUnit(f).equals("szt.")&&pieceWeight(f)==0?" • typowa sztuka / opakowanie":"";
+                        col.addView(text("Szacunek ceny regularnej"+basis+(c>=0?" • koszt ilości: "+money(c):""),11,MUTED,false));
+                    }else {TextView missing=text("Brak wiarygodnej ceny regularnej",13,MUTED,false);col.addView(missing);missing.setOnClickListener(v->edit(rows,f,false));}
                 }
+                attachObserved(col,f);
+                a.flyerDeals.attach(col,f);
                 col.addView(text(desc,12,MUTED,false));
                 if(rate<0&&!shop.equals("Do wyboru"))col.addView(text("Wybrany sklep: "+shop,11,MUTED,false));
                 TextView edit=text("⋮",22,TEXT,true);edit.setGravity(Gravity.CENTER);edit.setContentDescription("Opcje produktu");row.addView(edit,new LinearLayout.LayoutParams(dp(42),dp(48)));
