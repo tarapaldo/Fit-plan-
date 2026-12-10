@@ -32,7 +32,9 @@ final class SmartShopping {
     static String money(double n){return String.format(new Locale("pl","PL"),"%.2f zł",n);}
     static String unit(JSONObject f){return f.optString("unit","g");}
     static boolean graham(JSONObject f){return f.optString("name").toLowerCase(Locale.ROOT).contains("grahamk");}
-    static double pieceWeight(JSONObject f){return graham(f)&&unit(f).equals("g")?73.0:0;}
+    static boolean avocado(JSONObject f){return FlyerDeals.plainAvocado(f.optString("name"));}
+    // Shopping uses whole fruit; meal grams are edible-portion estimates, not actual fruit weights.
+    static double pieceWeight(JSONObject f){return !unit(f).equals("g")?0:graham(f)?73.0:avocado(f)?150.0:0;}
     static String buyLabel(JSONObject f,double q){double weight=pieceWeight(f);return weight>0?num(Math.ceil(Math.max(0,q)/weight-1e-9))+" szt.":num(q)+" "+unit(f);}
     static String stockLabel(JSONObject f,double q){double weight=pieceWeight(f);return weight>0?num(q/weight)+" szt.":num(q)+" "+unit(f);}
     static String entryQuantity(JSONObject f,double q){double weight=pieceWeight(f);return num(weight>0?q/weight:q);}
@@ -60,7 +62,7 @@ final class SmartShopping {
             return -1;
         }
         if(u.equals("szt.")&&(n.contains(" jajko ")||n.contains(" jajka ")||n.contains(" jaja ")))return 1.0;
-        if(n.contains(" awokado "))return u.equals("g")?24.0:u.equals("szt.")?5.0:-1;
+        if(avocado(f))return u.equals("g")?4.5*1000/150:u.equals("szt.")?4.5:-1;
         // Offline reference estimates only; pieces mean a typical unit or retail package.
         if(n.contains(" ser zolty"))return u.equals("g")?30.0:u.equals("szt.")?7.5: -1;
         if(n.contains(" sera zoltego"))return u.equals("g")?30.0:u.equals("szt.")?7.5: -1;
@@ -223,7 +225,11 @@ final class SmartShopping {
             JSONObject p=ar.optJSONObject(i);if(p==null)continue;
             String store=p.optString("store"),date=p.optString("date");
             String variant=p.optString("variant");
-            if(FlyerDeals.plainAvocado(f.optString("name"))&&!variant.trim().isEmpty()&&!FlyerDeals.plainAvocado(variant))continue;
+            if(avocado(f)){
+                if(!variant.trim().isEmpty()&&!FlyerDeals.plainAvocado(variant))continue;
+                if(!observedSuffix(p.optString("per")).equals("/szt."))continue;
+                if(!variant.trim().isEmpty()&&!FlyerDeals.singleAvocado(variant))continue;
+            }
             if(!variant.trim().isEmpty()&&FlyerDeals.compositeTitle(variant)&&!FlyerDeals.compositeTitle(f.optString("name")))continue;
             double rate=p.optDouble("price",-1);if(!Double.isFinite(rate)||rate<=0||(!store.equals("Biedronka")&&!store.equals("Kaufland")))continue;
             try{java.time.LocalDate d=java.time.LocalDate.parse(date);if(d.isBefore(java.time.LocalDate.now().minusDays(90))||d.isAfter(java.time.LocalDate.now()))continue;}catch(Exception ex){continue;}
@@ -245,9 +251,9 @@ final class SmartShopping {
         for(JSONObject p:validObserved(f)){
             if(!preferred.equals("Do wyboru")&&!preferred.equals(p.optString("store")))continue;
             String suffix=observedSuffix(p.optString("per"));
-            if(!suffix.equals(wanted.equals("g")?"/kg":wanted.equals("ml")?"/l":"/szt."))continue;
+            if(!suffix.equals(avocado(f)?"/szt.":wanted.equals("g")?"/kg":wanted.equals("ml")?"/l":"/szt."))continue;
             double r=p.optBoolean("discount")?p.optDouble("regular",-1):p.optDouble("price",-1);
-            if(Double.isFinite(r)&&r>0&&(!p.optBoolean("discount")||r>=p.optDouble("price")))return r;
+            if(Double.isFinite(r)&&r>0&&(!p.optBoolean("discount")||r>=p.optDouble("price")))return avocado(f)&&pieceWeight(f)>0?r*1000/pieceWeight(f):r;
         }
         return -1;
     }
@@ -394,7 +400,7 @@ final class SmartShopping {
             double q=has?parse(quantity,0):0,stock=has?parse(have,0):0,p=parse(rate,-1);
             if(piece>0){q=quantity.getText().toString().trim().equals(quantityText)?oldQuantity:q*piece;stock=have.getText().toString().trim().equals(stockText)?oldStock:stock*piece;if(p>=0)p=rate.getText().toString().trim().equals(rateText)?old:p*1000/piece;}
             if(fresh){item.put("name",n).put("unit",units.getSelectedItem().toString()).put("done",false);
-                if(graham(item)&&unit(item).equals("szt.")){item.put("unit","g");q*=73;stock*=73;if(p>=0)p=p*1000/73;}
+                if((graham(item)||avocado(item))&&unit(item).equals("szt.")){item.put("unit","g");double w=pieceWeight(item);q*=w;stock*=w;if(p>=0)p=p*1000/w;}
                 JSONObject existing=find(rows,item);if(existing!=null){quantity.setError("Produkt już istnieje na liście");return;}}
             if(has){item.put("g",q).put("have",stock);a.pantry.set(item,stock,null,shops.getSelectedItem().toString(),null);}
             item.put("shop",shops.getSelectedItem().toString());
@@ -425,7 +431,7 @@ final class SmartShopping {
         summary.addView(text(left+" do kupienia  •  "+done+" kupione / mam",17,TEXT,true));
         summary.addView(text(unknown==left&&left>0?"Brak danych do oszacowania kosztu":(unknown>0?"Szacowany koszt części listy: ":"Szacowany koszt: ")+money(known),21,GREEN,true));
         if(unknown>0)summary.addView(text(unknown+" pozycji bez ceny",12,MUTED,false));
-        summary.addView(text("Ceny zapisane, obserwacje bez rabatu lub szacunki. Koszt potrzebnej ilości; grahamki w pełnych sztukach.",12,MUTED,false));
+        summary.addView(text("Ceny zapisane, obserwacje bez rabatu lub szacunki. Koszt potrzebnej ilości; grahamki i awokado w pełnych sztukach.",12,MUTED,false));
         gap(host,8);
         action(host,"Gazetki i promocje Biedronka / Kaufland",()->a.flyerDeals.show(""));
         action(host,"Odśwież ceny sklepowe",()->{a.flyerDeals.refresh(true);refreshObserved(rows,true);});
@@ -461,14 +467,15 @@ final class SmartShopping {
                 }else{
                     double estimate=budgetRate(f);
                     if(estimate>=0){
-                        col.addView(text("ok. "+money(displayRate(f,estimate))+"/"+displayUnit(f),17,TEXT,true));
+                        col.addView(text(avocado(f)?"ok. 3,00–6,00 zł/szt.":"ok. "+money(displayRate(f,estimate))+"/"+displayUnit(f),17,TEXT,true));
                         String basis=displayUnit(f).equals("szt.")&&pieceWeight(f)==0?" • typowa sztuka / opakowanie":"";
-                        col.addView(text("Szacunek ceny regularnej"+basis+(c>=0?" • koszt ilości: "+money(c):""),11,MUTED,false));
+                        col.addView(text("Szacunek ceny regularnej"+(avocado(f)?" • do budżetu przyjęto 4,50 zł/szt.":basis)+(c>=0?" • koszt ilości: "+money(c):""),11,MUTED,false));
                     }else {TextView missing=text("Brak wiarygodnej ceny regularnej",13,MUTED,false);col.addView(missing);missing.setOnClickListener(v->edit(rows,f,false));}
                 }
                 attachObserved(col,f);
                 a.flyerDeals.attach(col,f);
                 col.addView(text(desc,12,MUTED,false));
+                if(avocado(f)&&pieceWeight(f)>0)col.addView(text("Przeliczenie jadłospisu: ok. 150 g miąższu / szt.",11,MUTED,false));
                 if(rate<0&&!shop.equals("Do wyboru"))col.addView(text("Wybrany sklep: "+shop,11,MUTED,false));
                 if(f.optBoolean("done")){markPurchased(col,true);col.setAlpha(0.65f);}
                 TextView edit=text("⋮",22,TEXT,true);edit.setGravity(Gravity.CENTER);edit.setContentDescription("Opcje produktu");row.addView(edit,new LinearLayout.LayoutParams(dp(42),dp(48)));

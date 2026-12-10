@@ -42,6 +42,12 @@ final class FlyerDeals {
         String n=normalize(title).trim();
         return n.matches("(?:swieze )?(?:bio |eko |ekologiczne )?(?:awokado|avocado)(?: (?:hass|fuerte|ready to eat|dojrzale|dojrzewajace|luzem|bio|eko|ekologiczne|szt|sztuka|sztuki|opakowanie|opak|klasa i|duze|male|zielone|czarne|[0-9]+(?: [0-9]+)? (?:g|kg|szt|sztuki)))*");
     }
+    static boolean singleAvocado(String title){
+        if(!plainAvocado(title))return false;
+        String n=normalize(title);
+        // Package counts are not necessarily individual-fruit prices.
+        return !n.matches(".* (?:opakowanie|opak) .*")&&!n.matches(".* (?:[2-9]|[1-9][0-9]+) (?:szt|sztuki) .*");
+    }
     static boolean compositeTitle(String title){
         String n=normalize(title);
         return n.matches(".* (?:sushi|sakura|salatka|salatki|wrap|wrapy|kanapka|kanapki|burger|bowl|zestaw|pasta|guacamole|rolka|rolki|maki|nigiri|futomaki|danie|dania|pizza|tost|tosty|sandwich|smoothie|sos|nadzienie) .*");
@@ -50,7 +56,7 @@ final class FlyerDeals {
         if(name.trim().isEmpty())return true;
         String n=normalize(name),title=normalize(offer.optString("name"));
         if(n.equals(title))return true;
-        if(plainAvocado(name))return plainAvocado(offer.optString("name"));
+        if(plainAvocado(name))return singleAvocado(offer.optString("name"));
         if(compositeTitle(title)&&!compositeTitle(n))return false;
         JSONArray aliases=offer.optJSONArray("aliases");
         if(aliases!=null)for(int i=0;i<aliases.length();i++){
@@ -91,7 +97,12 @@ final class FlyerDeals {
         }
         HashSet<String> stores=new HashSet<>();int shown=0;
         for(JSONObject offer:matches){
-            String store=offer.optString("store");if(!stores.add(store))continue;
+            String store=offer.optString("store");
+            if(SmartShopping.avocado(product)){
+                String label=normalize(offer.optString("priceText"));
+                if(!(label.contains(" zl szt ")||label.contains(" zl za szt ")||label.contains(" zl za sztuke ")))continue;
+            }
+            if(!stores.add(store))continue;
             boolean future=java.time.LocalDate.parse(offer.optString("from")).isAfter(today);
             TextView price=u.text(offer.optString("priceText"),19,SmartShopping.GREEN,true);
             price.setPadding(0,u.dp(5),0,u.dp(2));parent.addView(price);
