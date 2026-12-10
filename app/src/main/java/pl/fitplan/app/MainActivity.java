@@ -433,14 +433,84 @@ public class MainActivity extends Activity {
  }
  String scanMeal, scanDay;
  @Override public void onWindowFocusChanged(boolean focused){super.onWindowFocusChanged(focused);if(focused&&prefs!=null)consumeBarcode();}
- void consumeBarcode(){String code=prefs.getString("pendingBarcode",null);if(code==null)return;String meal=prefs.getString("pendingMeal","Obiad"),date=prefs.getString("pendingDate",day);prefs.edit().remove("pendingBarcode").remove("pendingMeal").remove("pendingDate").apply();day=date;tab="Dieta";render();Toast.makeText(this,"Szukam produktu: "+code,Toast.LENGTH_LONG).show();lookup(meal,date,code);}
+ boolean barcodeLookupInFlight=false;
+ JSONObject barcodeResult=null;
+ String barcodeResultMeal,barcodeResultDate,barcodeResultCode,barcodeResultNotice;
+ void consumeBarcode(){
+  if(isFinishing()||isDestroyed()||!hasWindowFocus()||barcodeLookupInFlight)return;
+  if(barcodeResult!=null){showBarcodeResult();return;}
+  String code=prefs.getString("pendingBarcode",null);if(code==null)return;
+  lookup(prefs.getString("pendingMeal","Obiad"),prefs.getString("pendingDate",day),code);
+ }
+ void showBarcodeResult(){
+  if(barcodeResult==null||isFinishing()||isDestroyed()||!hasWindowFocus())return;
+  JSONObject item=barcodeResult;String meal=barcodeResultMeal,date=barcodeResultDate,code=barcodeResultCode,notice=barcodeResultNotice;barcodeResult=null;
+  if(code.equals(prefs.getString("pendingBarcode","")))prefs.edit().remove("pendingBarcode").remove("pendingMeal").remove("pendingDate").apply();
+  if(!day.equals(date)||!tab.equals("Dieta")){day=date;tab="Dieta";render();}
+  if(!notice.isEmpty())Toast.makeText(this,notice,Toast.LENGTH_LONG).show();
+  chooseCatalogProduct(meal,item);
+ }
+ void finishBarcodeLookup(String meal,String date,String code,JSONObject item,String notice){
+  runOnUiThread(()->{
+   barcodeLookupInFlight=false;
+   if(isDestroyed()||isFinishing())return;
+   barcodeResult=item;barcodeResultMeal=meal;barcodeResultDate=date;barcodeResultCode=code;barcodeResultNotice=notice;
+   showBarcodeResult();
+  });
+ }
 
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("scanMeal",scanMeal);b.putString("scanDay",scanDay);b.putString("day",day);}
 
  void launchScanner(){final String meal=scanMeal, date=scanDay;try{com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions options=new com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder().setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_13,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_8,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_A,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_E,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_CODE_128).enableAutoZoom().build();com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(this,options).startScan().addOnSuccessListener(b->{String code=b.getRawValue();if(code!=null&&meal!=null){prefs.edit().putString("pendingBarcode",code).putString("pendingMeal",meal).putString("pendingDate",date).apply();if(!isDestroyed()&&hasWindowFocus())consumeBarcode();}else Toast.makeText(this,"Nie odczytano kodu produktu",Toast.LENGTH_LONG).show();}).addOnFailureListener(e->Toast.makeText(this,"Skaner Google niedostępny. Spróbuj ponownie lub wpisz kod ręcznie.",Toast.LENGTH_LONG).show());}catch(Exception e){Toast.makeText(this,"Nie można uruchomić skanera Google",Toast.LENGTH_LONG).show();}}
  void add(String meal){new AlertDialog.Builder(this).setTitle("Dodaj produkt").setItems(new String[]{"Skanuj kod kreskowy","Wpisz kod kreskowy","Kawa czarna","Jabłko","Banan","Piwo jasne (orientacyjnie)","Chipsy (orientacyjnie)","Grahamka ze słonecznikiem (73 g)","Kawa z mlekiem","BLACK Energy Classic (250 ml)","Wyszukaj produkt / wpisz ręcznie"},(d,w)->{if(w==0){scanMeal=meal;scanDay=day;launchScanner();}else if(w==1){EditText e=new EditText(this);e.setInputType(2);new AlertDialog.Builder(this).setTitle("Kod kreskowy").setView(e).setPositiveButton("Szukaj",(x,y)->lookup(meal,day,e.getText().toString())).setNegativeButton("Anuluj",null).show();}else if(w==2)product(meal,"Kawa czarna", "ml",250,1,0.1,0,0);else if(w==3)product(meal,"Jabłko","g",100,52,0.3,12,0.2);else if(w==4)product(meal,"Banan","g",120,89,1.1,20,0.3);else if(w==5)product(meal,"Piwo jasne","ml",500,43,0.5,3.6,0);else if(w==6)product(meal,"Chipsy","g",50,530,6,52,33);else if(w==7)product(meal,"Grahamka ze słonecznikiem","g",73,267,9,47,5);else if(w==8)coffeeWithMilk(meal);else if(w==9)chooseCatalogProduct(meal,blackClassic());else searchProducts(meal);}).show();}
 
- void lookup(String meal,String date,String code){if("5900014240117".equals(code.trim())){if(day.equals(date))product(meal,"Okocim Jasne Pełne (wartości orientacyjne)","ml",500,43,0.5,3.6,0);return;}if(!code.matches("[0-9]{8,14}")){Toast.makeText(this,"Niepoprawny kod",0).show();return;}new Thread(()->{JSONObject cached=findCatalogBarcode(code);if(cached!=null&&cached.optDouble("k",-1)>=0){runOnUiThread(()->{if(day.equals(date))chooseCatalogProduct(meal,cached);});return;}try{java.net.HttpURLConnection conn=(java.net.HttpURLConnection)new java.net.URL("https://world.openfoodfacts.org/api/v2/product/"+code+".json?fields=product_name,brands,nutriments,quantity").openConnection();conn.setConnectTimeout(10000);conn.setReadTimeout(10000);conn.setRequestProperty("User-Agent","FitPlan/0.7 Android");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();try(java.io.InputStream in=conn.getInputStream()){byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>1000000)throw new java.io.IOException();}}finally{conn.disconnect();}JSONObject response=new JSONObject(out.toString("UTF-8"));JSONObject p=response.getJSONObject("product"),m=p.getJSONObject("nutriments");String name=(p.optString("product_name")+" "+p.optString("brands")).trim();String unit=p.optString("quantity").toLowerCase(Locale.ROOT).matches(".*[0-9] *([mc]l|l).*")?"ml":"g";JSONObject scanned=catalogFood(name,unit,catalogPortion(p.optString("quantity"),unit),m.optDouble("energy-kcal_100g",-1),m.optDouble("proteins_100g",-1),m.optDouble("carbohydrates_100g",-1),m.optDouble("fat_100g",-1));scanned.put("barcode",code).put("brand",p.optString("brands")).put("pack",p.optString("quantity")).put("source","Open Food Facts");runOnUiThread(()->{if(day.equals(date))chooseCatalogProduct(meal,scanned);});}catch(Exception ex){runOnUiThread(()->{if(day.equals(date)){Toast.makeText(this,"Brak pełnych danych – uzupełnij etykietę",1).show();if(cached!=null)chooseCatalogProduct(meal,cached);else{JSONObject unknown=catalogFood("","g",100,-1,-1,-1,-1);try{unknown.put("barcode",code);}catch(Exception ignored){}chooseCatalogProduct(meal,unknown);}}});}}).start();}
+ void lookup(String meal,String date,String rawCode){
+  final String code=rawCode==null?"":rawCode.trim();
+  if(!code.matches("[0-9]{8,14}")){
+   prefs.edit().remove("pendingBarcode").remove("pendingMeal").remove("pendingDate").apply();
+   new AlertDialog.Builder(this).setTitle("Nieobsługiwany kod produktu").setMessage("Odczytano: "+code+"\nWpisz numer EAN lub wyszukaj produkt po nazwie.").setPositiveButton("Wyszukaj produkt",(d,w)->searchProducts(meal)).setNegativeButton("Zamknij",null).show();return;
+  }
+  if(barcodeLookupInFlight||barcodeResult!=null){Toast.makeText(this,"Trwa wyszukiwanie poprzedniego produktu",Toast.LENGTH_SHORT).show();return;}
+  barcodeLookupInFlight=true;
+  prefs.edit().putString("pendingBarcode",code).putString("pendingMeal",meal).putString("pendingDate",date).apply();
+  Toast.makeText(this,"Szukam produktu: "+code,Toast.LENGTH_LONG).show();
+  new Thread(()->{
+   JSONObject cached=null;
+   try{cached=findCatalogBarcode(code);}catch(Exception ignored){}
+   if(cached==null&&"5900014240117".equals(code)){cached=catalogFood("Okocim Jasne Pełne (wartości orientacyjne)","ml",500,43,0.5,3.6,0);}
+   if(cached!=null&&!cached.optString("name").trim().isEmpty()&&cached.optDouble("k",-1)>=0){
+    finishBarcodeLookup(meal,date,code,barcodeWithCode(cached,code),"");return;
+   }
+   LinkedHashSet<String> variants=new LinkedHashSet<>();variants.add(code);
+   if(code.length()==12)variants.add("0"+code);
+   else if(code.length()==13&&code.startsWith("0"))variants.add(code.substring(1));
+   else if(code.length()==14&&code.startsWith("0"))variants.add(code.substring(1));
+   boolean networkProblem=false;
+   for(String variant:variants){
+    try{
+     JSONObject response=catalogGetJson("https://world.openfoodfacts.org/api/v2/product/"+variant+".json?fields=product_name,product_name_pl,generic_name,generic_name_pl,brands,nutriments,quantity");
+     JSONObject p=response.optJSONObject("product");if(p==null)continue;
+     String name=p.optString("product_name_pl","").trim();
+     if(name.isEmpty())name=p.optString("product_name","").trim();
+     if(name.isEmpty())name=p.optString("generic_name_pl","").trim();
+     if(name.isEmpty())name=p.optString("generic_name","").trim();
+     if(name.isEmpty()&&cached!=null)name=cached.optString("name");
+     String brand=p.optString("brands","").trim(),pack=p.optString("quantity","");
+     if(!name.isEmpty()&&!brand.isEmpty()&&!catalogNormalize(name).contains(catalogNormalize(brand)))name+=" — "+brand;
+     String unit=pack.toLowerCase(Locale.ROOT).matches(".*\\d\\s*(ml|cl|dl|l)\\b.*")?"ml":"g";
+     JSONObject m=p.optJSONObject("nutriments");if(m==null)m=new JSONObject();
+     JSONObject item=catalogFood(name,unit,catalogPortion(pack,unit),m.optDouble("energy-kcal_100g",-1),m.optDouble("proteins_100g",-1),m.optDouble("carbohydrates_100g",-1),m.optDouble("fat_100g",-1));
+     item.put("barcode",code).put("brand",brand).put("pack",pack).put("source","Open Food Facts");
+     finishBarcodeLookup(meal,date,code,item,name.isEmpty()||item.optDouble("k",-1)<0?"Niepełna etykieta — uzupełnij brakujące dane.":"");return;
+    }catch(Exception ex){if(!"HTTP 404".equals(ex.getMessage()))networkProblem=true;}
+   }
+   JSONObject item=cached!=null?cached:catalogFood("","g",100,-1,-1,-1,-1);
+   finishBarcodeLookup(meal,date,code,barcodeWithCode(item,code),cached!=null?"Produkt z niepełną etykietą — uzupełnij dane.":networkProblem?"Baza online niedostępna — możesz wpisać dane z etykiety.":"Brak produktu w bazie — dodaj dane z etykiety. Kod zostanie zapamiętany.");
+  }).start();
+ }
+ JSONObject barcodeWithCode(JSONObject item,String code){try{return new JSONObject(item.toString()).put("barcode",code);}catch(Exception e){return item;}}
+ String comparableBarcode(String code){return code!=null&&code.matches("[0-9]{8,14}")?code.replaceFirst("^0+(?!$)",""):"";}
+
 
  String catalogNormalize(String value){return java.text.Normalizer.normalize(value.toLowerCase(Locale.ROOT).replace('ł','l'),java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+","").trim();}
  String catalogKey(JSONObject f){String code=f.optString("barcode");return code.matches("[0-9]{8,14}")?"ean:"+code:catalogNormalize(f.optString("name"))+"|"+f.optString("unit","g")+"|"+catalogNormalize(f.optString("pack")); }
@@ -449,7 +519,35 @@ public class MainActivity extends Activity {
  boolean catalogMatches(String hay,String query){for(String part:query.split("\\s+"))if(!hay.contains(part))return false;return true;}
  double catalogPortion(String pack,String unit){java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(ml|cl|dl|kg|g|l)\\b",java.util.regex.Pattern.CASE_INSENSITIVE).matcher(pack.trim());if(!m.find())return 100;try{double amount=Double.parseDouble(m.group(1).replace(',','.'));String u=m.group(2).toLowerCase(Locale.ROOT);if("ml".equals(unit)){if("l".equals(u))amount*=1000;else if("dl".equals(u))amount*=100;else if("cl".equals(u))amount*=10;else if(!"ml".equals(u))return 100;}else{if("kg".equals(u))amount*=1000;else if(!"g".equals(u))return 100;}return amount>0&&amount<=100000?amount:100;}catch(Exception ex){return 100;}}
  void chooseCatalogProduct(String meal,JSONObject item){product(meal,item.optString("name"),item.optString("unit","g"),item.optDouble("g",100),item.optDouble("k",-1),item.optDouble("p",-1),item.optDouble("c",-1),item.optDouble("f",-1),item);}
- JSONObject findCatalogBarcode(String code){for(JSONObject item:localCatalog().values())if(code.equals(item.optString("barcode")))return item;try{for(CatalogEntry entry:loadPackagedCatalog())if(code.equals(entry.item.optString("barcode")))return entry.item;}catch(Exception ignored){}return null;}
+ JSONObject findCatalogBarcode(String code){
+  String key=comparableBarcode(code);if(key.isEmpty())return null;
+  JSONObject partial=null;
+  for(JSONObject item:localCatalog().values())if(key.equals(comparableBarcode(item.optString("barcode")))){
+   if(item.optDouble("k",-1)>=0)return item;partial=item;
+  }
+  List<CatalogEntry> loaded=packagedCatalog;
+  if(loaded!=null){
+   for(CatalogEntry entry:loaded)if(key.equals(comparableBarcode(entry.item.optString("barcode")))){if(entry.item.optDouble("k",-1)>=0)return entry.item;if(partial==null)partial=entry.item;}
+   return partial;
+  }
+  // Scan the bundled data directly: avoid building the entire search index for one barcode.
+  for(String asset:new String[]{"off-pl.txt","off-pl-extra.txt"}){
+   try(java.io.BufferedReader reader=new java.io.BufferedReader(new java.io.InputStreamReader(getAssets().open(asset),java.nio.charset.StandardCharsets.UTF_8))){
+    String line;boolean inData=false;
+    while((line=reader.readLine())!=null){
+     if(line.equals("#data")){inData=true;continue;}
+     if(!inData)continue;int separator=line.indexOf('\t');if(separator<0||!key.equals(comparableBarcode(line.substring(0,separator))))continue;
+     String[] a=line.split("\\t",-1);if(a.length<10)continue;
+     String name=decodeCatalogText(a[1]).trim(),brand=decodeCatalogText(a[2]).trim();if(name.isEmpty())continue;
+     String unit=a[5].contains("l")?"ml":"g";double amount=catalogNumber(a[3],100);if(amount<=0)amount=100;
+     JSONObject item=catalogFood(name+(brand.isEmpty()||catalogNormalize(name).contains(catalogNormalize(brand))?"":" — "+brand),unit,amount,catalogNumber(a[6],-1),catalogNumber(a[7],-1),catalogNumber(a[8],-1),catalogNumber(a[9],-1));
+     item.put("barcode",code).put("brand",brand).put("pack",decodeCatalogText(a[4])).put("source","Open Food Facts / ODbL 1.0");
+     if(item.optDouble("k",-1)>=0)return item;if(partial==null)partial=item;
+    }
+   }catch(Exception ignored){}
+  }
+  return partial;
+ }
  JSONObject catalogFood(String name,String unit,double amount,double kcal,double p,double c,double f){JSONObject item=new JSONObject();try{item.put("name",name).put("unit",unit).put("g",amount).put("k",kcal).put("p",p).put("c",c).put("f",f);}catch(Exception ignored){}return item;}
  void catalogAdd(Map<String,JSONObject> entries,JSONObject f){if(f==null||f.optString("name").trim().isEmpty())return;String key=catalogKey(f);if(!entries.containsKey(key))entries.put(key,f);}
  void rememberCatalogFood(JSONObject f){try{LinkedHashMap<String,JSONObject> entries=new LinkedHashMap<>();catalogAdd(entries,new JSONObject(f.toString()));JSONArray old=new JSONArray(prefs.getString("productCatalog","[]"));for(int i=0;i<old.length()&&entries.size()<5000;i++)catalogAdd(entries,old.optJSONObject(i));prefs.edit().putString("productCatalog",new JSONArray(entries.values()).toString()).apply();}catch(Exception ignored){}}
@@ -667,7 +765,7 @@ public class MainActivity extends Activity {
   }catch(Exception ex){Toast.makeText(this,"Sprawdź ilość kawy i mleka",0).show();}});
  }
  void product(String meal,String name,String unit,double amount,double kcal,double protein,double carbs,double fat){product(meal,name,unit,amount,kcal,protein,carbs,fat,null);}
- void product(String meal,String name,String unit,double amount,double kcal,double protein,double carbs,double fat,JSONObject template){LinearLayout l=new LinearLayout(this);l.setOrientation(1);ScrollView sc=new ScrollView(this);sc.addView(l);EditText n=field(l,"Nazwa i marka",false);n.setText(name);Spinner u=new Spinner(this);u.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"g","ml"}));u.setSelection(unit.equals("ml")?1:0);l.addView(u);EditText g=field(l,"Ilość",true),k=field(l,"kcal / 100 jednostek",true),pr=field(l,"Białko / 100 jednostek",true),ca=field(l,"Węglowodany / 100 jednostek",true),fa=field(l,"Tłuszcze / 100 jednostek",true);g.setText(""+amount);if(kcal>=0)k.setText(""+kcal);if(protein>=0)pr.setText(""+protein);if(carbs>=0)ca.setText(""+carbs);if(fat>=0)fa.setText(""+fat);TextView preview=label("",16);l.addView(preview);Runnable refresh=()->{try{preview.setText(String.format(Locale.US,"Porcja: %.1f kcal",number(g)*number(k)/100));}catch(Exception ex){preview.setText("Podaj ilość i kcal");}};android.text.TextWatcher watcher=new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){refresh.run();}public void afterTextChanged(android.text.Editable e){}};g.addTextChangedListener(watcher);k.addTextChangedListener(watcher);refresh.run();AlertDialog dialog=new AlertDialog.Builder(this).setTitle(meal).setView(sc).setPositiveButton("Dodaj",null).setNegativeButton("Anuluj",null).create();dialog.show();dialog.getButton(-1).setOnClickListener(v->{try{double q=number(g),energy=number(k);if(!Double.isFinite(q)||!Double.isFinite(energy)||q<=0||energy<0||n.length()==0)throw new Exception();JSONObject f=new JSONObject();f.put("name",n.getText().toString());f.put("g",q);f.put("unit",u.getSelectedItem().toString());f.put("k",energy);if(pr.length()>0&&ca.length()>0&&fa.length()>0){f.put("p",number(pr));f.put("c",number(ca));f.put("f",number(fa));}if("Grahamka ze słonecznikiem".equals(f.optString("name"))){f.put("brand","Produkt luzem / bez stałej marki");f.put("store","Biedronka lub Kaufland – dostępność do sprawdzenia");f.put("pack","73 g / szt.");}if(template!=null)for(String key:new String[]{"brand","pack","store","source","barcode"})if(template.has(key)&&!template.optString(key).isEmpty())f.put(key,template.opt(key));f.put("meal",meal);f.put("done",false);foods.put(f);save();rememberCatalogFood(f);dialog.dismiss();render();}catch(Exception ex){Toast.makeText(this,"Sprawdź dane produktu",0).show();}});}
+ void product(String meal,String name,String unit,double amount,double kcal,double protein,double carbs,double fat,JSONObject template){LinearLayout l=new LinearLayout(this);l.setOrientation(1);ScrollView sc=new ScrollView(this);sc.addView(l);EditText n=field(l,"Nazwa i marka",false);n.setText(name);Spinner u=new Spinner(this);u.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,new String[]{"g","ml"}));u.setSelection(unit.equals("ml")?1:0);l.addView(u);EditText g=field(l,"Ilość",true),k=field(l,"kcal / 100 jednostek",true),pr=field(l,"Białko / 100 jednostek",true),ca=field(l,"Węglowodany / 100 jednostek",true),fa=field(l,"Tłuszcze / 100 jednostek",true);g.setText(""+amount);if(kcal>=0)k.setText(""+kcal);if(protein>=0)pr.setText(""+protein);if(carbs>=0)ca.setText(""+carbs);if(fat>=0)fa.setText(""+fat);TextView preview=label("",16);l.addView(preview);Runnable refresh=()->{try{preview.setText(String.format(Locale.US,"Porcja: %.1f kcal",number(g)*number(k)/100));}catch(Exception ex){preview.setText("Podaj ilość i kcal");}};android.text.TextWatcher watcher=new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int f){}public void onTextChanged(CharSequence s,int a,int b,int c){refresh.run();}public void afterTextChanged(android.text.Editable e){}};g.addTextChangedListener(watcher);k.addTextChangedListener(watcher);refresh.run();AlertDialog dialog=new AlertDialog.Builder(this).setTitle(template!=null&&!template.optString("barcode").isEmpty()?meal+" • EAN "+template.optString("barcode"):meal).setView(sc).setPositiveButton("Dodaj",null).setNegativeButton("Anuluj",null).create();dialog.show();dialog.getButton(-1).setOnClickListener(v->{try{double q=number(g),energy=number(k);if(!Double.isFinite(q)||!Double.isFinite(energy)||q<=0||energy<0||n.length()==0)throw new Exception();JSONObject f=new JSONObject();f.put("name",n.getText().toString());f.put("g",q);f.put("unit",u.getSelectedItem().toString());f.put("k",energy);if(pr.length()>0&&ca.length()>0&&fa.length()>0){f.put("p",number(pr));f.put("c",number(ca));f.put("f",number(fa));}if("Grahamka ze słonecznikiem".equals(f.optString("name"))){f.put("brand","Produkt luzem / bez stałej marki");f.put("store","Biedronka lub Kaufland – dostępność do sprawdzenia");f.put("pack","73 g / szt.");}if(template!=null)for(String key:new String[]{"brand","pack","store","source","barcode"})if(template.has(key)&&!template.optString(key).isEmpty())f.put(key,template.opt(key));f.put("meal",meal);f.put("done",false);foods.put(f);save();rememberCatalogFood(f);dialog.dismiss();render();}catch(Exception ex){Toast.makeText(this,"Sprawdź dane produktu",0).show();}});}
  void shopping(){smartShopping.render(body);}
  void saveShopping(JSONArray items){prefs.edit().putString("shopping",items.toString()).apply();render();}
   double latestWeight(){String newest="";double kg=Double.NaN;for(Map.Entry<String,?> entry:prefs.getAll().entrySet()){String key=entry.getKey();if(!key.matches("weight\\d{4}-\\d{2}-\\d{2}"))continue;try{double w=Double.parseDouble(entry.getValue().toString().replace(',','.'));if(Double.isFinite(w)&&w>0&&key.compareTo(newest)>0){newest=key;kg=w;}}catch(Exception ignored){}}return kg;}
