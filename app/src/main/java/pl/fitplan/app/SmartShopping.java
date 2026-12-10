@@ -73,41 +73,129 @@ final class SmartShopping {
         String code=f.optString("barcode");if(code.matches("[0-9]{8,14}"))return code;
         JSONObject stock=a.pantry.stock().optJSONObject(key(f));return stock==null?"":stock.optString("barcode");
     }
+    static String categoryTag(JSONObject f){
+        String n=FlyerDeals.normalize(f.optString("name")).trim();
+        switch(n){
+            case "pomidor":case "pomidory":return "en:tomatoes";
+            case "banan":case "banany":return "en:bananas";
+            case "jablko":case "jablka":return "en:apples";
+            case "ziemniak":case "ziemniaki":return "en:potatoes";
+            case "cebula":return "en:onions";
+            case "ogorek":case "ogorki":return "en:cucumbers";
+            case "awokado":return "en:avocados";
+            case "brokul":case "brokuly":return "en:broccoli";
+            default:return "";
+        }
+    }
+    static Set<String> priceTokens(String name){
+        String n=FlyerDeals.normalize(name).trim();return new HashSet<>(Arrays.asList(n.split(" +")));
+    }
+    static boolean samePriceVariant(String query,String name,String brand,String quantity){
+        if(query.trim().isEmpty()||name.trim().isEmpty())return false;
+        Set<String> q=priceTokens(query);
+        // Every variant token (including percentages, package size and brand) must match.
+        // Never substitute a different flavour or strength. Only exact name or name + metadata.
+        return q.equals(priceTokens(name))||q.equals(priceTokens(name+" "+brand))||
+            q.equals(priceTokens(name+" "+quantity))||q.equals(priceTokens(name+" "+brand+" "+quantity));
+    }
+    String observationKey(JSONObject f){
+        String code=barcode(f);if(code.matches("[0-9]{8,14}"))return code;
+        String cat=categoryTag(f);if(!cat.isEmpty())return "category:"+cat;
+        return "name:"+FlyerDeals.normalize(f.optString("name")).trim();
+    }
+    JSONArray lookupByName(String name)throws Exception{
+        JSONArray result=new JSONArray();
+        String url="https://pl.openfoodfacts.org/cgi/search.pl?search_terms="+Pantry.enc(name)+"&search_simple=1&action=process&json=1&page_size=30&fields=code,product_name,product_name_pl,brands,quantity";
+        JSONArray products=Pantry.fetch(url).optJSONArray("products");
+        if(products==null)throw new java.io.IOException("no product search response");
+        LinkedHashMap<String,String> variants=new LinkedHashMap<>();
+        for(int i=0;i<products.length();i++){
+            JSONObject p=products.optJSONObject(i);if(p==null)continue;
+            String code=p.optString("code"),title=p.optString("product_name_pl",p.optString("product_name")),brand=p.optString("brands"),qty=p.optString("quantity");
+            if(title.trim().isEmpty())title=p.optString("product_name");
+            if(!code.matches("[0-9]{8,14}")||!samePriceVariant(name,title,brand,qty))continue;
+            variants.put(code,(title+" "+brand+" "+qty).trim());
+        }
+        // Display candidates with their actual identity; never save an inferred EAN as the user's own product.
+        int checked=0;boolean success=false;
+        for(Map.Entry<String,String> entry:variants.entrySet()){
+            if(checked++>=3)break;
+            try{
+                JSONArray records=a.pantry.observed(entry.getKey());success=true;
+                for(int j=0;j<records.length();j++){JSONObject record=records.optJSONObject(j);if(record!=null){record.put("variant",entry.getValue());result.put(record);}}
+            }catch(Exception ignored){}
+        }
+        if(!variants.isEmpty()&&!success)throw new java.io.IOException("no price response");
+        return result;
+    }
+    static String observedSuffix(String per){
+        if(per.equalsIgnoreCase("KILOGRAM")||per.equalsIgnoreCase("kg"))return "/kg";
+        if(per.equalsIgnoreCase("LITER")||per.equalsIgnoreCase("l"))return "/l";
+        if(per.equalsIgnoreCase("UNIT")||per.equalsIgnoreCase("PIECE"))return "/szt.";
+        return " (jednostka niepotwierdzona)";
+    }
     boolean attachObserved(LinearLayout col,JSONObject f){
-        String code=barcode(f);if(!code.matches("[0-9]{8,14}"))return false;
-        JSONObject cached=a.pantry.data(Pantry.OFFERS).optJSONObject(code);JSONArray ar=cached==null?null:cached.optJSONArray("records");
+        String k=observationKey(f);
+        JSONObject cached=a.pantry.data(Pantry.OFFERS).optJSONObject(k);JSONArray ar=cached==null?null:cached.optJSONArray("records");
         if(ar==null)return false;
-        HashSet<String> seen=new HashSet<>();boolean shown=false;
+        ArrayList<JSONObject> valid=new ArrayList<>();
         for(int i=0;i<ar.length();i++){
             JSONObject p=ar.optJSONObject(i);if(p==null)continue;
-            String store=p.optString("store"), date=p.optString("date");
-            double rate=p.optDouble("price",-1);if(!Double.isFinite(rate)||rate<=0)continue;
-            try{java.time.LocalDate d=java.time.LocalDate.parse(date);if(d.isBefore(java.time.LocalDate.now().minusDays(90))||d.isAfter(java.time.LocalDate.now()))continue;}catch(Exception e){continue;}
-            if(!seen.add(store))continue;
-            String per=p.optString("per");String suffix=per.equalsIgnoreCase("KILOGRAM")||per.equalsIgnoreCase("kg")?"/kg":per.equalsIgnoreCase("LITER")||per.equalsIgnoreCase("l")?"/l":" (jednostka do sprawdzenia)";
-            col.addView(text(money(rate)+suffix,17,GREEN,true));
-            col.addView(text("Open Prices • "+store+" • "+date+(p.optBoolean("discount")?" • odnotowana promocja":""),11,MUTED,false));
-            shown=true;
+            String store=p.optString("store"),date=p.optString("date");
+            double rate=p.optDouble("price",-1);if(!Double.isFinite(rate)||rate<=0||(!store.equals("Biedronka")&&!store.equals("Kaufland")))continue;
+            try{java.time.LocalDate d=java.time.LocalDate.parse(date);if(d.isBefore(java.time.LocalDate.now().minusDays(90))||d.isAfter(java.time.LocalDate.now()))continue;}catch(Exception ex){continue;}
+            valid.add(p);
         }
-        return shown;
+        String preferred=f.optString("shop","Do wyboru");
+        valid.sort((x,y)->{int cmp=Boolean.compare(!preferred.equals(x.optString("store")),!preferred.equals(y.optString("store")));return cmp!=0?cmp:y.optString("date").compareTo(x.optString("date"));});
+        HashSet<String> seen=new HashSet<>();int shown=0;
+        for(JSONObject p:valid){
+            String store=p.optString("store"),variant=p.optString("variant"),date=p.optString("date"),per=p.optString("per");
+            boolean discount=p.optBoolean("discount");
+            if(!seen.add(store+"|"+variant+"|"+per+"|"+discount))continue;
+            String suffix=observedSuffix(per);
+            col.addView(text(money(p.optDouble("price"))+suffix,17,discount?GREEN:TEXT,true));
+            col.addView(text(store+" • "+(discount?"odnotowana promocja":"odnotowana cena regularna")+" • "+date,11,MUTED,false));
+            if(!variant.isEmpty())col.addView(text(variant,12,MUTED,false));
+            double regular=p.optDouble("regular",-1);
+            if(discount&&Double.isFinite(regular)&&regular>=p.optDouble("price")){
+                col.addView(text(money(regular)+suffix+" • cena bez rabatu wg źródła",13,TEXT,false));
+            }
+            if(++shown>=4)break;
+        }
+        return shown>0;
     }
     boolean pricesLoading=false;
     final HashSet<String> attemptedPrices=new HashSet<>();
+    long lastNameSearch=0;
     void refreshObserved(JSONArray rows,boolean manual){
         if(pricesLoading)return;
         JSONObject cache=a.pantry.data(Pantry.OFFERS);
-        LinkedHashSet<String> codes=new LinkedHashSet<>();
-        for(int i=0;i<rows.length()&&codes.size()<8;i++){
-            JSONObject f=rows.optJSONObject(i);if(f==null||f.optBoolean("done"))continue;
-            String code=barcode(f);if(!code.matches("[0-9]{8,14}")||(!manual&&attemptedPrices.contains(code)))continue;
-            JSONObject c=cache.optJSONObject(code);if(!manual&&c!=null&&java.time.LocalDate.now().toString().equals(c.optString("checked")))continue;
-            codes.add(code);
+        LinkedHashMap<String,String> requests=new LinkedHashMap<>();
+        String today=java.time.LocalDate.now().toString();
+        if(manual)attemptedPrices.clear();
+        for(int i=0;i<rows.length()&&requests.size()<8;i++){
+            JSONObject f=rows.optJSONObject(i);if(f==null||f.optBoolean("done")||needed(f)<=0)continue;
+            String k=observationKey(f),name=f.optString("name").trim();
+            if(name.isEmpty()||attemptedPrices.contains(k))continue;
+            JSONObject old=cache.optJSONObject(k);if(!manual&&old!=null&&today.equals(old.optString("checked")))continue;
+            requests.put(k,name);
         }
-        if(codes.isEmpty())return;
-        pricesLoading=true;attemptedPrices.addAll(codes);
+        if(requests.isEmpty())return;
+        pricesLoading=true;attemptedPrices.addAll(requests.keySet());
         new Thread(()->{
             JSONObject updates=new JSONObject();
-            for(String code:codes)try{JSONArray records=a.pantry.observed(code);updates.put(code,new JSONObject().put("checked",java.time.LocalDate.now().toString()).put("records",records));}catch(Exception ignored){}
+            for(Map.Entry<String,String> entry:requests.entrySet())try{
+                String k=entry.getKey();JSONArray records;
+                if(k.startsWith("category:"))records=a.pantry.observedBy("category_tag",k.substring(9));
+                else if(k.startsWith("name:")){
+                    long wait=6500-(android.os.SystemClock.elapsedRealtime()-lastNameSearch);
+                    if(wait>0)android.os.SystemClock.sleep(wait);
+                    lastNameSearch=android.os.SystemClock.elapsedRealtime();
+                    records=lookupByName(entry.getValue());
+                }else records=a.pantry.observed(k);
+                updates.put(k,new JSONObject().put("checked",java.time.LocalDate.now().toString()).put("records",records));
+            }catch(Exception ignored){}
             a.runOnUiThread(()->{
                 pricesLoading=false;
                 JSONObject all=a.pantry.data(Pantry.OFFERS);Iterator<String> it=updates.keys();
@@ -226,7 +314,8 @@ final class SmartShopping {
         gap(host,8);
         action(host,"Gazetki i promocje Biedronka / Kaufland",()->a.flyerDeals.show(""));
         action(host,"Odśwież ceny sklepowe",()->{a.flyerDeals.refresh(true);refreshObserved(rows,true);});
-        host.addView(text("Ceny orientacyjne służą wyłącznie do planowania budżetu; nie są aktualnymi cenami sklepów.",12,MUTED,false));
+        host.addView(text("Ceny sklepowe z datą obserwacji, nie gwarancja ceny przy kasie. Szacunki są wyłącznie budżetowe.",12,MUTED,false));
+        if(pricesLoading)host.addView(text("Pobieranie cen według nazw, kategorii i kodów EAN…",12,MUTED,false));
         action(host,"Magazyn produktów i ceny sklepowe",()->a.pantry.open());
         action(host,"+ Dodaj produkt",()->edit(rows,new JSONObject(),true));
         action(host,"Z jadłospisu • "+a.day,()->importPlan(1));
@@ -252,9 +341,9 @@ final class SmartShopping {
                     double piece=pieceWeight(f);String unitPrice=piece>0||!measured(f)?"szt.":unit(f).equals("g")?"kg":unit(f).equals("ml")?"l":unit(f);
                     TextView regular=text(money(piece>0?rate*piece/1000:rate)+"/"+unitPrice,17,TEXT,true);col.addView(regular);
                     col.addView(text("Cena zapisana • "+shop+(c>=0?" • koszt ilości: "+money(c):""),11,MUTED,false));
-                }else if(!hasPrice&&!observed){
+                }else if(!observed){
                     double estimate=budgetRate(f);
-                    if(estimate>=0){col.addView(text("ok. "+money(displayRate(f,estimate))+"/"+displayUnit(f),17,TEXT,true));col.addView(text("Szacunek budżetowy • nie cena sklepowa",11,MUTED,false));}
+                    if(estimate>=0){col.addView(text("ok. "+money(displayRate(f,estimate))+"/"+displayUnit(f),17,TEXT,true));col.addView(text("Szacunek budżetowy • brak potwierdzonej ceny regularnej",11,MUTED,false));}
                     else {TextView missing=text("Cena nieznana · dodaj cenę",13,MUTED,false);col.addView(missing);missing.setOnClickListener(v->edit(rows,f,false));}
                 }
                 col.addView(text(desc,12,MUTED,false));
