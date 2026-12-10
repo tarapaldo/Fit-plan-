@@ -95,19 +95,33 @@ final class Pantry {
         if(n.contains("kaufland"))return "Kaufland";
         return "";
     }
-    JSONArray observed(String code)throws Exception{
+    static String enc(String s)throws Exception{return java.net.URLEncoder.encode(s,"UTF-8");}
+    JSONArray observed(String code)throws Exception{return observedBy("product_code",code);}
+    JSONArray observedBy(String field,String value)throws Exception{
         JSONArray result=new JSONArray();String since=java.time.LocalDate.now().minusDays(90).toString();
+        int successful=0;
         for(String store:new String[]{"Biedronka","Kaufland"}){
-            String url="https://prices.openfoodfacts.org/api/v1/prices?product_code="+code+"&currency=PLN&location__osm_address_country_code=pl&date__gte="+since+"&location__osm_name__like="+store+"&ordering=-date";
-            JSONArray records=fetch(url).optJSONArray("results");if(records==null)throw new java.io.IOException("unknown price response");
-            int count=0;for(int i=0;i<records.length()&&count<3;i++){
-                JSONObject p=records.optJSONObject(i);if(p==null||!code.equals(p.optString("product_code"))||!"PLN".equals(p.optString("currency")))continue;
+            String url="https://prices.openfoodfacts.org/api/v1/prices?"+field+"="+enc(value)+"&currency=PLN&location__osm_address_country_code=pl&date__gte="+since+"&location__osm_name__like="+store+"&ordering=-date";
+            JSONArray records;
+            try{records=fetch(url).optJSONArray("results");if(records==null)continue;successful++;}catch(Exception e){continue;}
+            int count=0;boolean regular=false;
+            for(int i=0;i<records.length()&&count<10;i++){
+                JSONObject p=records.optJSONObject(i);if(p==null||!value.equals(p.optString(field))||!"PLN".equals(p.optString("currency")))continue;
                 JSONObject loc=p.optJSONObject("location");if(loc==null||!store.equals(chain(loc))||!"pl".equalsIgnoreCase(loc.optString("osm_address_country_code")))continue;
-                double price=p.optDouble("price",-1);if(!Double.isFinite(price)||price<0)continue;
+                double price=p.optDouble("price",-1);if(!Double.isFinite(price)||price<=0)continue;
                 String date=p.optString("date");try{java.time.LocalDate parsed=java.time.LocalDate.parse(date);if(parsed.isBefore(java.time.LocalDate.parse(since))||parsed.isAfter(java.time.LocalDate.now()))continue;}catch(Exception e){continue;}
-                result.put(new JSONObject().put("store",store).put("city",loc.optString("osm_address_city")).put("address",loc.optString("osm_display_name")).put("date",date).put("price",price).put("per",p.optString("price_per")).put("discount",p.optBoolean("price_is_discounted")).put("id",p.optLong("id",0)));count++;
+                boolean discount=p.optBoolean("price_is_discounted");if(!discount&&regular)continue;
+                JSONObject row=new JSONObject().put("store",store).put("city",loc.optString("osm_address_city")).put("address",loc.optString("osm_display_name")).put("date",date).put("price",price).put("per",p.optString("price_per")).put("discount",discount).put("id",p.optLong("id",0));
+                double before=p.optDouble("price_without_discount",-1);
+                if(discount&&Double.isFinite(before)&&before>=price)row.put("regular",before);
+                JSONObject product=p.optJSONObject("product");
+                if(product!=null){row.put("variant",(product.optString("product_name")+" "+product.optString("brands")+" "+product.optString("quantity")).trim());}
+                if(field.equals("product_code")&&(row.optString("per").isEmpty()||row.optString("per").equalsIgnoreCase("null")))row.put("per","UNIT");
+                result.put(row);count++;if(!discount)regular=true;
+                if(count>=3&&regular)break;
             }
         }
+        if(successful==0)throw new java.io.IOException("no price response");
         return result;
     }
     void sync(JSONObject f){
