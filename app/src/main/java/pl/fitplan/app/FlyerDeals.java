@@ -38,15 +38,30 @@ final class FlyerDeals {
         }).start();
     }
     static String normalize(String s){return " "+java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").replace('ł','l').replaceAll("[^a-z0-9]+"," ").trim()+" ";}
+    static boolean plainAvocado(String title){
+        String n=normalize(title).trim();
+        return n.matches("(?:swieze )?(?:bio |eko |ekologiczne )?(?:awokado|avocado)(?: (?:hass|fuerte|ready to eat|dojrzale|dojrzewajace|luzem|bio|eko|ekologiczne|szt|sztuka|sztuki|opakowanie|opak|klasa i|duze|male|zielone|czarne|[0-9]+(?: [0-9]+)? (?:g|kg|szt|sztuki)))*");
+    }
+    static boolean compositeTitle(String title){
+        String n=normalize(title);
+        return n.matches(".* (?:sushi|sakura|salatka|salatki|wrap|wrapy|kanapka|kanapki|burger|bowl|zestaw|pasta|guacamole|rolka|rolki|maki|nigiri|futomaki|danie|dania|pizza|tost|tosty|sandwich|smoothie|sos|nadzienie) .*");
+    }
     boolean matches(JSONObject offer,String name){
         if(name.trim().isEmpty())return true;
-        String n=normalize(name);JSONArray aliases=offer.optJSONArray("aliases");
-        if(aliases!=null)for(int i=0;i<aliases.length();i++){String raw=aliases.optString(i).trim();if(!raw.isEmpty()&&n.contains(normalize(raw)))return true;
-            String normalized=normalize(raw);
-            if((normalized.equals(" pomidory ")||normalized.equals(" pomidor "))&&(n.contains(" pomidor ")||n.contains(" pomidory ")))return true;
-            if((normalized.equals(" ogorki konserwowe ")||normalized.equals(" ogorek konserwowy "))&&(n.contains(" ogorki konserwowe ")||n.contains(" ogorek konserwowy ")))return true;
-            if((normalized.equals(" jablka ")||normalized.equals(" jablko "))&&(n.contains(" jablka ")||n.contains(" jablko ")))return true;}
-        String title=normalize(offer.optString("name"));return n.trim().length()>=3&&title.contains(n);
+        String n=normalize(name),title=normalize(offer.optString("name"));
+        if(n.equals(title))return true;
+        if(plainAvocado(name))return plainAvocado(offer.optString("name"));
+        if(compositeTitle(title)&&!compositeTitle(n))return false;
+        JSONArray aliases=offer.optJSONArray("aliases");
+        if(aliases!=null)for(int i=0;i<aliases.length();i++){
+            String alias=normalize(aliases.optString(i));
+            if(alias.trim().isEmpty())continue;
+            if(n.equals(alias)&&title.contains(alias))return true;
+            if((alias.equals(" pomidory ")||alias.equals(" pomidor "))&&(n.equals(" pomidor ")||n.equals(" pomidory "))&&(title.contains(" pomidor ")||title.contains(" pomidory ")))return true;
+            if((alias.equals(" ogorki konserwowe ")||alias.equals(" ogorek konserwowy "))&&(n.equals(" ogorki konserwowe ")||n.equals(" ogorek konserwowy ")))return true;
+            if((alias.equals(" jablka ")||alias.equals(" jablko "))&&(n.equals(" jablka ")||n.equals(" jablko ")))return true;
+        }
+        return false;
     }
     boolean valid(JSONObject o){
         try{

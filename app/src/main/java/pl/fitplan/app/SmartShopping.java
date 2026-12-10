@@ -222,6 +222,9 @@ final class SmartShopping {
         for(int i=0;i<ar.length();i++){
             JSONObject p=ar.optJSONObject(i);if(p==null)continue;
             String store=p.optString("store"),date=p.optString("date");
+            String variant=p.optString("variant");
+            if(FlyerDeals.plainAvocado(f.optString("name"))&&!variant.trim().isEmpty()&&!FlyerDeals.plainAvocado(variant))continue;
+            if(!variant.trim().isEmpty()&&FlyerDeals.compositeTitle(variant)&&!FlyerDeals.compositeTitle(f.optString("name")))continue;
             double rate=p.optDouble("price",-1);if(!Double.isFinite(rate)||rate<=0||(!store.equals("Biedronka")&&!store.equals("Kaufland")))continue;
             try{java.time.LocalDate d=java.time.LocalDate.parse(date);if(d.isBefore(java.time.LocalDate.now().minusDays(90))||d.isAfter(java.time.LocalDate.now()))continue;}catch(Exception ex){continue;}
             valid.add(p);
@@ -405,6 +408,14 @@ final class SmartShopping {
         for(String store:STORES){boolean heading=false;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f==null||f.optBoolean("done")||needed(f)<=0||!store.equals(f.optString("shop","Do wyboru")))continue;if(!heading){s.append("\n").append(store).append("\n");heading=true;}s.append("• ").append(f.optString("name"));if(measured(f))s.append(" — ").append(buyLabel(f,needed(f)));s.append("\n");}}
         Intent intent=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,s.toString());a.startActivity(Intent.createChooser(intent,"Udostępnij listę zakupów"));
     }
+    void markPurchased(View view,boolean done){
+        if(view instanceof TextView){
+            TextView t=(TextView)view;
+            if(done){t.setPaintFlags(t.getPaintFlags()|Paint.STRIKE_THRU_TEXT_FLAG);t.setTextColor(MUTED);}
+            else t.setPaintFlags(t.getPaintFlags()&~Paint.STRIKE_THRU_TEXT_FLAG);
+        }
+        if(view instanceof ViewGroup){ViewGroup group=(ViewGroup)view;for(int i=0;i<group.getChildCount();i++)markPurchased(group.getChildAt(i),done);}
+    }
     void render(LinearLayout host){
         a.flyerDeals.refresh(false);JSONArray rows=read();refreshObserved(rows,false);host.setPadding(dp(6),dp(8),dp(6),dp(10));
         host.addView(text("Lista zakupów",25,TEXT,true));
@@ -459,6 +470,7 @@ final class SmartShopping {
                 a.flyerDeals.attach(col,f);
                 col.addView(text(desc,12,MUTED,false));
                 if(rate<0&&!shop.equals("Do wyboru"))col.addView(text("Wybrany sklep: "+shop,11,MUTED,false));
+                if(f.optBoolean("done")){markPurchased(col,true);col.setAlpha(0.65f);}
                 TextView edit=text("⋮",22,TEXT,true);edit.setGravity(Gravity.CENTER);edit.setContentDescription("Opcje produktu");row.addView(edit,new LinearLayout.LayoutParams(dp(42),dp(48)));
                 cb.setOnCheckedChangeListener((v,on)->{try{f.put("done",on);save(rows);}catch(Exception ignored){}});
                 col.setOnClickListener(v->edit(rows,f,false));edit.setOnClickListener(v->new AlertDialog.Builder(a).setItems(new String[]{"Edytuj ilość / zapas / cenę","Przyjmij zakup do magazynu","Usuń z listy"},(dialog,which)->{if(which==0)edit(rows,f,false);else if(which==1)a.pantry.receive(f,rows);else new AlertDialog.Builder(a).setMessage("Usunąć "+f.optString("name")+"?").setNegativeButton("Anuluj",null).setPositiveButton("Usuń",(dd,ww)->{rows.remove(index);save(rows);}).show();}).show());
