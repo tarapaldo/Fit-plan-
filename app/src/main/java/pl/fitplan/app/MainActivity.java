@@ -89,7 +89,7 @@ public class MainActivity extends Activity {
  final java.util.concurrent.ExecutorService backupWorker=java.util.concurrent.Executors.newSingleThreadExecutor();
  final Runnable backupTick=()->flushBackup();
  final android.content.SharedPreferences.OnSharedPreferenceChangeListener backupListener=(p,k)->{if(k!=null&&backupKey(k)&&p.contains("backupUri")){backupHandler.removeCallbacks(backupTick);backupHandler.postDelayed(backupTick,350);}};
- boolean backupKey(String k){return k!=null&&(k.matches("(food|remote|weight|shift|training)\\d{4}-\\d{2}-\\d{2}")||k.startsWith("mealTime:")||k.startsWith("wholeMealEdited:")||k.startsWith("mealFavorite:")||k.startsWith("fitWater:")||k.startsWith("fitWorkout:")||k.equals("fitProteinGoal")||k.equals("fitStepGoal")||k.equals("fitWaterGoal")||Arrays.asList("wholeMealTemplates","goal","profileHeightCm","productCatalog","shopping","shoppingPrices","pantryStock","pantryOffers","lateSnack20261207","tortelliniBreakfast20261208").contains(k));}
+ boolean backupKey(String k){return k!=null&&(k.matches("(food|remote|weight|shift|training)\\d{4}-\\d{2}-\\d{2}")||k.startsWith("mealTime:")||k.startsWith("wholeMealEdited:")||k.startsWith("adaptiveApplied:")||k.startsWith("mealFavorite:")||k.startsWith("fitWater:")||k.startsWith("fitWorkout:")||k.equals("fitProteinGoal")||k.equals("fitStepGoal")||k.equals("fitWaterGoal")||Arrays.asList("wholeMealTemplates","goal","profileHeightCm","productCatalog","shopping","shoppingPrices","pantryStock","pantryOffers","lateSnack20261207","tortelliniBreakfast20261208").contains(k));}
  String backupJson() throws Exception{
   JSONObject values=new JSONObject();for(Map.Entry<String,?> entry:prefs.getAll().entrySet())if(backupKey(entry.getKey()))values.put(entry.getKey(),entry.getValue());
   return new JSONObject().put("format","FitPlan-backup").put("version",1).put("savedAt",System.currentTimeMillis()).put("values",values).toString();
@@ -145,7 +145,7 @@ public class MainActivity extends Activity {
  }
  void sportSettings(){String[] options={"Godziny według pracy","Pobierz jadłospisy online","Sprawdź aktualizacje","Zmień cel kalorii","Automatyczna kopia danych","Przywróć dane z kopii","Kalendarz pracy – automatyczne godziny"};new AlertDialog.Builder(this).setTitle("Ustawienia FitPlan").setItems(options,(d,i)->{if(i==0)shiftTimes();else if(i==1)sync(true);else if(i==2)checkUpdate(true);else if(i==4)backupSettings();else if(i==5)chooseRestore();else if(i==6)workCalendar.settings();else{LinearLayout l=new LinearLayout(this);EditText e=field(l,"Cel kcal",true);e.setText(""+goal);new AlertDialog.Builder(this).setTitle("Cel dzienny").setView(l).setPositiveButton("Zapisz",(dd,w)->{try{int n=(int)number(e);if(n>0){goal=n;prefs.edit().putInt("goal",n).apply();render();}}catch(Exception ex){}}).setNegativeButton("Anuluj",null).show();}}).show();}
  String expandedMeal="";
- void diet(){workCalendar.panel(body,false);double sum=0;for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f!=null&&f.optBoolean("done"))sum+=f.optDouble("g")*f.optDouble("k")/100;}if(tab.equals("Dieta")){fitness.goals(body,sum);garminSummary(sum);TextView daily=compact(totals(null,true),12,0xffbdcdd2,false);daily.setGravity(Gravity.CENTER);body.addView(daily);}TextView title=compact("🍴  Posiłki na dziś",20,0xfff0f5f6,true);title.setPadding(dpSport(4),dpSport(9),0,dpSport(7));body.addView(title);if(tab.equals("Posiłki"))button(body,"Baza całych posiłków",()->mealLibraryCategory());
+ void diet(){workCalendar.panel(body,false);double sum=0;for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f!=null&&f.optBoolean("done"))sum+=f.optDouble("g")*f.optDouble("k")/100;}if(tab.equals("Dieta")){fitness.goals(body,sum);garminSummary(sum);TextView daily=compact(totals(null,true),12,0xffbdcdd2,false);daily.setGravity(Gravity.CENTER);body.addView(daily);adaptivePanel(body);}TextView title=compact("🍴  Posiłki na dziś",20,0xfff0f5f6,true);title.setPadding(dpSport(4),dpSport(9),0,dpSport(7));body.addView(title);if(tab.equals("Posiłki"))button(body,"Baza całych posiłków",()->mealLibraryCategory());
  String[] meals={"Śniadanie","II śniadanie","Obiad","Kolacja","Przekąski i napoje"};String[] icons={"🍳","🥪","🍝","🥗","🍎"};
  for(int j=0;j<meals.length;j++){final String meal=meals[j];LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dpSport(4),dpSport(3),dpSport(5),dpSport(3));card.setBackground(sportGradient(0xff283a41,0xff111c21,0xff4b5c63));LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);cp.bottomMargin=dpSport(8);body.addView(card,cp);
  LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);card.addView(head);CheckBox all=new CheckBox(this);all.setButtonTintList(android.content.res.ColorStateList.valueOf(0xff83ef39));int count=0,done=0;StringBuilder names=new StringBuilder();for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f==null||!meal.equals(f.optString("meal")))continue;count++;if(f.optBoolean("done"))done++;if(names.length()>0)names.append(" • ");names.append(f.optString("name"));}boolean completed=count>0&&count==done;all.setChecked(completed);all.setEnabled(count>0);if(completed||meal.equals(expandedMeal))card.setBackground(sportGradient(0xff233e2a,0xff101c19,0xff8ce42f));head.addView(all,new LinearLayout.LayoutParams(dpSport(40),dpSport(44)));all.setOnCheckedChangeListener((v,on)->{try{for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f!=null&&meal.equals(f.optString("meal")))f.put("done",on);}save();render();}catch(Exception e){}});
@@ -163,6 +163,82 @@ public class MainActivity extends Activity {
  }
   String foodIcon(String n){n=n.toLowerCase(Locale.ROOT);if(n.contains("mlek"))return "🥛";if(n.contains("owsian"))return "🥣";if(n.contains("banan"))return "🍌";if(n.contains("pomidor"))return "🍅";if(n.contains("graham")||n.contains("buł"))return "🍞";if(n.contains("mozzarella")||n.contains("ser"))return "🧀";if(n.contains("tortellini"))return "🍝";if(n.contains("jaj"))return "🥚";if(n.contains("skyr")||n.contains("jogurt"))return "🥣";if(n.contains("orzech")||n.contains("migda"))return "🥜";if(n.contains("jabł"))return "🍎";if(n.contains("papryk"))return "🫑";if(n.contains("ogór"))return "🥒";if(n.contains("kurcz"))return "🍗";if(n.contains("ryż"))return "🍚";if(n.contains("oliw"))return "🫒";if(n.contains("rukol")||n.contains("sałat"))return "🥬";if(n.contains("awok"))return "🥑";if(n.contains("kaw"))return "☕";if(n.contains("lasag"))return "🍝";return "🍽";}
 
+
+ // Suggest a modest, optional adjustment to the existing plan. Never edit consumed entries.
+ final String[] adaptiveMeals={"Śniadanie","II śniadanie","Obiad","Kolacja"};
+ double adaptiveEnergy(JSONObject f){double v=foodKcal(f);return Double.isFinite(v)&&v>0?v:0;}
+ int adaptiveMealIndex(JSONObject f){return Arrays.asList(adaptiveMeals).indexOf(f.optString("meal"));}
+ double adaptiveTotal(JSONArray rows,boolean eatenOnly){double v=0;for(int i=0;i<rows.length();i++){JSONObject f=rows.optJSONObject(i);if(f!=null&&(!eatenOnly||f.optBoolean("done")))v+=adaptiveEnergy(f);}return v;}
+ boolean adaptiveEligible(JSONObject f){
+  if(f.optBoolean("done")||adaptiveMealIndex(f)<0||!"g".equals(f.optString("unit","g"))||portionStep(f)!=10)return false;
+  String n=f.optString("name").toLowerCase(Locale.ROOT);
+  if(n.contains("joy")||n.contains("gotow")||n.contains("tortellini")||n.contains("lasagn")||n.contains("lazani"))return false;
+  // Only obvious side dishes or added oils; keep protein sources and vegetables intact.
+  if(!(n.matches("^(ryż|makaron|kasza|ziemniaki|oliwa|olej)( |$).*")))return false;
+  double[] m=macros(f);double k=f.optDouble("k",0);
+  if(m==null||!Double.isFinite(m[0])||m[0]<0||!Double.isFinite(k)||k<=0||m[0]>8)return false;
+  double g=f.optDouble("g",0);return Double.isFinite(g)&&g>0;
+ }
+ JSONArray adaptiveProposal(JSONArray original)throws JSONException{
+  JSONArray next=new JSONArray(original.toString());
+  if(goal<1600||adaptiveTotal(original,true)<=0)return next;
+  double excess=adaptiveTotal(original,false)-goal;
+  double budget=Math.min(excess,Math.min(250,goal*.10));
+  if(excess<50||budget<=0)return next;
+  double[] totals=new double[4],cuts=new double[4];boolean[] started=new boolean[4];
+  int latest=-1;
+  for(int i=0;i<original.length();i++){JSONObject f=original.optJSONObject(i);if(f==null)continue;int m=adaptiveMealIndex(f);if(m<0)continue;totals[m]+=adaptiveEnergy(f);if(f.optBoolean("done")){started[m]=true;latest=Math.max(latest,m);}}
+  int minuteNow=Calendar.getInstance().get(Calendar.HOUR_OF_DAY)*60+Calendar.getInstance().get(Calendar.MINUTE);
+  for(int m=latest+1;m<4&&budget>0;m++){
+   if(started[m])continue;
+   String time=mealTime(adaptiveMeals[m]);if(time==null||!time.matches("[0-9]{1,2}:[0-9]{2}"))continue;
+   String[] hm=time.split(":");int plannedMinute=Integer.parseInt(hm[0])*60+Integer.parseInt(hm[1]);if(plannedMinute<minuteNow)continue;
+   double floor=m==1?200:300;
+   double allowance=Math.max(0,Math.min(totals[m]*.15,totals[m]-floor));
+   // Spread the reduction across available meals; no meal is removed.
+   for(int i=0;i<original.length()&&budget>0;i++){JSONObject f=original.optJSONObject(i);if(f==null||adaptiveMealIndex(f)!=m||!adaptiveEligible(f))continue;
+    double g=f.optDouble("g"),k=f.optDouble("k");
+    double step=k>=700?1:5;
+    double grams=Math.floor(Math.min(g*.20,Math.min(budget,allowance-cuts[m])*100/k)/step)*step;
+    if(grams<step||g-grams<=0)continue;
+    double cut=grams*k/100;next.getJSONObject(i).put("g",g-grams);cuts[m]+=cut;budget-=cut;
+   }
+  }
+  return next;
+ }
+ void adaptivePanel(LinearLayout host){
+  String today=new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());
+  if(!day.equals(today))return;
+  double eaten=adaptiveTotal(foods,true),planned=adaptiveTotal(foods,false);
+  if(eaten<=0||planned-goal<50)return;
+  LinearLayout panel=new LinearLayout(this);panel.setOrientation(1);panel.setPadding(dpSport(9),dpSport(8),dpSport(9),dpSport(8));panel.setBackground(sportGradient(0xff263a32,0xff15221e,0xff394b42));host.addView(panel);
+  panel.addView(compact("Inteligentny dietetyk",17,0xffa3e86b,true));
+  panel.addView(compact(String.format(Locale.US,"Zjedzone %.0f kcal • plan %.0f / %d kcal (+%.0f)",eaten,planned,goal,planned-goal),13,0xffeef3f5,false));
+  if(prefs.getBoolean("adaptiveApplied:"+day,false)){panel.addView(compact("Dzisiejsza korekta została już zastosowana. Bez dalszego ograniczania posiłków.",12,0xffd0dedb,false));return;}
+  if(eaten>=goal){panel.addView(compact("Cel osiągnięty lub przekroczony. Nie pomijaj posiłków z powodu nadwyżki; wróć do zwykłego planu.",12,0xffd0dedb,false));return;}
+  try{
+   JSONArray proposal=adaptiveProposal(foods);double saved=planned-adaptiveTotal(proposal,false);
+   if(saved<5){panel.addView(compact("Brak odpowiedniej korekty porcji. Zachowaj normalne posiłki.",12,0xffd0dedb,false));return;}
+   panel.addView(compact(String.format(Locale.US,"Możliwa łagodna korekta: około %.0f kcal mniej. Zjedzone produkty, godziny i dania gotowe bez zmian.",saved),12,0xffd0dedb,false));
+   button(panel,"Pokaż proponowane zmiany",()->adaptivePreview());
+  }catch(Exception e){panel.addView(compact("Nie udało się przygotować propozycji.",12,0xffd0dedb,false));}
+ }
+ void adaptivePreview(){
+  load();final String date=day,snapshot=foods.toString();
+  if(prefs.getBoolean("adaptiveApplied:"+date,false)||adaptiveTotal(foods,true)>=goal)return;
+  try{
+   final JSONArray proposal=adaptiveProposal(foods);
+   double before=adaptiveTotal(foods,false),after=adaptiveTotal(proposal,false);
+   if(before-after<5){Toast.makeText(this,"Brak bezpiecznej korekty",Toast.LENGTH_SHORT).show();return;}
+   StringBuilder msg=new StringBuilder(String.format(Locale.US,"Plan dnia: %.0f → %.0f kcal (cel %d kcal)\n\n",before,after,goal));
+   for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i),p=proposal.optJSONObject(i);if(f==null||p==null||f.optDouble("g")==p.optDouble("g"))continue;msg.append(f.optString("meal")).append(": ").append(f.optString("name")).append("\n").append(amountLabel(f)).append(" → ").append(amountLabel(p)).append("\n");}
+   msg.append("\nZmiana jest dobrowolna. Nie musisz wyrównywać całej nadwyżki. Zjedzone produkty pozostają bez zmian.");
+   new AlertDialog.Builder(this).setTitle("Dostosuj pozostałe posiłki").setMessage(msg.toString()).setNegativeButton("Zostaw plan",null).setPositiveButton("Zastosuj",(d,w)->{
+    if(!date.equals(day)||!snapshot.equals(prefs.getString("food"+date,""))||prefs.getBoolean("adaptiveApplied:"+date,false)){Toast.makeText(this,"Plan się zmienił. Otwórz propozycję ponownie.",Toast.LENGTH_LONG).show();return;}
+    if(prefs.edit().putString("food"+date,proposal.toString()).putBoolean("adaptiveApplied:"+date,true).putBoolean("wholeMealEdited:"+date,true).commit()){render();Toast.makeText(this,"Zapisano korektę jadłospisu",Toast.LENGTH_SHORT).show();}else Toast.makeText(this,"Nie zapisano zmian",Toast.LENGTH_LONG).show();
+   }).show();
+  }catch(Exception e){Toast.makeText(this,"Nie udało się przygotować korekty",Toast.LENGTH_SHORT).show();}
+ }
  void mealLibraryCategory(){new AlertDialog.Builder(this).setTitle("Baza całych posiłków — co wymienić?").setItems(new String[]{"Śniadanie","II śniadanie","Obiad","Kolacja"},(d,i)->mealLibrary(new String[]{"Śniadanie","II śniadanie","Obiad","Kolacja"}[i])).show();}
  JSONArray mealTemplates(){
   JSONArray a=new JSONArray();
