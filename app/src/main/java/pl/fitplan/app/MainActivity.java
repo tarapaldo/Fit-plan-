@@ -462,7 +462,7 @@ public class MainActivity extends Activity {
  @Override protected void onSaveInstanceState(Bundle b){super.onSaveInstanceState(b);b.putString("scanMeal",scanMeal);b.putString("scanDay",scanDay);b.putString("day",day);}
 
  void launchScanner(){final String meal=scanMeal, date=scanDay;try{com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions options=new com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions.Builder().setBarcodeFormats(com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_13,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_EAN_8,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_A,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_UPC_E,com.google.mlkit.vision.barcode.common.Barcode.FORMAT_CODE_128).enableAutoZoom().build();com.google.mlkit.vision.codescanner.GmsBarcodeScanning.getClient(this,options).startScan().addOnSuccessListener(b->{String code=b.getRawValue();if(code!=null&&meal!=null){prefs.edit().putString("pendingBarcode",code).putString("pendingMeal",meal).putString("pendingDate",date).apply();if(!isDestroyed()&&hasWindowFocus())consumeBarcode();}else Toast.makeText(this,"Nie odczytano kodu produktu",Toast.LENGTH_LONG).show();}).addOnFailureListener(e->Toast.makeText(this,"Skaner Google niedostępny. Spróbuj ponownie lub wpisz kod ręcznie.",Toast.LENGTH_LONG).show());}catch(Exception e){Toast.makeText(this,"Nie można uruchomić skanera Google",Toast.LENGTH_LONG).show();}}
- void add(String meal){new AlertDialog.Builder(this).setTitle("Dodaj produkt").setItems(new String[]{"Skanuj kod kreskowy","Wpisz kod kreskowy","Kawa czarna","Jabłko","Banan","Piwo jasne (orientacyjnie)","Chipsy (orientacyjnie)","Grahamka ze słonecznikiem (73 g)","Kawa z mlekiem","BLACK Energy Classic (250 ml)","GO Active — produkty Biedronki","Wyszukaj produkt / wpisz ręcznie"},(d,w)->{if(w==0){scanMeal=meal;scanDay=day;launchScanner();}else if(w==1){EditText e=new EditText(this);e.setInputType(2);new AlertDialog.Builder(this).setTitle("Kod kreskowy").setView(e).setPositiveButton("Szukaj",(x,y)->lookup(meal,day,e.getText().toString())).setNegativeButton("Anuluj",null).show();}else if(w==2)product(meal,"Kawa czarna", "ml",250,1,0.1,0,0);else if(w==3)product(meal,"Jabłko","g",100,52,0.3,12,0.2);else if(w==4)product(meal,"Banan","g",120,89,1.1,20,0.3);else if(w==5)product(meal,"Piwo jasne","ml",500,43,0.5,3.6,0);else if(w==6)product(meal,"Chipsy","g",50,530,6,52,33);else if(w==7)product(meal,"Grahamka ze słonecznikiem","g",73,267,9,47,5);else if(w==8)coffeeWithMilk(meal);else if(w==9)chooseCatalogProduct(meal,blackClassic());else if(w==10)searchProducts(meal,"GO Active");else searchProducts(meal);}).show();}
+ void add(String meal){new AlertDialog.Builder(this).setTitle("Dodaj produkt").setItems(new String[]{"Skanuj kod kreskowy","Wpisz kod kreskowy","Kawa czarna","Jabłko","Banan","Piwo jasne (orientacyjnie)","Chipsy (orientacyjnie)","Grahamka ze słonecznikiem (73 g)","Kawa z mlekiem","BLACK Energy Classic (250 ml)","Wyszukaj produkt / wpisz ręcznie"},(d,w)->{if(w==0){scanMeal=meal;scanDay=day;launchScanner();}else if(w==1){EditText e=new EditText(this);e.setInputType(2);new AlertDialog.Builder(this).setTitle("Kod kreskowy").setView(e).setPositiveButton("Szukaj",(x,y)->lookup(meal,day,e.getText().toString())).setNegativeButton("Anuluj",null).show();}else if(w==2)product(meal,"Kawa czarna", "ml",250,1,0.1,0,0);else if(w==3)product(meal,"Jabłko","g",100,52,0.3,12,0.2);else if(w==4)product(meal,"Banan","g",120,89,1.1,20,0.3);else if(w==5)product(meal,"Piwo jasne","ml",500,43,0.5,3.6,0);else if(w==6)product(meal,"Chipsy","g",50,530,6,52,33);else if(w==7)product(meal,"Grahamka ze słonecznikiem","g",73,267,9,47,5);else if(w==8)coffeeWithMilk(meal);else if(w==9)chooseCatalogProduct(meal,blackClassic());else searchProducts(meal);}).show();}
 
  void lookup(String meal,String date,String rawCode){
   final String code=rawCode==null?"":rawCode.trim();
@@ -516,7 +516,7 @@ public class MainActivity extends Activity {
  String catalogKey(JSONObject f){String code=f.optString("barcode");return code.matches("[0-9]{8,14}")?"ean:"+code:catalogNormalize(f.optString("name"))+"|"+f.optString("unit","g")+"|"+catalogNormalize(f.optString("pack")); }
  String catalogSearchText(String value){return catalogNormalize(value).replaceAll("(\\d)\\s*(ml|cl|dl|kg|g|l)\\b","$1 $2").replaceAll("[^\\p{L}\\p{N}]+"," ").trim();}
  String catalogHay(JSONObject item){return catalogSearchText(item.optString("name")+" "+item.optString("brand")+" "+item.optString("aliases")+" "+item.optString("barcode")+" "+item.optString("pack")+" "+item.optDouble("g",100)+" "+item.optString("unit","g"));}
- boolean catalogMatches(String hay,String query){String h=hay.replaceAll("\\bgo\\s*active\\b","go active");String q=query.replaceAll("\\bgo\\s*active\\b","go active");for(String part:q.split("\\s+"))if(!h.contains(part))return false;return true;}
+ boolean catalogMatches(String hay,String query){for(String part:query.split("\\s+"))if(!hay.contains(part))return false;return true;}
  double catalogPortion(String pack,String unit){java.util.regex.Matcher m=java.util.regex.Pattern.compile("(\\d+(?:[.,]\\d+)?)\\s*(ml|cl|dl|kg|g|l)\\b",java.util.regex.Pattern.CASE_INSENSITIVE).matcher(pack.trim());if(!m.find())return 100;try{double amount=Double.parseDouble(m.group(1).replace(',','.'));String u=m.group(2).toLowerCase(Locale.ROOT);if("ml".equals(unit)){if("l".equals(u))amount*=1000;else if("dl".equals(u))amount*=100;else if("cl".equals(u))amount*=10;else if(!"ml".equals(u))return 100;}else{if("kg".equals(u))amount*=1000;else if(!"g".equals(u))return 100;}return amount>0&&amount<=100000?amount:100;}catch(Exception ex){return 100;}}
  void chooseCatalogProduct(String meal,JSONObject item){product(meal,item.optString("name"),item.optString("unit","g"),item.optDouble("g",100),item.optDouble("k",-1),item.optDouble("p",-1),item.optDouble("c",-1),item.optDouble("f",-1),item);}
  JSONObject findCatalogBarcode(String code){
@@ -702,8 +702,7 @@ public class MainActivity extends Activity {
   if(empty!=null)return empty;throw first!=null?first:new java.io.IOException("No search response");
  }
  long lastCatalogOnline=0;
- void searchProducts(String meal){searchProducts(meal,"");}
- void searchProducts(String meal,String initialQuery){
+ void searchProducts(String meal){
   final String selectedDay=day;
   LinearLayout layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(dpSport(14),dpSport(8),dpSport(14),dpSport(8));layout.setBackgroundColor(0xff182126);
   EditText query=field(layout,"Nazwa lub marka, np. grahamka",false);query.setSingleLine(true);query.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
@@ -711,14 +710,11 @@ public class MainActivity extends Activity {
   LinearLayout actions=new LinearLayout(this);layout.addView(actions);
   Button online=new Button(this);online.setText("Szukaj online");online.setAllCaps(false);actions.addView(online,new LinearLayout.LayoutParams(0,-2,1));
   Button manual=new Button(this);manual.setText("Wpisz ręcznie");manual.setAllCaps(false);actions.addView(manual,new LinearLayout.LayoutParams(0,-2,1));
-  Button goActive=new Button(this);goActive.setText("GO Active • Biedronka");goActive.setAllCaps(false);layout.addView(goActive,new LinearLayout.LayoutParams(-1,-2));
-  goActive.setOnClickListener(v->{query.setText("GO Active");query.setSelection(query.length());});
   ScrollView scroll=new ScrollView(this);layout.addView(scroll,new LinearLayout.LayoutParams(-1,dpSport(290)));LinearLayout results=new LinearLayout(this);results.setOrientation(1);scroll.addView(results);
   AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Wyszukaj produkt").setView(layout).setNegativeButton("Anuluj",null).create();
   LinkedHashMap<String,JSONObject> local=localCatalog(), remote=new LinkedHashMap<>();
   final String[] remoteQuery={""};final boolean[] loading={false};final int[] generation={0};
   Runnable display=()->{results.removeAllViews();String q=catalogSearchText(query.getText().toString());LinkedHashMap<String,JSONObject> matches=new LinkedHashMap<>();
-   for(JSONObject item:goActiveMeals())if(catalogMatches(catalogHay(item),q))catalogAdd(matches,item);
    JSONObject black=blackClassic();if(!q.isEmpty()&&catalogMatches(catalogHay(black),q))catalogAdd(matches,black);
    for(JSONObject item:local.values())if(catalogMatches(catalogHay(item),q))catalogAdd(matches,item);
    if(q.equals(remoteQuery[0]))for(JSONObject item:remote.values())catalogAdd(matches,item);
@@ -740,7 +736,6 @@ public class MainActivity extends Activity {
   query.addTextChangedListener(new android.text.TextWatcher(){public void beforeTextChanged(CharSequence s,int a,int c,int d){}public void onTextChanged(CharSequence s,int a,int b,int c){display.run();}public void afterTextChanged(android.text.Editable e){}});
   query.setOnEditorActionListener((v,action,event)->{if(action==android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH){request.run();return true;}return false;});
   online.setOnClickListener(v->request.run());manual.setOnClickListener(v->{String raw=query.getText().toString().trim();dialog.dismiss();if(day.equals(selectedDay)){String q=catalogNormalize(raw);if(q.contains("kaw")&&q.contains("mlek"))coffeeWithMilk(meal);else product(meal,raw,"g",100,-1,-1,-1,-1);}});
-  if(!initialQuery.isEmpty()){query.setText(initialQuery);query.setSelection(query.length());}
   dialog.show();display.run();
   if(packagedCatalog!=null){status.setText("Katalog: "+packagedCatalog.size()+" produktów • Open Food Facts / Feed Me (ODbL)");}
   else new Thread(()->{try{List<CatalogEntry> loaded=loadPackagedCatalog();runOnUiThread(()->{if(dialog.isShowing()){status.setText("Katalog: "+loaded.size()+" produktów • Open Food Facts / Feed Me (ODbL)");display.run();}});}catch(Exception ex){runOnUiThread(()->{if(dialog.isShowing())status.setText("Katalog niedostępny. Możesz wyszukiwać online.");});}}).start();
