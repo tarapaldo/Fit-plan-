@@ -576,10 +576,10 @@ public class MainActivity extends Activity {
  }
  List<JSONObject> goActiveMeals(){
   ArrayList<JSONObject> items=new ArrayList<>();
-  items.add(goActiveFood("Kurczak z ryżem w sosie meksykańskim",420,127,7,19,2.3,"","meksykanski ryz kurczak warzywa","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-w-sosie-meksykanskim--149037663"));
-  items.add(goActiveFood("Kurczak z ryżem w sosie curry",420,131,6.9,18,3.3,"","curry ryz kurczak warzywa","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-w-sosie-curry--112439789"));
+  items.add(goActiveFood("Kurczak z ryżem w sosie meksykańskim",420,127,7,19,2.3,"5901002502088","meksykanski ryz kurczak warzywa","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-w-sosie-meksykanskim--149037663"));
+  items.add(goActiveFood("Kurczak z ryżem w sosie curry",420,131,6.9,18,3.3,"5907222798775","curry ryz kurczak warzywa","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-w-sosie-curry--112439789"));
   items.add(goActiveFood("Kurczak z ryżem po koreańsku",420,119,7,18,1.7,"","koreanski ryz kurczak","https://www.fitatu.com/catalog/pl/kurczak-z-ryzem-po-koreansku--149965077"));
-  items.add(goActiveFood("Makaron z kurczakiem w sosie toskańskim",420,133,7,18,3.4,"","toskanski penne makaron kurczak","https://www.fitatu.com/catalog/pl/makaron-z-kurczakiem-w-sosie-toskanskim--149069061"));
+  items.add(goActiveFood("Makaron z kurczakiem w sosie toskańskim",420,133,7,18,3.4,"5901002502095","toskanski penne makaron kurczak","https://www.fitatu.com/catalog/pl/makaron-z-kurczakiem-w-sosie-toskanskim--149069061"));
   items.add(goActiveFood("Kurczak z ryżem w sosie śmietanowo-kokosowym",400,135,8.3,13.5,5.1,"5901398087138","kokosowy smietanowy ryz kurczak","https://goodsframe.com/produkt/go-active-protein-kurczak-z-ryzem-w-sosie-smietanowo-kokosowym-400g/"));
   items.add(goActiveFood("Kurczak z purée marchewkowym",400,88,7.4,4.3,4.3,"","puree marchew marchewkowe kurczak","https://www.fitatu.com/catalog/pl/protein-kurczak-z-puree-marchewkowym-go-active-biedronka--111083072"));
   items.add(goActiveFood("Danie w stylu kuchni indyjskiej",400,140,8.6,10.6,5.8,"","indyjskie indian","https://www.fitatu.com/catalog/pl/go-active-protein-danie-w-stylu-kuchni-indyjskiej--118058841"));
