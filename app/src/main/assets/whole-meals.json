@@ -4921,6 +4921,7 @@
   },
   {
     "name": "Owsianka z duszonym jabłkiem i cynamonem",
+    "photo": 1000,
     "category": "Śniadanie",
     "minutes": 12,
     "equipment": "Garnek",
@@ -5009,6 +5010,7 @@
   },
   {
     "name": "Omlet ze skyrem i brzoskwinią",
+    "photo": 1001,
     "category": "Śniadanie",
     "minutes": 12,
     "equipment": "Patelnia z pokrywką",
@@ -5097,6 +5099,7 @@
   },
   {
     "name": "Jajecznica ze szpinakiem, pomidorem i grahamką",
+    "photo": 1002,
     "category": "Śniadanie",
     "minutes": 12,
     "equipment": "Patelnia",
@@ -5185,6 +5188,7 @@
   },
   {
     "name": "Twarożek z koperkiem, ogórkiem i waflami ryżowymi",
+    "photo": 1003,
     "category": "Kolacja",
     "minutes": 5,
     "equipment": "Bez gotowania",
@@ -5273,6 +5277,7 @@
   },
   {
     "name": "Strogonow z kurczaka z kaszą i pieczarkami",
+    "photo": 1004,
     "category": "Obiad",
     "minutes": 25,
     "equipment": "Głęboka patelnia z pokrywką",
@@ -5403,6 +5408,7 @@
   },
   {
     "name": "Zupa pieczarkowa z kurczakiem i chlebem",
+    "photo": 1005,
     "category": "Obiad",
     "minutes": 25,
     "equipment": "Garnek",
@@ -5519,6 +5525,7 @@
   },
   {
     "name": "Pomidorowa z kurczakiem i drobnym makaronem",
+    "photo": 1006,
     "category": "Obiad",
     "minutes": 22,
     "equipment": "Garnek",
@@ -5621,6 +5628,7 @@
   },
   {
     "name": "Pilaw z indykiem, marchewką i groszkiem",
+    "photo": 1007,
     "category": "Obiad",
     "minutes": 25,
     "equipment": "Patelnia z pokrywką",
@@ -5709,6 +5717,7 @@
   },
   {
     "name": "Placuszki twarogowe z jabłkiem",
+    "photo": 1008,
     "category": "Śniadanie",
     "work": false,
     "budget": true,
@@ -5817,6 +5826,7 @@
   },
   {
     "name": "Grahamka z pastą jajeczną i serkiem wiejskim",
+    "photo": 1009,
     "category": "Śniadanie",
     "work": false,
     "budget": true,
@@ -5910,6 +5920,7 @@
   },
   {
     "name": "Owsianka kakaowa z bananem i twarogiem",
+    "photo": 1010,
     "category": "Śniadanie",
     "work": false,
     "budget": true,
@@ -6003,6 +6014,7 @@
   },
   {
     "name": "Omlet z pieczarkami i mozzarellą",
+    "photo": 1011,
     "category": "Śniadanie",
     "work": false,
     "budget": true,
@@ -6096,6 +6108,7 @@
   },
   {
     "name": "Szakszuka z fasolą i serkiem wiejskim",
+    "photo": 1012,
     "category": "Śniadanie",
     "work": false,
     "budget": true,
@@ -6204,6 +6217,7 @@
   },
   {
     "name": "Krem twarogowy à la sernik z bananem",
+    "photo": 1013,
     "category": "II śniadanie",
     "work": false,
     "budget": true,
@@ -6282,6 +6296,7 @@
   },
   {
     "name": "Wrap z hummusem, szynką i twarożkiem",
+    "photo": 1014,
     "category": "II śniadanie",
     "work": false,
     "budget": true,
@@ -6375,6 +6390,7 @@
   },
   {
     "name": "Serek wiejski z tuńczykiem i ogórkiem",
+    "photo": 1015,
     "category": "II śniadanie",
     "work": false,
     "budget": true,
@@ -6468,6 +6484,7 @@
   },
   {
     "name": "Skyr z jabłkiem i chrupiącymi płatkami",
+    "photo": 1016,
     "category": "II śniadanie",
     "work": false,
     "budget": true,
@@ -6561,6 +6578,7 @@
   },
   {
     "name": "Pasta z makreli i twarogu na żytnim chlebie",
+    "photo": 1017,
     "category": "II śniadanie",
     "work": false,
     "budget": true,
@@ -6669,6 +6687,7 @@
   },
   {
     "name": "Makaron z kurczakiem, brokułem i pesto",
+    "photo": 1018,
     "category": "Obiad",
     "work": false,
     "budget": true,
@@ -6747,6 +6766,7 @@
   },
   {
     "name": "Chili z kurczakiem i czerwoną fasolą",
+    "photo": 1019,
     "category": "Obiad",
     "work": false,
     "budget": true,
@@ -6870,6 +6890,7 @@
   },
   {
     "name": "Ryż z jajkiem, kurczakiem i groszkiem",
+    "photo": 1020,
     "category": "Obiad",
     "work": false,
     "budget": true,
@@ -6963,6 +6984,7 @@
   },
   {
     "name": "Gulasz z soczewicy i szpinaku ze skyrem",
+    "photo": 1021,
     "category": "Obiad",
     "work": false,
     "budget": true,
@@ -7086,6 +7108,7 @@
   },
   {
     "name": "Kasza gryczana z pieczarkami i kurczakiem w sosie czosnkowym",
+    "photo": 1022,
     "category": "Obiad",
     "work": false,
     "budget": true,
@@ -7194,6 +7217,7 @@
   },
   {
     "name": "Tortilla z mozzarellą, szynką i rukolą",
+    "photo": 1023,
     "category": "Kolacja",
     "work": false,
     "budget": true,
@@ -7287,6 +7311,7 @@
   },
   {
     "name": "Ziemniaki z twarożkiem i ogórkiem konserwowym",
+    "photo": 1024,
     "category": "Kolacja",
     "work": false,
     "budget": true,
@@ -7380,6 +7405,7 @@
   },
   {
     "name": "Sałatka z fasoli, mozzarelli i pomidora",
+    "photo": 1025,
     "category": "Kolacja",
     "work": false,
     "budget": true,
@@ -7473,6 +7499,7 @@
   },
   {
     "name": "Jajka ze szpinakiem i serkiem wiejskim na ciepło",
+    "photo": 1026,
     "category": "Kolacja",
     "work": false,
     "budget": true,
@@ -7566,6 +7593,7 @@
   },
   {
     "name": "Zupa pomidorowa z soczewicą i kurczakiem",
+    "photo": 1027,
     "category": "Kolacja",
     "work": false,
     "budget": true,

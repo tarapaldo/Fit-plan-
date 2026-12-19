@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 android { namespace 'pl.fitplan.app'; compileSdk 35
  signingConfigs { debug { storeFile file(System.getProperty('user.home') + '/.android/debug.keystore'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android' } }
- defaultConfig { applicationId 'pl.fitplan.app.stable'; minSdk 26; targetSdk 35; versionCode 105; versionName '1.05' } }
+ defaultConfig { applicationId 'pl.fitplan.app.stable'; minSdk 26; targetSdk 35; versionCode 106; versionName '1.06' } }
 
 dependencies { implementation 'com.journeyapps:zxing-android-embedded:4.3.0'; implementation 'com.google.android.gms:play-services-code-scanner:16.1.0' }
 
@@ -12,3 +12,20 @@ copy { from rootProject.file('fitplan_icon.png'); into file('src/main/res/drawab
 if (rootProject.file('sport_header.jpg').exists()) {
     copy { from rootProject.file('sport_header.jpg'); into file('src/main/res/drawable-nodpi') }
 }
+
+
+tasks.register('verifyBudgetPhotos') {
+    def assets = file('src/main/assets')
+    doLast {
+        def meals = new groovy.json.JsonSlurper().parse(new File(assets, 'whole-meals.json'), 'UTF-8')
+        meals.findAll { it.budget }.each { meal ->
+            ['thumb', 'photo'].each { kind ->
+                def image = new File(assets, "meal_photos/${kind}${meal.photo}.webp")
+                if (!image.isFile() || image.length() == 0) {
+                    throw new GradleException("Brak ilustracji: ${meal.name} (${image.name})")
+                }
+            }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn 'verifyBudgetPhotos' }

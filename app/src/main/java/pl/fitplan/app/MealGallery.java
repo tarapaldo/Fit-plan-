@@ -110,7 +110,6 @@ final class MealGallery {
         return header;
     }
     int photoId(JSONObject t){
-        if(t.optBoolean("budget"))return -1;
         int explicit=t.optInt("photo",-1);if(explicit>=0)return explicit;
         String n=t.optString("name").toLowerCase(Locale.ROOT);
         if(n.contains("go active")||n.contains("joyfood"))return -1;
@@ -314,6 +313,7 @@ final class MealGallery {
         }else if(!prep.isEmpty()){space(content,22);content.addView(txt("Przygotowanie",19,INK,true));space(content,8);TextView instructions=txt(prep,15,INK,false);instructions.setLineSpacing(dp(4),1f);content.addView(instructions);}
         space(content,18);content.addView(txt(b!=null?"Zdjęcie ilustracyjne. Wartości odżywcze orientacyjne.":"Wartości odżywcze orientacyjne.",12,MUTED,false));
         if(b!=null){
+            if(t.optInt("photo",-1)>=1000)content.addView(txt("Ilustracja wygenerowana przez AI",11,MUTED,false));
             JSONObject c=credit(photoId(t));
             if(c!=null){
                 TextView attribution=txt(c.optString("title")+" • "+c.optString("artist")+" • "+c.optString("license")+" • kadrowanie i zmiana rozmiaru",11,MUTED,false);
