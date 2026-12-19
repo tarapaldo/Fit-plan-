@@ -110,6 +110,7 @@ final class MealGallery {
         return header;
     }
     int photoId(JSONObject t){
+        if(t.optBoolean("budget"))return -1;
         int explicit=t.optInt("photo",-1);if(explicit>=0)return explicit;
         String n=t.optString("name").toLowerCase(Locale.ROOT);
         if(n.contains("go active")||n.contains("joyfood"))return -1;
@@ -164,7 +165,7 @@ final class MealGallery {
         JSONArray all=a.mealTemplates();
         Runnable refresh=()->{
             chips.removeAllViews();
-            for(String s:new String[]{"Wszystkie","Śniadanie","II śniadanie","Obiad","Kolacja","Do pracy","Ulubione"}){
+            for(String s:new String[]{"Wszystkie","Proste i tanie","Śniadanie","II śniadanie","Obiad","Kolacja","Do pracy","Ulubione"}){
                 TextView c=chip(s,s.equals(filter));
                 LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(5);chips.addView(c,p);c.setOnClickListener(v->{filter=s;renderResults(results,all);for(int j=0;j<chips.getChildCount();j++){TextView x=(TextView)chips.getChildAt(j);boolean on=x.getText().toString().equals(filter);x.setTextColor(on?Color.WHITE:INK);x.setBackground(a.sportCard(on?GREEN:0xffe4e9dc));}});
             }renderResults(results,all);
@@ -179,7 +180,8 @@ final class MealGallery {
         Collections.sort(ordered,(x,y)->Integer.compare(photoId(x)<0?1:0,photoId(y)<0?1:0));
         for(JSONObject t:ordered){
             boolean work=t.optBoolean("work");
-            if(filter.equals("Do pracy")){if(!work)continue;}
+            if(filter.equals("Proste i tanie")){if(work||!t.optBoolean("budget"))continue;}
+            else if(filter.equals("Do pracy")){if(!work)continue;}
             else if(filter.equals("Ulubione")){if(!favorite(t)||work)continue;}
             else if(work||(!filter.equals("Wszystkie")&&!filter.equals(t.optString("category"))))continue;
             String name=t.optString("name");JSONArray foods=t.optJSONArray("foods");if(foods==null||foods.length()==0)continue;
@@ -191,7 +193,9 @@ final class MealGallery {
             LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.bottomMargin=dp(9);host.addView(card,lp);
             View image=thumb(t,92,82);card.addView(image);
             LinearLayout col=new LinearLayout(a);col.setOrientation(1);col.setPadding(dp(12),0,0,0);card.addView(col,new LinearLayout.LayoutParams(0,-2,1));
-            col.addView(txt(name,15,INK,true));TextView d=txt(desc.toString(),12,MUTED,false);d.setMaxLines(2);d.setEllipsize(android.text.TextUtils.TruncateAt.END);col.addView(d);
+            col.addView(txt(name,15,INK,true));
+            if(t.optBoolean("budget"))col.addView(txt(t.optInt("minutes")+" min • "+t.optString("equipment"),12,GREEN,true));
+            TextView d=txt(desc.toString(),12,MUTED,false);d.setMaxLines(2);d.setEllipsize(android.text.TextUtils.TruncateAt.END);col.addView(d);
             col.addView(txt(String.format(Locale.US,"%.0f kcal • %.0f g białka",totals[0],totals[1]),12,GREEN,true));
             LinearLayout controls=new LinearLayout(a);controls.setGravity(Gravity.CENTER_VERTICAL);col.addView(controls);
             TextView heart=chip(favorite(t)?"♥":"♡",false);heart.setContentDescription("Ulubione: "+name);controls.addView(heart);heart.setOnClickListener(v->{a.prefs.edit().putBoolean("mealFavorite:"+key(t),!favorite(t)).apply();renderResults(host,all);});
@@ -249,6 +253,18 @@ final class MealGallery {
         space(content,8);
         String category=t.optString("category");if(t.optBoolean("work"))category="Do pracy";
         if(!category.isEmpty()){TextView subtitle=txt(category,13,MUTED,false);content.addView(subtitle);space(content,12);}
+        if(t.optBoolean("budget")){
+            content.addView(txt("Bez piekarnika • "+t.optString("equipment"),14,GREEN,true));
+            TextView source=txt("Inspiracja z Centrum Respo ↗",13,MUTED,false);
+            source.setPadding(0,dp(8),0,dp(8));
+            source.setOnClickListener(view->{
+                String url=t.optString("inspiration");
+                if(!url.startsWith("https://centrumrespo.pl/przepisy/"))return;
+                try{a.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW,android.net.Uri.parse(url)));}
+                catch(android.content.ActivityNotFoundException ex){Toast.makeText(a,"Brak przeglądarki",Toast.LENGTH_SHORT).show();}
+            });
+            content.addView(source);
+        }
         int minutes=t.optInt("minutes",0);String difficulty=t.optString("difficulty");
         if(minutes>0){content.addView(txt("◷  około "+minutes+" min  •  "+difficulty,14,GREEN,true));space(content,12);}
         Bitmap b=sharpPhoto(photoId(t),640);
