@@ -116,12 +116,23 @@ final class WeekPlan {
   });
  }
  final ArrayList<List<WorkCalendar.Shift>> shifts=new ArrayList<>();
+ int dayCount=7;
+ static boolean dayOff(String value){
+  String code=value.trim().toUpperCase(Locale.ROOT);
+  return code.isEmpty()||Arrays.asList("WOLNE","WOLNY","W","DW","DW5","DN","URLOP").contains(code);
+ }
+ void homeDay(){
+  if(start.isBefore(LocalDate.now())){msg("Wybierz dzisiaj lub przyszły dzień");return;}
+  dayCount=1;
+  travel=a.prefs.getBoolean("week:travel",true);
+  generate(Collections.emptyList());
+ }
  void open(){
   if(start.isBefore(LocalDate.now())){msg("Wybierz dzisiaj lub przyszły dzień");return;}
   boolean read=a.workCalendar.enabled()&&a.workCalendar.permission();
   long id=a.prefs.getLong("workCalendarId",-1);
   new Thread(()->{
-   for(int i=0;i<7;i++){
+   for(int i=0;i<dayCount;i++){
     try{shifts.add(read?a.workCalendar.readDay(start.plusDays(i).toString(),id):null);}
     catch(Exception e){shifts.add(null);}
    }
@@ -135,10 +146,10 @@ final class WeekPlan {
   LinearLayout b=box();
   a.button(b,"Sprawdź JoyFood w magazynie",this::inventory);
   line(b,"Od "+start+" do "+start.plusDays(6),true);
-  line(b,"Zachowam wszystkie wpisy. Uzupełnię puste posiłki. Sprawdź zmianę zaczynającą się każdego dnia. Wpisz np. 6-18, 18-6 lub wolne.",false);
-  for(int i=0;i<7;i++){
+  line(b,"Zachowam wszystkie wpisy. Uzupełnię puste posiłki. Sprawdź zmianę zaczynającą się każdego dnia. Wpisz np. 6-18 lub 18-6. Puste pole, wolne, DW5 i DN oznaczają dzień bez nowej zmiany.",false);
+  for(int i=0;i<dayCount;i++){
    LocalDate date=start.plusDays(i);List<WorkCalendar.Shift> list=shifts.get(i);
-   line(b,date.toString(),true);EditText e=a.field(b,"Brak odczytu • wpisz zmianę",false);shiftFields.add(e);
+   line(b,date.toString(),true);EditText e=a.field(b,"Puste = wolne",false);shiftFields.add(e);
    if(list==null){e.setText(a.prefs.getString("week:shift:"+date,""));continue;}
    String text="wolne";
    for(WorkCalendar.Shift s:list)if(local(s.begin).equals(date)){text=WorkCalendar.clock(s.begin)+"-"+WorkCalendar.clock(s.end);break;}
@@ -159,8 +170,8 @@ final class WeekPlan {
     WorkCalendar.Shift prev=WorkCalendar.shiftFromTitle(a.prefs.getString("week:shift:"+previous,""),previous,ZoneId.systemDefault());
     if(prev!=null&&prev.end>start.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())all.add(prev);
    }
-   for(int i=0;i<7;i++){
-    String v=shiftFields.get(i).getText().toString().trim();if("wolne".equalsIgnoreCase(v))continue;
+   for(int i=0;i<dayCount;i++){
+    String v=shiftFields.get(i).getText().toString().trim();if(dayOff(v))continue;
     WorkCalendar.Shift s=WorkCalendar.shiftFromTitle(v,start.plusDays(i),ZoneId.systemDefault());
     if(s==null||(!all.isEmpty()&&all.get(all.size()-1).end>s.begin))throw new IllegalArgumentException("Sprawdź zmianę "+start.plusDays(i));
     all.add(s);
@@ -187,11 +198,11 @@ final class WeekPlan {
  double spent;
  int gaps,added,unlabeled;
  void generate(List<WorkCalendar.Shift> all){
-  msg("Układam posiłki…");
+  msg(dayCount==1?"Układam posiłki na "+start:"Układam posiłki…");
   new Thread(()->{
    try{
     prepare();
-    for(int i=0;i<7;i++)build(start.plusDays(i),all);
+    for(int i=0;i<dayCount;i++)build(start.plusDays(i),all);
     a.runOnUiThread(()->{if(!a.isDestroyed()&&!a.isFinishing())show();});
    }catch(Exception e){a.runOnUiThread(()->msg("Nie można ułożyć planu. Sprawdź dane posiłków i magazynu."));}
   }).start();
@@ -240,7 +251,7 @@ final class WeekPlan {
    }
   }
   // Reserve the user's existing entries before choosing anything new.
-  for(int i=0;i<7;i++){
+  for(int i=0;i<dayCount;i++){
    LocalDate date=start.plusDays(i);String d=date.toString();
    String raw=a.prefs.getString("food"+d,"[]");before.put(d,raw);JSONArray fs=new JSONArray(raw);days.put(d,fs);
    for(int j=0;j<fs.length();j++){
@@ -304,7 +315,7 @@ final class WeekPlan {
    }
    if(!valid)continue;
    score+=price*(budget>0?10:2);
-   if(budget>0)score+=Math.max(0,price-Math.max(0,budget-spent)/Math.max(1,28-added))*12;
+   if(budget>0)score+=Math.max(0,price-Math.max(0,budget-spent)/Math.max(1,dayCount*4-added))*12;
    if(score<rank){rank=score;best=t;}
   }
   return best;
@@ -362,18 +373,22 @@ final class WeekPlan {
   for(String row:preview){int p=row.indexOf('\n');line(b,row.substring(0,p),true);line(b,row.substring(p+1),false);}
   for(String k:unknown)line(b,"Bez ceny • "+products.get(k).optString("name"),false);
   CheckBox shopping=check(b,"Dodaj brakujące produkty do zakupów",true);
-  line(b,"Zaplanowanie rezerwuje JoyFood. Zaznaczenie zaplanowanego JoyFood jako zjedzonego odejmie porcję z magazynu.",false);
-  dialog("Podgląd • "+added+" nowych posiłków",b,"Zapisz",()->{
+  if(dayCount==1)line(b,"Dzień wolny • zachowuję istniejące posiłki. Uzupełniam tylko wybrany dzień.",false);
+  else line(b,"Zaplanowanie rezerwuje JoyFood. Zaznaczenie zaplanowanego JoyFood jako zjedzonego odejmie porcję z magazynu.",false);
+  dialog((dayCount==1?"Dzień wolny • ":"Podgląd • ")+added+" nowych posiłków",b,"Zapisz",()->{
    if(!a.day.equals(start.toString())||!stockText.equals(a.prefs.getString(Pantry.STOCK,"{}")))throw new IllegalArgumentException("Dane zmienione. Ponów planowanie.");
    SharedPreferences.Editor ed=a.prefs.edit();
    for(String d:days.keySet()){
     if(!before.get(d).equals(a.prefs.getString("food"+d,"[]")))throw new IllegalArgumentException("Jadłospis zmieniony. Ponów planowanie.");
     if(!days.get(d).toString().equals(before.get(d)))ed.putString("food"+d,days.get(d).toString()).putBoolean("wholeMealEdited:"+d,true);
    }
-   for(int i=0;i<7;i++)ed.putString("week:shift:"+start.plusDays(i),shiftFields.get(i).getText().toString().trim());
+   for(int i=0;i<dayCount;i++){
+    String v=dayCount==1?"wolne":shiftFields.get(i).getText().toString().trim();
+    ed.putString("week:shift:"+start.plusDays(i),dayOff(v)?"wolne":v);
+   }
    for(String key:times.keySet())ed.putString(key,times.get(key));
    ed.apply();a.render();
-   if(shopping.isChecked()){a.smartShopping.filter="Wszystkie";a.smartShopping.importPlan(7);}else msg("Zapisano plan");
+   if(shopping.isChecked()){a.smartShopping.filter="Wszystkie";a.smartShopping.importPlan(dayCount);}else msg("Zapisano plan");
   });
  }
 }
