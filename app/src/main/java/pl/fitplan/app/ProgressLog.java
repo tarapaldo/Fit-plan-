@@ -44,6 +44,16 @@ final class ProgressLog {
   }).show());
   for(int i=0;i<actions.getChildCount();i++)actions.getChildAt(i).setLayoutParams(new LinearLayout.LayoutParams(0,-2,i==0?1.6f:1f));
  }
+ void recovery(LinearLayout b){
+  int current=a.prefs.getInt("week:rest:"+day,0);
+  int sum=0,count=0;
+  for(int i=1;i<=7;i++){int v=a.prefs.getInt("week:rest:"+day.minusDays(i),0);if(v>0){sum+=v;count++;}}
+  ui.line(b,"Regeneracja • samoocena",true);
+  ui.line(b,(current==0?"Jak się dziś czujesz?":"Dzisiaj "+current+"/5")+(count==0?"":"   •   poprzednie 7 dni "+fmt((double)sum/count)+"/5 ("+count+" wpisów)"),false);
+  a.button(b,"Oceń wypoczęcie",()->new AlertDialog.Builder(a).setTitle("Wypoczęcie • "+day).setItems(new String[]{"1 • bardzo słabe","2 • słabe","3 • przeciętne","4 • dobre","5 • bardzo dobre"},(d,i)->{
+   a.prefs.edit().putInt("week:rest:"+day,i+1).apply();a.render();
+  }).show());
+ }
  void party(){
   new AlertDialog.Builder(a).setTitle("Impreza • orientacyjna porcja").setItems(new String[]{"Pizza • 150 g","Kiełbasa z grilla • 100 g","Piwo jasne • 500 ml","Chipsy • 50 g","Inny produkt"},(d,i)->{
    String slot="Przekąski i napoje";

@@ -57,8 +57,8 @@ final class WeekPlan {
   LinearLayout b=box();
   JSONObject stock=a.pantry.stock();
   line(b,"400 g • tylko na służbę",true);
-  line(b,"Sztuki  /  kcal  /  B  /  W  /  T",false);
-  if(!a.prefs.contains("week:labels"))a.button(b,"Wczytaj zestaw 23 szt. do sprawdzenia",()->fillPreset());
+
+  a.button(b,"Wczytaj zestaw 23 szt. do sprawdzenia",()->fillPreset());
   line(b,"Sprawdź liczbę opakowań. Wartości na 100 g można uzupełnić z etykiety. Bez kcal planer pominie ten wariant. Pola makro są opcjonalne.",false);
 
   String[] keys={"packs","k","p","c","f"},labels={"szt.","kcal","B","W","T"};
@@ -66,7 +66,9 @@ final class WeekPlan {
   Map<String,JSONObject> catalog=new HashMap<>();
   for(JSONObject item:a.localCatalog().values())catalog.put(key(item),item);
   for(int i=0;i<flavors.length;i++){
-   line(b,flavors[i],true);line(b,"szt.        kcal         B           W           T",false);
+   line(b,flavors[i],true);
+   LinearLayout header=new LinearLayout(a);b.addView(header);
+   for(String label:labels)header.addView(a.compact(label,13,0xffbbd0d5,true),new LinearLayout.LayoutParams(0,-2,1));
    JSONObject row=stock.optJSONObject(name(i).toLowerCase(Locale.ROOT)+"|g");
    JSONObject data=saved.optJSONObject(name(i));
    if(data==null)data=catalog.get(name(i).toLowerCase(Locale.ROOT)+"|g");
@@ -79,9 +81,16 @@ final class WeekPlan {
     else if(data!=null)e.setText(data.optString(keys[j]));
     else if(i==1||i==2)e.setText((i==1?new String[]{"","133.75","10","17.8","2.4"}:new String[]{"","132.5","10","16.9","2.6"})[j]);
    }
+   if(i==0||i==3){
+    final int index=i;
+    // Joyfood Performance, EAN 5907222798355 (546 kcal per pack) and 5907222798393.
+    a.button(b,i==0?"Makaron • 5907222798355 • wpisz z etykiety":"Red curry z ciecierzycą • 5907222798393 • wpisz z etykiety",()->{
+     String[] preset=index==0?new String[]{"","136.5","10","17.1","3"}:new String[]{"","141","10","18","3.2"};
+     for(int j=1;j<5;j++)fields[index][j].setText(preset[j]);
+    });
+   }
   }
   line(b,"Dwa warianty mają wstępne dane z bazy FitPlan. Porównaj z opakowaniem. Kolejność pól w każdym wierszu to sztuki, kcal, białko, węglowodany i tłuszcz.",false);
-  a.button(b,"Wczytaj zestaw 23 szt. do sprawdzenia",()->fillPreset());
   dialog("JoyFood • stan magazynu",b,"Zapisz",()->{
    try{
     JSONObject all=new JSONObject(stock.toString()),nutrition=new JSONObject();
@@ -124,12 +133,13 @@ final class WeekPlan {
  double budget;
  void options(){
   LinearLayout b=box();
+  a.button(b,"Sprawdź JoyFood w magazynie",this::inventory);
   line(b,"Od "+start+" do "+start.plusDays(6),true);
   line(b,"Zachowam wszystkie wpisy. Uzupełnię puste posiłki. Sprawdź zmianę zaczynającą się każdego dnia. Wpisz np. 6-18, 18-6 lub wolne.",false);
   for(int i=0;i<7;i++){
    LocalDate date=start.plusDays(i);List<WorkCalendar.Shift> list=shifts.get(i);
    line(b,date.toString(),true);EditText e=a.field(b,"Brak odczytu • wpisz zmianę",false);shiftFields.add(e);
-   if(list==null)continue;
+   if(list==null){e.setText(a.prefs.getString("week:shift:"+date,""));continue;}
    String text="wolne";
    for(WorkCalendar.Shift s:list)if(local(s.begin).equals(date)){text=WorkCalendar.clock(s.begin)+"-"+WorkCalendar.clock(s.end);break;}
    e.setText(text);
@@ -144,6 +154,11 @@ final class WeekPlan {
    catch(Exception e){throw new IllegalArgumentException("Sprawdź budżet");}
    List<WorkCalendar.Shift> all=new ArrayList<>();
    if(shifts.get(0)!=null)for(WorkCalendar.Shift s:shifts.get(0))if(local(s.begin).isBefore(start))all.add(s);
+   if(shifts.get(0)==null){
+    LocalDate previous=start.minusDays(1);
+    WorkCalendar.Shift prev=WorkCalendar.shiftFromTitle(a.prefs.getString("week:shift:"+previous,""),previous,ZoneId.systemDefault());
+    if(prev!=null&&prev.end>start.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli())all.add(prev);
+   }
    for(int i=0;i<7;i++){
     String v=shiftFields.get(i).getText().toString().trim();if("wolne".equalsIgnoreCase(v))continue;
     WorkCalendar.Shift s=WorkCalendar.shiftFromTitle(v,start.plusDays(i),ZoneId.systemDefault());
@@ -355,6 +370,7 @@ final class WeekPlan {
     if(!before.get(d).equals(a.prefs.getString("food"+d,"[]")))throw new IllegalArgumentException("Jadłospis zmieniony. Ponów planowanie.");
     if(!days.get(d).toString().equals(before.get(d)))ed.putString("food"+d,days.get(d).toString()).putBoolean("wholeMealEdited:"+d,true);
    }
+   for(int i=0;i<7;i++)ed.putString("week:shift:"+start.plusDays(i),shiftFields.get(i).getText().toString().trim());
    for(String key:times.keySet())ed.putString(key,times.get(key));
    ed.apply();a.render();
    if(shopping.isChecked()){a.smartShopping.filter="Wszystkie";a.smartShopping.importPlan(7);}else msg("Zapisano plan");
