@@ -34,18 +34,42 @@ final class WeekPlan {
  void msg(String m){Toast.makeText(a,m,Toast.LENGTH_LONG).show();}
  static String name(int i){return "Joyfood Performance "+flavors[i];}
  static String key(JSONObject f){return SmartShopping.key(f);}
+ EditText[][] fields=new EditText[flavors.length][5];
+ void fillPreset(){for(int i=0;i<fields.length;i++)fields[i][0].setText(i==0?"3":"2");}
+ static void saveMeals(MainActivity a){
+  SharedPreferences.Editor ed=a.prefs.edit();
+  JSONObject stock=a.pantry.stock();boolean changed=false;
+  try{
+   for(int i=0;i<a.foods.length();i++){
+    JSONObject f=a.foods.optJSONObject(i);if(f==null||!f.optBoolean("stockPlan"))continue;
+    JSONObject row=stock.optJSONObject(key(f));if(row==null)continue;
+    double counted=f.optDouble("stockUsed",0),g=row.optDouble("g",0);
+    double target=f.optBoolean("done")?Math.min(g+counted,f.optDouble("g",0)):0;
+    if(counted!=target){
+     row.put("g",Math.max(0,g+counted-target));f.put("stockUsed",target);changed=true;
+    }
+   }
+   if(changed)ed.putString(Pantry.STOCK,stock.toString());
+  }catch(JSONException e){Toast.makeText(a,"Sprawdź stan magazynu",Toast.LENGTH_SHORT).show();}
+  ed.putString("food"+a.day,a.foods.toString()).apply();
+ }
  void inventory(){
   LinearLayout b=box();
   JSONObject stock=a.pantry.stock();
   line(b,"400 g • tylko na służbę",true);
+  line(b,"Sztuki  /  kcal  /  B  /  W  /  T",false);
+  if(!a.prefs.contains("week:labels"))a.button(b,"Wczytaj zestaw 23 szt. do sprawdzenia",()->fillPreset());
   line(b,"Sprawdź liczbę opakowań. Wartości na 100 g można uzupełnić z etykiety. Bez kcal planer pominie ten wariant. Pola makro są opcjonalne.",false);
-  EditText[][] fields=new EditText[flavors.length][5];
+
   String[] keys={"packs","k","p","c","f"},labels={"szt.","kcal","B","W","T"};
   JSONObject saved=a.pantry.data("week:labels");
+  Map<String,JSONObject> catalog=new HashMap<>();
+  for(JSONObject item:a.localCatalog().values())catalog.put(key(item),item);
   for(int i=0;i<flavors.length;i++){
-   line(b,flavors[i],true);
+   line(b,flavors[i],true);line(b,"szt.        kcal         B           W           T",false);
    JSONObject row=stock.optJSONObject(name(i).toLowerCase(Locale.ROOT)+"|g");
    JSONObject data=saved.optJSONObject(name(i));
+   if(data==null)data=catalog.get(name(i).toLowerCase(Locale.ROOT)+"|g");
    LinearLayout r=new LinearLayout(a);b.addView(r);
    for(int j=0;j<5;j++){
     EditText e=fields[i][j]=a.field(r,labels[j],true);
@@ -57,7 +81,7 @@ final class WeekPlan {
    }
   }
   line(b,"Dwa warianty mają wstępne dane z bazy FitPlan. Porównaj z opakowaniem. Kolejność pól w każdym wierszu to sztuki, kcal, białko, węglowodany i tłuszcz.",false);
-  a.button(b,"Wczytaj zestaw 23 szt. do sprawdzenia",()->{for(int i=0;i<fields.length;i++)fields[i][0].setText(i==0?"3":"2");});
+  a.button(b,"Wczytaj zestaw 23 szt. do sprawdzenia",()->fillPreset());
   dialog("JoyFood • stan magazynu",b,"Zapisz",()->{
    try{
     JSONObject all=new JSONObject(stock.toString()),nutrition=new JSONObject();
@@ -134,6 +158,7 @@ final class WeekPlan {
  CheckBox check(LinearLayout b,String title,boolean state){CheckBox c=new CheckBox(a);c.setTextColor(0xfff0f5f6);c.setText(title);c.setChecked(state);b.addView(c);return c;}
  static LocalDate local(long t){return Instant.ofEpochMilli(t).atZone(ZoneId.systemDefault()).toLocalDate();}
 
+ final Set<Long> joyShifts=new HashSet<>();
  final Map<String,String> before=new LinkedHashMap<>(),times=new HashMap<>();
  final Map<String,JSONArray> days=new LinkedHashMap<>();
  final Map<String,Double> left=new HashMap<>(),rates=new HashMap<>(),missing=new HashMap<>();
@@ -289,21 +314,23 @@ final class WeekPlan {
    out.append("\n").append(time).append("  ");
    if(today.contains(slots[i])){out.append(slots[i]+" • zachowano");continue;}
    long at=date.atTime(LocalTime.parse(time.length()==4?"0"+time:time)).atZone(zone).toInstant().toEpochMilli();
-   boolean work=false;for(WorkCalendar.Shift s:active)if(at>=s.begin&&at<s.end)work=true;
+   boolean work=false;long shiftId=-1;
+   for(WorkCalendar.Shift s:active)if(at>=s.begin&&at<s.end){work=true;shiftId=s.begin;}
    double[] old=a.templateTotals(fs);
    double target=(a.goal-old[0])*share[i]/remain;
    double protein=(a.fitness.goal("fitProteinGoal",140)-old[1])*share[i]/remain;
    remain-=share[i];
    if(target<100){out.append("Pomijam • mało miejsca w celu");continue;}
-   JSONObject meal=choose(date,i,work,target,protein,today,!joy);
+   JSONObject meal=choose(date,i,work,target,protein,today,!joy&&!joyShifts.contains(shiftId));
    if(meal==null){out.append(work?"Służba • brak pasującego zapasu":"Brak propozycji");gaps++;continue;}
-   String title=meal.getString("name");today.add(title);joy|=meal.optBoolean("work");
+   String title=meal.getString("name");today.add(title);joy|=meal.optBoolean("work");if(meal.optBoolean("work"))joyShifts.add(shiftId);
    repeats.put(title,repeats.getOrDefault(title,0)+1);
    out.append(work?"🚂 ":"").append(title);
    times.put("week:"+timeKey,time);added++;
    JSONArray parts=meal.getJSONArray("foods");
    for(int j=0;j<parts.length();j++){
     JSONObject f=new JSONObject(parts.getJSONObject(j).toString()).put("meal",slots[i]).put("done",false).put("recipeTitle",title);
+    if(meal.optBoolean("work"))f.put("stockPlan",true);
     fs.put(f);reserve(f,date);
    }
   }
@@ -320,7 +347,7 @@ final class WeekPlan {
   for(String row:preview){int p=row.indexOf('\n');line(b,row.substring(0,p),true);line(b,row.substring(p+1),false);}
   for(String k:unknown)line(b,"Bez ceny • "+products.get(k).optString("name"),false);
   CheckBox shopping=check(b,"Dodaj brakujące produkty do zakupów",true);
-  line(b,"Zaplanowanie rezerwuje JoyFood. Po zjedzeniu odejmij opakowanie w magazynie.",false);
+  line(b,"Zaplanowanie rezerwuje JoyFood. Zaznaczenie zaplanowanego JoyFood jako zjedzonego odejmie porcję z magazynu.",false);
   dialog("Podgląd • "+added+" nowych posiłków",b,"Zapisz",()->{
    if(!a.day.equals(start.toString())||!stockText.equals(a.prefs.getString(Pantry.STOCK,"{}")))throw new IllegalArgumentException("Dane zmienione. Ponów planowanie.");
    SharedPreferences.Editor ed=a.prefs.edit();
