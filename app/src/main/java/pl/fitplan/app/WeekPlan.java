@@ -14,7 +14,10 @@ final class WeekPlan {
  final LocalDate start;
  final String[] slots=WorkCalendar.MEALS;
  static final String[] flavors={"śmietanowo-ziołowy","paprykowo-pomidorowy","śmietanowo-grzybowy","curry","tajski","szpinak","bolognese","paprykowo-serowy","pieczarkowy","bolońsko-serowy","carbonara"};
- WeekPlan(MainActivity parent){a=parent;start=LocalDate.parse(a.day);}
+ WeekPlan(MainActivity parent){this(parent,LocalDate.parse(parent.day));}
+ WeekPlan(MainActivity parent,LocalDate first){a=parent;start=first;}
+ boolean automatic;
+ final Map<String,String> signatures=new HashMap<>();
  LinearLayout box(){
   LinearLayout b=new LinearLayout(a); b.setOrientation(1);
   int p=a.dpSport(14);b.setPadding(p,p,p,p);b.setBackgroundColor(0xff142127);return b;
@@ -111,7 +114,7 @@ final class WeekPlan {
      nutrition.put(name(i),data);
     }
     a.prefs.edit().putString(Pantry.STOCK,all.toString()).putString("week:labels",nutrition.toString()).apply();
-    msg("Zapisano "+total+" opakowań");a.render();
+    msg("Zapisano "+total+" opakowań");a.render();a.autoPlan.ensure(true);
    }catch(Exception e){throw new IllegalArgumentException("Sprawdź liczbę całych opakowań i dane na 100 g");}
   });
  }
@@ -120,12 +123,6 @@ final class WeekPlan {
  static boolean dayOff(String value){
   String code=value.trim().toUpperCase(Locale.ROOT);
   return code.isEmpty()||Arrays.asList("WOLNE","WOLNY","W","DW","DW5","DN","URLOP").contains(code);
- }
- void homeDay(){
-  if(start.isBefore(LocalDate.now())){msg("Wybierz dzisiaj lub przyszły dzień");return;}
-  dayCount=1;
-  travel=a.prefs.getBoolean("week:travel",true);
-  generate(Collections.emptyList());
  }
  void open(){
   if(start.isBefore(LocalDate.now())){msg("Wybierz dzisiaj lub przyszły dzień");return;}
@@ -146,7 +143,7 @@ final class WeekPlan {
   LinearLayout b=box();
   a.button(b,"Sprawdź JoyFood w magazynie",this::inventory);
   line(b,"Od "+start+" do "+start.plusDays(6),true);
-  line(b,"Zachowam wszystkie wpisy. Uzupełnię puste posiłki. Sprawdź zmianę zaczynającą się każdego dnia. Wpisz np. 6-18 lub 18-6. Puste pole, wolne, DW5 i DN oznaczają dzień bez nowej zmiany.",false);
+  line(b,"Przeliczę automatyczne propozycje. Zachowam ręczne wpisy i zaznaczone posiłki. Sprawdź zmianę zaczynającą się każdego dnia. Wpisz np. 6-18 lub 18-6. Puste pole, wolne, DW5 i DN oznaczają dzień bez nowej zmiany.",false);
   for(int i=0;i<dayCount;i++){
    LocalDate date=start.plusDays(i);List<WorkCalendar.Shift> list=shifts.get(i);
    line(b,date.toString(),true);EditText e=a.field(b,"Puste = wolne",false);shiftFields.add(e);
@@ -253,9 +250,15 @@ final class WeekPlan {
   // Reserve the user's existing entries before choosing anything new.
   for(int i=0;i<dayCount;i++){
    LocalDate date=start.plusDays(i);String d=date.toString();
-   String raw=a.prefs.getString("food"+d,"[]");before.put(d,raw);JSONArray fs=new JSONArray(raw);days.put(d,fs);
+   String raw=a.prefs.getString("food"+d,"[]");before.put(d,raw);
+   String generated=a.prefs.getString("week:auto:"+d,"");
+   boolean redraw=automatic?AutoPlan.replaceable(raw,generated,a.prefs.getString("week:context:"+d,""),signatures.get(d)):raw.equals(generated);
+   JSONArray fs=new JSONArray(redraw?"[]":raw);days.put(d,fs);
+   Set<String> usedTitles=new HashSet<>();
    for(int j=0;j<fs.length();j++){
     JSONObject f=fs.getJSONObject(j);
+    String title=f.optString("recipeTitle");
+    if(!title.isEmpty()&&usedTitles.add(title))repeats.put(title,repeats.getOrDefault(title,0)+1);
     if(!f.optBoolean("done")&&!f.optString("meal").startsWith("Rezerwa"))reserve(f,date);
    }
   }
@@ -347,7 +350,13 @@ final class WeekPlan {
    double protein=(a.fitness.goal("fitProteinGoal",140)-old[1])*share[i]/remain;
    remain-=share[i];
    if(target<100){out.append("Pomijam • mało miejsca w celu");continue;}
+   if(automatic)strict=work;
    JSONObject meal=choose(date,i,work,target,protein,today,!joy&&!joyShifts.contains(shiftId));
+   boolean needsShopping=false;
+   if(automatic&&work&&meal==null){
+    strict=false;needsShopping=true;
+    meal=choose(date,i,true,target,protein,today,false);
+   }
    if(meal==null){out.append(work?"Służba • brak pasującego zapasu":"Brak propozycji");gaps++;continue;}
    String title=meal.getString("name");today.add(title);joy|=meal.optBoolean("work");if(meal.optBoolean("work"))joyShifts.add(shiftId);
    repeats.put(title,repeats.getOrDefault(title,0)+1);
@@ -356,6 +365,7 @@ final class WeekPlan {
    JSONArray parts=meal.getJSONArray("foods");
    for(int j=0;j<parts.length();j++){
     JSONObject f=new JSONObject(parts.getJSONObject(j).toString()).put("meal",slots[i]).put("done",false).put("recipeTitle",title);
+    if(needsShopping)f.put("checkShopping",true);
     if(meal.optBoolean("work"))f.put("stockPlan",true);
     fs.put(f);reserve(f,date);
    }
@@ -380,6 +390,7 @@ final class WeekPlan {
    SharedPreferences.Editor ed=a.prefs.edit();
    for(String d:days.keySet()){
     if(!before.get(d).equals(a.prefs.getString("food"+d,"[]")))throw new IllegalArgumentException("Jadłospis zmieniony. Ponów planowanie.");
+    ed.remove("week:auto:"+d).remove("week:context:"+d);
     if(!days.get(d).toString().equals(before.get(d)))ed.putString("food"+d,days.get(d).toString()).putBoolean("wholeMealEdited:"+d,true);
    }
    for(int i=0;i<dayCount;i++){
