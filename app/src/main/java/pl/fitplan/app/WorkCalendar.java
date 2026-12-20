@@ -83,7 +83,21 @@ final class WorkCalendar {
  loading=true;final long token=++generation;final long id=a.prefs.getLong("workCalendarId",-1);
  new Thread(()->{
  ArrayList<Shift> result=new ArrayList<>();String failure=null;
- try{
+ try{result.addAll(readDay(date,id));}
+ catch(Exception ex){failure="Nie udało się odczytać kalendarza – zachowano ręczne godziny";}
+ final String error=failure;
+ a.runOnUiThread(()->{
+ if(token!=generation||!date.equals(a.day)||!enabled()||!permission())return;
+ loading=false;loadedAt=System.currentTimeMillis();
+ if(error!=null){status=error;updatePanel();return;}
+ int[] prior=times;shifts.clear();shifts.addAll(result);times=calculate(date,result);status=describe(date,result);
+ updatePanel();
+ if(!Arrays.equals(prior,times)&&(a.tab.equals("Dieta")||a.tab.equals("Posiłki")))a.render();
+ });
+ }).start();
+ }
+ ArrayList<Shift> readDay(String date,long id){
+ ArrayList<Shift> result=new ArrayList<>();
  LocalDate day=LocalDate.parse(date);ZoneId zone=ZoneId.systemDefault();
  long start=day.atStartOfDay(zone).toInstant().toEpochMilli(),end=day.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli();
  Uri.Builder uri=CalendarContract.Instances.CONTENT_URI.buildUpon();ContentUris.appendId(uri,start-86400000L);ContentUris.appendId(uri,end);
@@ -102,17 +116,7 @@ final class WorkCalendar {
  }
  result.sort(Comparator.comparingLong(v->v.begin));
  }
- }catch(Exception ex){failure="Nie udało się odczytać kalendarza – zachowano ręczne godziny";}
- final String error=failure;
- a.runOnUiThread(()->{
- if(token!=generation||!date.equals(a.day)||!enabled()||!permission())return;
- loading=false;loadedAt=System.currentTimeMillis();
- if(error!=null){status=error;updatePanel();return;}
- int[] prior=times;shifts.clear();shifts.addAll(result);times=calculate(date,result);status=describe(date,result);
- updatePanel();
- if(!Arrays.equals(prior,times)&&(a.tab.equals("Dieta")||a.tab.equals("Posiłki")))a.render();
- });
- }).start();
+ return result;
  }
  static int minute(long epoch){LocalTime t=Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault()).toLocalTime();return t.getHour()*60+t.getMinute();}
  static String clock(long epoch){return Instant.ofEpochMilli(epoch).atZone(ZoneId.systemDefault()).format(CLOCK);}

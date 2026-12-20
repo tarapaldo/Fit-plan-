@@ -149,6 +149,7 @@ final class Pantry {
         SmartShopping u=ui();host.setPadding(u.dp(6),u.dp(8),u.dp(6),u.dp(12));host.addView(u.text("Magazyn produktów",25,SmartShopping.TEXT,true));
         host.addView(u.text("Twój zapas domowy • ceny sklepowe z Open Prices",13,SmartShopping.MUTED,false));
         u.action(host,"← Lista zakupów",()->{a.tab="Zakupy";a.render();});
+        u.action(host,"JoyFood • 11 smaków i liczba opakowań",()->new WeekPlan(a).inventory());
         u.action(host,"+ Dodaj produkt",()->edit(new JSONObject(),true));
         u.action(host,"Skanuj kod kreskowy",()->scan());u.action(host,"Wpisz EAN",()->manualCode());
         JSONObject all=stock();ArrayList<JSONObject> rows=new ArrayList<>();Iterator<String> it=all.keys();while(it.hasNext()){JSONObject f=all.optJSONObject(it.next());if(f!=null)rows.add(f);}
