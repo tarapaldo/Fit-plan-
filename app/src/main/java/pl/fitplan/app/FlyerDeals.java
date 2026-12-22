@@ -29,10 +29,12 @@ final class FlyerDeals {
         loading=true;lastAttempt=now;
         if(manual)Toast.makeText(a,"Sprawdzam aktualne gazetki obu sklepów",Toast.LENGTH_SHORT).show();
         new Thread(()->{
+            String before=FlyerReader.prefs(a).getString(FlyerReader.CACHE,"");
             boolean ok=FlyerReader.sync(a.getApplicationContext(),manual);
+            boolean changed=!before.equals(FlyerReader.prefs(a).getString(FlyerReader.CACHE,""));
             a.runOnUiThread(()->{
                 loading=false;if(a.isDestroyed()||a.isFinishing())return;
-                if("Zakupy".equals(a.tab))a.render();
+                if(changed&&"Zakupy".equals(a.tab))a.render();
                 if(manual)Toast.makeText(a,ok?"Odczyt gazetek zakończony":"Niepełny odczyt gazetek. Zachowano poprzednie dane.",Toast.LENGTH_LONG).show();
             });
         }).start();
@@ -52,22 +54,46 @@ final class FlyerDeals {
         String n=normalize(title);
         return n.matches(".* (?:sushi|sakura|salatka|salatki|wrap|wrapy|kanapka|kanapki|burger|bowl|zestaw|pasta|guacamole|rolka|rolki|maki|nigiri|futomaki|danie|dania|pizza|tost|tosty|sandwich|smoothie|sos|nadzienie) .*");
     }
-    boolean matches(JSONObject offer,String name){
-        if(name.trim().isEmpty())return true;
-        String n=normalize(name),title=normalize(offer.optString("name"));
-        if(n.equals(title))return true;
-        if(plainAvocado(name))return singleAvocado(offer.optString("name"));
-        if(compositeTitle(title)&&!compositeTitle(n))return false;
-        JSONArray aliases=offer.optJSONArray("aliases");
-        if(aliases!=null)for(int i=0;i<aliases.length();i++){
-            String alias=normalize(aliases.optString(i));
-            if(alias.trim().isEmpty())continue;
-            if(n.equals(alias)&&title.contains(alias))return true;
-            if((alias.equals(" pomidory ")||alias.equals(" pomidor "))&&(n.equals(" pomidor ")||n.equals(" pomidory "))&&(title.contains(" pomidor ")||title.contains(" pomidory ")))return true;
-            if((alias.equals(" ogorki konserwowe ")||alias.equals(" ogorek konserwowy "))&&(n.equals(" ogorki konserwowe ")||n.equals(" ogorek konserwowy ")))return true;
-            if((alias.equals(" jablka ")||alias.equals(" jablko "))&&(n.equals(" jablka ")||n.equals(" jablko ")))return true;
+    static final class MatchKey {
+        final String normalized;
+        final boolean avocado, composite;
+        MatchKey(String name){
+            normalized=normalize(name);
+            avocado=plainAvocado(name);
+            composite=compositeTitle(normalized);
         }
-        return false;
+    }
+    static final class OfferInfo {
+        final JSONObject offer;
+        final String title;
+        final boolean single, composite;
+        final ArrayList<String> aliases=new ArrayList<>();
+        OfferInfo(JSONObject offer){
+            this.offer=offer;
+            String name=offer.optString("name");
+            title=normalize(name);
+            single=singleAvocado(name);
+            composite=compositeTitle(title);
+            JSONArray raw=offer.optJSONArray("aliases");
+            if(raw!=null)for(int i=0;i<raw.length();i++)aliases.add(normalize(raw.optString(i)));
+        }
+        boolean matches(MatchKey key){
+            String n=key.normalized;
+            if(n.equals(title))return true;
+            if(key.avocado)return single;
+            if(composite&&!key.composite)return false;
+            for(String alias:aliases){
+                if(alias.trim().isEmpty())continue;
+                if(n.equals(alias)&&title.contains(alias))return true;
+                if((alias.equals(" pomidory ")||alias.equals(" pomidor "))&&(n.equals(" pomidor ")||n.equals(" pomidory "))&&(title.contains(" pomidor ")||title.contains(" pomidory ")))return true;
+                if((alias.equals(" ogorki konserwowe ")||alias.equals(" ogorek konserwowy "))&&(n.equals(" ogorki konserwowe ")||n.equals(" ogorek konserwowy ")))return true;
+                if((alias.equals(" jablka ")||alias.equals(" jablko "))&&(n.equals(" jablka ")||n.equals(" jablko ")))return true;
+            }
+            return false;
+        }
+    }
+    boolean matches(JSONObject offer,String name){
+        return name.trim().isEmpty()||new OfferInfo(offer).matches(new MatchKey(name));
     }
     boolean valid(JSONObject o){
         try{
@@ -83,7 +109,10 @@ final class FlyerDeals {
     }
     void openUrl(String url){try{a.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception ignored){}}
     boolean attach(LinearLayout parent,JSONObject product){
-        ArrayList<JSONObject> matches=offers(product.optString("name"));if(matches.isEmpty())return false;
+        return attach(parent,product,offers(product.optString("name")));
+    }
+    boolean attach(LinearLayout parent,JSONObject product,ArrayList<JSONObject> matches){
+        if(matches.isEmpty())return false;
         SmartShopping u=a.smartShopping;java.time.LocalDate today=java.time.LocalDate.now();
         // Prefer offers active today; never rank incomparable units by price.
         matches.sort((x,y)->{
