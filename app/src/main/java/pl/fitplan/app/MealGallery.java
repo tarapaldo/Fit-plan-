@@ -84,7 +84,7 @@ final class MealGallery {
     View thumb(JSONObject t,int width,int height){
         Bitmap b=sharpPhoto(photoId(t),256);
         if(b==null){
-            TextView empty=txt(mealSymbol(t),27,GREEN,false);
+            TextView empty=txt(t.optBoolean("grill")?"🔥":mealSymbol(t),27,GREEN,false);
             empty.setGravity(Gravity.CENTER);
             empty.setBackground(rounded(0xffe6eee0,14));
             empty.setLayoutParams(new LinearLayout.LayoutParams(dp(width),dp(height)));
@@ -110,6 +110,7 @@ final class MealGallery {
         return header;
     }
     int photoId(JSONObject t){
+        if(t.optBoolean("grill"))return -1;
         int explicit=t.optInt("photo",-1);if(explicit>=0)return explicit;
         String n=t.optString("name").toLowerCase(Locale.ROOT);
         if(n.contains("go active")||n.contains("joyfood"))return -1;
@@ -164,7 +165,7 @@ final class MealGallery {
         JSONArray all=a.mealTemplates();
         Runnable refresh=()->{
             chips.removeAllViews();
-            for(String s:new String[]{"Wszystkie","Tanie • 30 g+ białka","Proste i tanie","Śniadanie","II śniadanie","Obiad","Kolacja","Do pracy","Ulubione"}){
+            for(String s:new String[]{"Wszystkie","Grill","Tanie • 30 g+ białka","Proste i tanie","Śniadanie","II śniadanie","Obiad","Kolacja","Do pracy","Ulubione"}){
                 TextView c=chip(s,s.equals(filter));
                 LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-2,-2);p.rightMargin=dp(5);chips.addView(c,p);c.setOnClickListener(v->{filter=s;renderResults(results,all);for(int j=0;j<chips.getChildCount();j++){TextView x=(TextView)chips.getChildAt(j);boolean on=x.getText().toString().equals(filter);x.setTextColor(on?Color.WHITE:INK);x.setBackground(a.sportCard(on?GREEN:0xffe4e9dc));}});
             }renderResults(results,all);
@@ -179,7 +180,8 @@ final class MealGallery {
         Collections.sort(ordered,(x,y)->Integer.compare(photoId(x)<0?1:0,photoId(y)<0?1:0));
         for(JSONObject t:ordered){
             boolean work=t.optBoolean("work");
-            if(filter.equals("Tanie • 30 g+ białka")){
+            if(filter.equals("Grill")){if(!t.optBoolean("grill"))continue;}
+            else if(filter.equals("Tanie • 30 g+ białka")){
                 if(work||!t.optBoolean("budget")||t.optJSONArray("foods")==null||a.templateTotals(t.optJSONArray("foods"))[1]<30)continue;
             }
             else if(filter.equals("Proste i tanie")){if(work||!t.optBoolean("budget"))continue;}
@@ -188,7 +190,7 @@ final class MealGallery {
             else if(work||(!filter.equals("Wszystkie")&&!filter.equals(t.optString("category"))))continue;
             String name=t.optString("name");JSONArray foods=t.optJSONArray("foods");if(foods==null||foods.length()==0)continue;
             StringBuilder desc=new StringBuilder();for(int i=0;i<foods.length();i++){JSONObject f=foods.optJSONObject(i);if(f==null)continue;if(desc.length()>0)desc.append(", ");desc.append(f.optString("name"));}
-            if(!(name+" "+desc).toLowerCase(Locale.ROOT).contains(query.trim().toLowerCase(Locale.ROOT)))continue;
+            if(!((t.optBoolean("grill")?"grill ":"")+name+" "+desc).toLowerCase(Locale.ROOT).contains(query.trim().toLowerCase(Locale.ROOT)))continue;
             if(!seen.add(name))continue;
             double[] totals=a.templateTotals(foods);
             LinearLayout card=new LinearLayout(a);card.setGravity(Gravity.CENTER_VERTICAL);card.setPadding(dp(12),dp(12),dp(12),dp(12));card.setBackground(rounded(Color.WHITE,18));card.setElevation(0);

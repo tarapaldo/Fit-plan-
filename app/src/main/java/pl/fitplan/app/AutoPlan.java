@@ -74,6 +74,7 @@ final class AutoPlan {
     }
    }
    StringBuilder signature=new StringBuilder(config);
+   if(!date.isBefore(WeekPlan.GRILL_START))signature.append("|grill1");
    for(WorkCalendar.Shift s:list){
     signature.append('|').append(s.begin).append('-').append(s.end);
     if(seen.add(s.begin))all.add(s);

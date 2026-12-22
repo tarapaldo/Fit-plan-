@@ -288,11 +288,19 @@ final class WeekPlan {
   double v=cost(k,f,q);
   if(v<0)unknown.add(k);else spent+=v-cost(k,f,old);
  }
+ static final LocalDate GRILL_START=LocalDate.of(2027,1,1);
+ static boolean grillSlot(LocalDate date,String meal,boolean work){
+  if(work||date.isBefore(GRILL_START))return false;
+  long offset=date.toEpochDay()-GRILL_START.toEpochDay();
+  return offset%4==0&&"Obiad".equals(meal)||offset%4==2&&"Kolacja".equals(meal);
+ }
  JSONObject choose(LocalDate d,int slot,boolean work,double target,double protein,Set<String> today,boolean allowJoy)throws Exception{
   JSONObject best=null;double rank=Double.POSITIVE_INFINITY;
   for(JSONObject t:menu){
    boolean joy=t.optBoolean("work");String title=t.optString("name");
    if(joy?(!work||!allowJoy):!slots[slot].equals(t.optString("category")))continue;
+   boolean grill=t.optBoolean("grill");
+   if(grill&&!grillSlot(d,slots[slot],work))continue;
    if(work&&!joy&&!FlyerDeals.normalize(title).matches(".*(graham|kanapk|wrap|tortilla|skyr|serek|salatka|pudding|twaro|pasta ).*"))continue;
    JSONArray fs=t.getJSONArray("foods");double[] v=a.templateTotals(fs);
    if(!(v[0]>0)||!Double.isFinite(v[0]))continue;
@@ -300,6 +308,10 @@ final class WeekPlan {
    score+=repeats.getOrDefault(title,0)*65+(today.contains(title)?500:0);
    if(a.mealGallery.favorite(t))score-=35;
    if(joy)score-=150;
+   if(grill){
+    if(Math.abs(target-v[0])>Math.min(100,target*.2))continue;
+    score-=budget>0?85:150;
+   }
    boolean valid=true;double price=0;
    Map<String,Double> used=new HashMap<>();
    for(int i=0;i<fs.length();i++){

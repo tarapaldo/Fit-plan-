@@ -247,6 +247,11 @@ public class MainActivity extends Activity {
   try(java.io.InputStream in=getAssets().open("whole-meals.json");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
    byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);a=new JSONArray(out.toString("UTF-8"));
   }catch(Exception e){Toast.makeText(this,"Nie udało się odczytać bazy posiłków",Toast.LENGTH_LONG).show();}
+  try(java.io.InputStream in=getAssets().open("grill-meals.json");java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream()){
+   byte[] buf=new byte[4096];int n;while((n=in.read(buf))!=-1)out.write(buf,0,n);
+   JSONArray grill=new JSONArray(out.toString("UTF-8"));
+   for(int i=0;i<grill.length();i++)a.put(grill.getJSONObject(i));
+  }catch(Exception e){android.util.Log.e("FitPlan","Błąd odczytu przepisów z grilla",e);}
   addGoActiveTemplates(a);
   try{JSONArray own=new JSONArray(prefs.getString("wholeMealTemplates","[]"));for(int i=0;i<own.length();i++)a.put(own.get(i));}catch(Exception e){}
   return a;
