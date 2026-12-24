@@ -37,10 +37,13 @@ final class FlyerDeals {
             });
         }).start();
     }
-    static String normalize(String s){return " "+java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD).replaceAll("\\p{M}","").replace('ł','l').replaceAll("[^a-z0-9]+"," ").trim()+" ";}
+    private static final java.util.regex.Pattern AVOCADO=java.util.regex.Pattern.compile("(?:swieze )?(?:bio |eko |ekologiczne )?(?:awokado|avocado)(?: (?:hass|fuerte|ready to eat|dojrzale|dojrzewajace|luzem|bio|eko|ekologiczne|szt|sztuka|sztuki|opakowanie|opak|klasa i|duze|male|zielone|czarne|[0-9]+(?: [0-9]+)? (?:g|kg|szt|sztuki)))*");
+    private static final java.util.regex.Pattern COMPOSITE=java.util.regex.Pattern.compile(".* (?:sushi|sakura|salatka|salatki|wrap|wrapy|kanapka|kanapki|burger|bowl|zestaw|pasta|guacamole|rolka|rolki|maki|nigiri|futomaki|danie|dania|pizza|tost|tosty|sandwich|smoothie|sos|nadzienie) .*");
+    private static final java.util.regex.Pattern MARKS=java.util.regex.Pattern.compile("\\p{M}"), BREAKS=java.util.regex.Pattern.compile("[^a-z0-9]+");
+    static String normalize(String s){String n=java.text.Normalizer.normalize(s.toLowerCase(Locale.ROOT),java.text.Normalizer.Form.NFD);return " "+BREAKS.matcher(MARKS.matcher(n).replaceAll("").replace('ł','l')).replaceAll(" ").trim()+" ";}
     static boolean plainAvocado(String title){
         String n=normalize(title).trim();
-        return n.matches("(?:swieze )?(?:bio |eko |ekologiczne )?(?:awokado|avocado)(?: (?:hass|fuerte|ready to eat|dojrzale|dojrzewajace|luzem|bio|eko|ekologiczne|szt|sztuka|sztuki|opakowanie|opak|klasa i|duze|male|zielone|czarne|[0-9]+(?: [0-9]+)? (?:g|kg|szt|sztuki)))*");
+        return AVOCADO.matcher(n).matches();
     }
     static boolean singleAvocado(String title){
         if(!plainAvocado(title))return false;
@@ -50,7 +53,7 @@ final class FlyerDeals {
     }
     static boolean compositeTitle(String title){
         String n=normalize(title);
-        return n.matches(".* (?:sushi|sakura|salatka|salatki|wrap|wrapy|kanapka|kanapki|burger|bowl|zestaw|pasta|guacamole|rolka|rolki|maki|nigiri|futomaki|danie|dania|pizza|tost|tosty|sandwich|smoothie|sos|nadzienie) .*");
+        return COMPOSITE.matcher(n).matches();
     }
     boolean matches(JSONObject offer,String name){
         if(name.trim().isEmpty())return true;
@@ -83,7 +86,10 @@ final class FlyerDeals {
     }
     void openUrl(String url){try{a.startActivity(new Intent(Intent.ACTION_VIEW,android.net.Uri.parse(url)));}catch(Exception ignored){}}
     boolean attach(LinearLayout parent,JSONObject product){
-        ArrayList<JSONObject> matches=offers(product.optString("name"));if(matches.isEmpty())return false;
+        return attach(parent,product,offers(product.optString("name")));
+    }
+    boolean attach(LinearLayout parent,JSONObject product,ArrayList<JSONObject> matches){
+        if(matches.isEmpty())return false;
         SmartShopping u=a.smartShopping;java.time.LocalDate today=java.time.LocalDate.now();
         // Prefer offers active today; never rank incomparable units by price.
         matches.sort((x,y)->{
